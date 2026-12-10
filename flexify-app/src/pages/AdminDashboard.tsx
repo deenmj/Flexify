@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { adminApi, vehicleApi, bankDetailsApi, feedbackApi, settingsApi, getImageUrl, subadminApi, type AdminStats, type InquiryStats, type Vehicle, type User, type Booking, type AuditLog, type BankDetailsData, type Founder, type VehicleMake, type VehicleModel } from '../api';
+import { adminApi, vehicleApi, feedbackApi, settingsApi, getImageUrl, subadminApi, type AdminStats, type InquiryStats, type Vehicle, type User, type Booking, type AuditLog, type Founder, type VehicleMake, type VehicleModel } from '../api';
 import { Users, Car, Calendar, DollarSign, CheckCircle, Eye, LogOut, ArrowLeft, Edit2, Trash2, History, TrendingUp, MapPin, Landmark, ShieldAlert, Ban, FileText, MessageSquare, Menu as MenuIcon, Star, XCircle, Plus, Upload as UploadIcon, Phone } from 'lucide-react';
 import { Tag, Tooltip, Typography, Select, Card, Statistic, Spin, Layout, Menu, Button, Avatar, Space, Dropdown, Form, Input, message, Modal, Row, Col, Divider, Drawer, Grid, Image, Alert, Switch } from 'antd';
 import Table from '../components/ResponsiveTable';
@@ -32,16 +32,14 @@ export default function AdminDashboard() {
   const [allVehicles, setAllVehicles] = useState<Vehicle[]>([]);
   const [allBookings, setAllBookings] = useState<Booking[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTab = (searchParams.get('tab') as any) || 'overview';
-  const [tab, setTab] = useState<'overview' | 'users' | 'vehicles' | 'bookings' | 'bank-settings' | 'site-settings' | 'feedback'>(initialTab);
+  const initialTab = (["overview", "users", "vehicles", "bookings", "site-settings", "feedback"].includes(searchParams.get("tab") || "") ? searchParams.get("tab") : "overview") as any;
+  const [tab, setTab] = useState<'overview' | 'users' | 'vehicles' | 'bookings' | 'site-settings' | 'feedback'>(initialTab);
 
   useEffect(() => {
     setSearchParams({ tab });
   }, [tab, setSearchParams]);
   const [loading, setLoading] = useState(true);
   const [statsLoading, setStatsLoading] = useState(false);
-  const [bankDetails, setBankDetails] = useState<BankDetailsData | null>(null);
-  const [bankDetailsLoading, setBankDetailsLoading] = useState(false);
   const [siteSettings, setSiteSettings] = useState<any>(null);
   const [siteSettingsLoading, setSiteSettingsLoading] = useState(false);
   const [isMaintenanceMode, setIsMaintenanceMode] = useState(false);
@@ -165,18 +163,6 @@ export default function AdminDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [district, timeRange, fetchStats]);
 
-  useEffect(() => {
-    if (tab === 'bank-settings' && !bankDetails) {
-      setBankDetailsLoading(true);
-      bankDetailsApi.get()
-        .then(setBankDetails)
-        .catch(err => {
-          console.error('Failed to load bank details', err);
-          message.error('Could not load bank details');
-        })
-        .finally(() => setBankDetailsLoading(false));
-    }
-  }, [tab, bankDetails]);
 
   useEffect(() => {
     if (tab === 'feedback') {
@@ -187,19 +173,6 @@ export default function AdminDashboard() {
         .finally(() => setFeedbacksLoading(false));
     }
   }, [tab]);
-
-  const handleBankDetailsUpdate = async (values: Partial<BankDetailsData>) => {
-    try {
-      setBankDetailsLoading(true);
-      const updated = await bankDetailsApi.update(values);
-      setBankDetails(updated);
-      message.success('Bank details updated successfully!');
-    } catch (err: any) {
-      message.error(err.message || 'Failed to update bank details');
-    } finally {
-      setBankDetailsLoading(false);
-    }
-  };
 
   const handleEditUser = async (values: any) => {
     if (!editingUser) return;
@@ -497,7 +470,6 @@ export default function AdminDashboard() {
               { key: 'users', icon: <Users size={18} />, label: `Users (${allUsers.length})` },
               { key: 'vehicles', icon: <Car size={18} />, label: `Vehicles (${allVehicles.length})` },
               { key: 'bookings', icon: <Calendar size={18} />, label: `Bookings (${allBookings.length})` },
-              { key: 'bank-settings', icon: <Landmark size={18} />, label: `Bank Settings` },
               { key: 'site-settings', icon: <Edit2 size={18} />, label: `Site Settings` },
               { key: 'feedback', icon: <MessageSquare size={18} />, label: `Feedback` },
             ]}
@@ -529,7 +501,6 @@ export default function AdminDashboard() {
               { key: 'users', icon: <Users size={18} />, label: 'Users' },
               { key: 'vehicles', icon: <Car size={18} />, label: 'Vehicles' },
               { key: 'bookings', icon: <Calendar size={18} />, label: 'Bookings' },
-              { key: 'bank-settings', icon: <Landmark size={18} />, label: 'Bank Settings' },
               { key: 'site-settings', icon: <Edit2 size={18} />, label: 'Site Settings' },
               { key: 'feedback', icon: <MessageSquare size={18} />, label: 'Feedback' },
             ]}
@@ -562,7 +533,6 @@ export default function AdminDashboard() {
               {tab === 'users' && 'User Management'}
               {tab === 'vehicles' && 'Vehicle Directory'}
               {tab === 'bookings' && 'Booking Management'}
-              {tab === 'bank-settings' && 'Bank Settings Configuration'}
               {tab === 'site-settings' && 'Platform Site Settings'}
               {tab === 'feedback' && 'User Feedback & Bug Reports'}
             </Title>
@@ -931,41 +901,6 @@ export default function AdminDashboard() {
 
 
 
-
-              {tab === 'bank-settings' && (
-                <div className="animate-fade-in" style={{ maxWidth: '600px' }}>
-                  <Card title="Bank Details Configuration" bordered={false} style={{ borderRadius: '12px', border: '1px solid #e2e8f0' }}>
-                    {bankDetailsLoading && !bankDetails ? (
-                      <div style={{ textAlign: 'center', padding: '2rem' }}><Spin size="large" /></div>
-                    ) : (
-                      <Form
-                        layout="vertical"
-                        initialValues={bankDetails || {}}
-                        onFinish={handleBankDetailsUpdate}
-                      >
-                        <Form.Item name="bankName" label="Bank Name" rules={[{ required: true }]}>
-                          <Input size="large" placeholder="Commercial Bank" />
-                        </Form.Item>
-                        <Form.Item name="accountName" label="Account Name" rules={[{ required: true }]}>
-                          <Input size="large" placeholder="Rentify Pvt Ltd" />
-                        </Form.Item>
-                        <Form.Item name="accountNumber" label="Account Number" rules={[{ required: true }]}>
-                          <Input size="large" placeholder="8010045622" />
-                        </Form.Item>
-                        <Form.Item name="referenceEmail" label="Reference Email (for clarifications)" rules={[{ required: true, type: 'email' }]}>
-                          <Input size="large" placeholder="luxury@rentify.lk" />
-                        </Form.Item>
-                        <Form.Item name="notes" label="Additional Notes (e.g., branch name, message to users)">
-                          <Input.TextArea rows={3} placeholder="Any specific instructions for manual transfers..." />
-                        </Form.Item>
-                        <Button type="primary" htmlType="submit" size="large" loading={bankDetailsLoading} block>
-                          Save Changes
-                        </Button>
-                      </Form>
-                    )}
-                  </Card>
-                </div>
-              )}
 
               {tab === 'site-settings' && (
                 <div className="animate-fade-in" style={{ maxWidth: '800px' }}>
