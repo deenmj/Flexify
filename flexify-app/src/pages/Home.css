@@ -235,112 +235,77 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
-/* Responsive: 768px and below */
+/* Responsive: 768px and below — PickMe-inspired clean mobile home */
 @media (max-width: 768px) {
   .hero-section {
-    min-height: 30vh;
+    min-height: auto;
+    background: #ffffff;
+    border-bottom: none;
   }
-  .hero-bg-img {
-    object-fit: cover;
-    object-position: center;
-    height: 100%;
+  .hero-bg {
+    display: none;
   }
-  .hero-overlay {
-    background: linear-gradient(
-      0deg,
-      rgba(15, 23, 42, 0.85) 0%,
-      rgba(15, 23, 42, 0.5) 50%,
-      rgba(15, 23, 42, 0.3) 100%
-    );
+  .hero-badge,
+  .hero-subtitle,
+  .hero-section .hero-cta-buttons,
+  .hero-stats {
+    display: none;
   }
   .hero-content {
-    padding: 1.5rem 0.75rem 1.25rem;
+    padding: 0.75rem 0.75rem 0.35rem;
+    text-align: left;
+    color: var(--text-primary);
   }
   .hero-title {
-    font-size: 1.8rem !important;
+    font-size: 1rem !important;
     line-height: 1.25;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
   }
-  .hero-subtitle {
-    font-size: 0.75rem;
-    margin-bottom: 1rem;
-    line-height: 1.4;
+  .hero-title br {
+    display: none;
   }
-  .hero-badge {
-    font-size: 0.6rem;
-    padding: 0.25rem 0.625rem;
-    margin-bottom: 0.625rem;
-    gap: 4px;
-  }
-  .hero-badge svg {
-    width: 10px;
-    height: 10px;
+  .hero-title .hero-highlight {
+    margin-left: 4px;
   }
 
   /* Search inline compact */
   .hero-search {
     max-width: 100%;
-    margin-bottom: 1rem;
+    margin: 0;
   }
   .hero-search-inner {
     flex-direction: row;
-    padding: 0.25rem;
-    gap: 0;
-    border-radius: var(--radius-lg);
+    padding: 0.2rem 0.25rem 0.2rem 0.625rem;
+    gap: 0.25rem;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .hero-search-icon {
+    display: block;
+    width: 15px;
+    height: 15px;
+    margin: 0 0.25rem 0 0;
+    color: #94a3b8;
   }
   .hero-search-input {
     width: auto;
     flex: 1;
     text-align: left;
-    padding: 0.4rem 0.5rem;
-    font-size: 0.7rem;
+    padding: 0.4rem 0.25rem;
+    font-size: 0.78rem;
     min-width: 0;
   }
   .hero-search-btn {
     width: auto;
-    min-height: 32px;
-    padding: 0.35rem 0.875rem !important;
-    font-size: 0.7rem;
-    border-radius: var(--radius-md) !important;
-  }
-  .hero-search-icon {
-    display: none;
-  }
-
-  /* Stats Flex Wrap */
-  .hero-stats {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1.5rem;
-    width: 100%;
-  }
-  .hero-stat-divider {
-    display: none;
-  }
-  .hero-stat-number {
-    font-size: 1.25rem;
-  }
-  .hero-stat-label {
-    font-size: 0.65rem;
-    text-align: center;
-  }
-
-  /* CTA Buttons mobile — stack or shrink side-by-side */
-  .hero-cta-buttons {
-    gap: 0.625rem;
-    margin-bottom: 1rem;
-  }
-  .hero-cta-btn {
-    flex: 1 1 calc(50% - 0.625rem);
-    min-width: 0;
-    padding: 0.65rem 1rem;
-    font-size: 0.8rem;
-    border-radius: var(--radius-lg);
-  }
-  .hero-cta-btn svg {
-    width: 16px;
-    height: 16px;
+    min-height: 30px;
+    padding: 0.35rem 0.75rem !important;
+    font-size: 0.72rem;
+    font-weight: 600;
+    border-radius: 9px !important;
   }
 }
 
@@ -807,19 +772,19 @@
     height: 16px;
   }
 
-  /* Mobile card sizing inside featured carousel */
+  /* Mobile card sizing inside featured carousel — compact 2-up peeking cards */
   .featured-scroll.scroll-container {
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
-    gap: 0.75rem;
-    padding-bottom: 0.5rem;
+    gap: 0.625rem;
+    padding-bottom: 0.375rem;
   }
   .featured-scroll .shared-vehicle-card-link {
-    flex: 0 0 75vw;
-    width: 75vw;
-    min-width: 75vw;
-    max-width: 75vw;
-    scroll-snap-align: center;
+    flex: 0 0 46vw;
+    width: 46vw;
+    min-width: 152px;
+    max-width: 190px;
+    scroll-snap-align: start;
   }
 
   /* Mobile horizontal scroll (slide show) */
@@ -904,91 +869,69 @@
     font-size: 0.6rem;
   }
 
-  /* Categories on mobile — single horizontal scroll row */
-  .categories-grid {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    justify-content: flex-start;
-    gap: 0.625rem;
-    margin-top: 1rem;
-    padding-bottom: 0.25rem;
-    scrollbar-width: none;
+  /* Categories on mobile — PickMe-style 3-column grid (3 per row) */
+  .categories-section {
+    background: #ffffff;
+    padding-top: 0.625rem;
+    padding-bottom: 1rem;
   }
-  .categories-grid::-webkit-scrollbar {
+  .categories-section .section-title {
+    text-align: left;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+  .categories-section .section-subtitle {
     display: none;
   }
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding-bottom: 0;
+    overflow: visible;
+  }
   .category-card-luxury {
-    width: 72px;
-    height: 72px;
-    gap: 0.3rem;
+    width: 100%;
+    height: 74px;
+    gap: 0.25rem;
     border-radius: 12px;
-    flex-shrink: 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   }
   .category-icon-wrap svg {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
   }
   .category-card-luxury .category-name {
-    font-size: 0.65rem;
+    font-size: 0.72rem;
+    font-weight: 700;
   }
 
   /* Section footer */
   .section-footer {
-    margin-top: 0.75rem;
+    margin-top: 0.625rem;
   }
   .section-footer .btn {
     width: 100%;
-    min-height: 36px;
+    min-height: 34px;
+    font-size: 0.78rem;
+    padding: 0.45rem 0.875rem;
     justify-content: center;
   }
 }
 
 /* Very small screens */
 @media (max-width: 380px) {
-  .hero-cta-buttons {
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .hero-cta-btn {
-    flex: unset;
-    width: 100%;
-    font-size: 0.85rem;
-    padding: 0.75rem 1rem;
-  }
   .hero-title {
-    font-size: 1.15rem !important;
+    font-size: 0.92rem !important;
   }
-  .hero-stat-number {
-    font-size: 0.9rem;
-  }
-  .hero-stat-label {
-    font-size: 0.5rem;
-  }
-  .mobile-grid {
-    gap: 0.75rem;
-  }
-  .vehicle-card {
-    min-width: 90vw;
-    max-width: 90vw;
-    width: 90vw;
-  }
-  .vehicle-img-wrap {
-    height: 160px;
-    min-height: 160px;
-  }
-  .vehicle-info {
-    padding: 0.75rem;
-  }
-  .vehicle-title {
-    font-size: 1rem;
-  }
-
-  /* Featured cards slightly wider on tiny screens */
   .featured-scroll .shared-vehicle-card-link {
-    flex: 0 0 85vw;
-    width: 85vw;
-    min-width: 85vw;
-    max-width: 85vw;
+    flex: 0 0 47vw;
+    width: 47vw;
+    min-width: 146px;
+    max-width: 175px;
   }
 }
 
@@ -1020,8 +963,9 @@
 
 @media (max-width: 768px) {
   .categories-section {
-    padding-top: 1.5rem;
-    padding-bottom: 1.5rem;
+    background: #ffffff;
+    padding-top: 0.5rem;
+    padding-bottom: 0.875rem;
   }
 }
 
@@ -1181,30 +1125,61 @@
   text-decoration: none;
 }
 
-/* Mobile sale card sizing */
+/* Mobile sale card sizing — compact Marketplace style */
 @media (max-width: 768px) {
   .sale-card {
-    min-width: 75vw;
-    max-width: 75vw;
-    width: 75vw;
-    scroll-snap-align: center;
+    min-width: 152px;
+    max-width: 190px;
+    width: 46vw;
+    scroll-snap-align: start;
     flex-shrink: 0;
+    border-radius: 12px;
   }
   .sale-card-img-wrap {
-    height: 180px;
-    min-height: 180px;
+    height: auto;
+    min-height: unset;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px 12px 0 0;
+  }
+  .sale-card-badge,
+  .sale-card-tags,
+  .sale-card-specs,
+  .sale-price-note {
+    display: none;
+  }
+  .sale-card-body {
+    padding: 0.5rem;
+    gap: 0.2rem;
+  }
+  .sale-card-title {
+    font-size: 0.78rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sale-card-sub {
+    font-size: 0.68rem;
+  }
+  .sale-card-footer {
+    padding-top: 0.35rem;
+  }
+  .sale-price-amount {
+    font-size: 0.78rem;
+    white-space: nowrap;
   }
   .btn-sale-view {
     width: 100%;
+    padding: 0.45rem 0.875rem;
+    font-size: 0.78rem;
     justify-content: center;
   }
 }
 
 @media (max-width: 380px) {
   .sale-card {
-    min-width: 85vw;
-    max-width: 85vw;
-    width: 85vw;
+    min-width: 146px;
+    max-width: 175px;
+    width: 47vw;
   }
 }
 /* ────────────────────────────────────────────── */

@@ -95,12 +95,8 @@ export default function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
           {/* Heart Button Overlay */}
           <button 
             onClick={handleToggleWishlist}
-            style={{
-              position: 'absolute', top: '12px', right: '12px',
-              width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(255, 255, 255, 0.9)', 
-              display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', 
-              cursor: 'pointer', zIndex: 10, boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
-            }}
+            className="v-card-heart-btn"
+            aria-label={isSaved ? 'Remove from saved' : 'Save vehicle'}
           >
             {isSaved ? (
               <Heart size={16} color="#ef4444" fill="#ef4444" />
@@ -119,25 +115,28 @@ export default function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             {!isBike && vehicle.driverOption === 'both' && <span className="v-card-tag v-both-driver">👨‍✈️ Driver Optional</span>}
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '4px' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', flex: 1, minWidth: 0 }}>
-              <h3 className="shared-vehicle-title" title={vehicle.title} style={{ flex: '0 1 auto' }}>
+          <div className="shared-vehicle-title-row">
+            <div className="shared-vehicle-title-wrap">
+              <h3 className="shared-vehicle-title" title={vehicle.title}>
                 {vehicle.title}
               </h3>
               {vehicle.weddingHiresSpecial && (
-                <span className="v-card-tag v-wedding" style={{ fontSize: '10px', padding: '2px 6px', flexShrink: 0 }}>
+                <span className="v-card-tag v-wedding">
                   💍 Wedding
                 </span>
               )}
             </div>
             {vehicle.averageRating ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '12px', fontWeight: 700, color: '#f59e0b', flexShrink: 0, marginTop: '2px' }}>
+              <div className="shared-vehicle-rating">
                 <Star size={12} fill="currentColor" /> {vehicle.averageRating.toFixed(1)}
               </div>
             ) : null}
           </div>
 
-          <p className="shared-vehicle-model">{vehicle.make} {vehicle.model} {vehicle.year && `· ${vehicle.year}`}</p>
+          <p className="shared-vehicle-model">
+            <span className="shared-vehicle-model-name">{vehicle.make} {vehicle.model}{vehicle.year ? ' · ' : ''}</span>
+            {vehicle.year || ''}
+          </p>
 
           <div className="shared-vehicle-specs">
             {!isBike && (

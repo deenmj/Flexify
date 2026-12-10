@@ -322,13 +322,14 @@ export default function VehicleSalesGallery() {
           ) : (
             <>
               <p className="results-count">{sales.length} vehicles found for sale</p>
-              <Row gutter={[16, 16]}>
+              <Row gutter={[10, 10]} className="sales-results-row">
               {sales.map((vehicle) => {
                 const primaryImage = vehicle.images && vehicle.images.length > 0 ? getImageUrl(vehicle.images[0]) : getImageUrl();
                 
                 let badgeText = null;
                 let badgeColor = '';
-                if (vehicle.status === 'Sold Out') {
+                const isSoldOut = vehicle.status === 'Sold Out';
+                if (isSoldOut) {
                   badgeText = 'SOLD OUT';
                   badgeColor = '#ef4444';
                 } else if (vehicle.status === 'New') {
@@ -350,12 +351,8 @@ export default function VehicleSalesGallery() {
                           
                           <button 
                             onClick={(e) => handleToggleWishlist(e, vehicle._id)}
-                            style={{
-                              position: 'absolute', top: '12px', right: '12px',
-                              width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(255, 255, 255, 0.9)', 
-                              display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', 
-                              cursor: 'pointer', zIndex: 10, boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
-                            }}
+                            className="v-card-heart-btn"
+                            aria-label={isVehicleSaved(vehicle._id) ? 'Remove from saved' : 'Save vehicle'}
                           >
                             {isVehicleSaved(vehicle._id) ? (
                               <Heart size={16} color="#ef4444" fill="#ef4444" />
@@ -365,12 +362,9 @@ export default function VehicleSalesGallery() {
                           </button>
 
                           {badgeText && (
-                            <div 
-                              style={{ 
-                                position: 'absolute', top: '12px', left: '12px', color: '#fff', padding: '4px 10px', 
-                                borderRadius: '8px', fontWeight: 'bold', fontSize: '10px', letterSpacing: '0.5px', 
-                                boxShadow: '0 2px 5px rgba(0,0,0,0.2)', backgroundColor: badgeColor 
-                              }}
+                            <div
+                              className={`v-card-status-badge ${isSoldOut ? 'v-card-status-badge--sold' : 'v-card-status-badge--new'}`}
+                              style={{ backgroundColor: badgeColor }}
                             >
                               {badgeText}
                             </div>
@@ -383,13 +377,13 @@ export default function VehicleSalesGallery() {
                             {vehicle.transmission && <span className="v-card-tag">{vehicle.transmission}</span>}
                           </div>
 
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '4px' }}>
+                          <div className="shared-vehicle-title-row">
                             <h3 className="shared-vehicle-title" title={`${vehicle.make} ${vehicle.model}`}>
                               {vehicle.make} {vehicle.model}
                             </h3>
                           </div>
 
-                          <p className="shared-vehicle-model">{vehicle.year} {vehicle.serviceType?.[0] ? `· ${vehicle.serviceType[0]}` : ''}</p>
+                          <p className="shared-vehicle-model">{vehicle.year}{vehicle.serviceType?.[0] ? <span className="shared-vehicle-model-name"> · {vehicle.serviceType[0]}</span> : ''}</p>
 
                           <div className="shared-vehicle-specs">
                             <span><Activity size={12} /> {vehicle.mileage?.toLocaleString()} km</span>

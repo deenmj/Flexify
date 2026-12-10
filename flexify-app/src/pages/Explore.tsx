@@ -621,7 +621,7 @@ export default function Explore() {
             <p className="results-count">{vehicles.length} vehicles found</p>
           )}
           {loading ? (
-            <Row gutter={[16, 16]}>
+            <Row gutter={isMobile ? [10, 10] : [16, 16]}>
               {[...Array(6)].map((_, i) => (
                 <Col xs={12} sm={12} md={8} lg={6} key={i}>
                   <div className="card vehicle-skeleton" style={{ height: '100%' }}>
@@ -637,7 +637,7 @@ export default function Explore() {
               ))}
             </Row>
           ) : vehicles.length > 0 ? (
-            <Row gutter={[16, 16]}>
+            <Row gutter={isMobile ? [10, 10] : [16, 16]}>
               {vehicles.map((vehicle) => (
                 <Col xs={12} sm={12} md={8} lg={6} key={vehicle._id}>
                   <VehicleCard vehicle={vehicle} />
