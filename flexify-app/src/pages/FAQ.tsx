@@ -10,7 +10,7 @@ const faqs = [
   { q: 'What should I check before renting?', a: 'Review the listing and discuss the vehicle condition, rental terms, and arrangements directly with the owner.' },
   { q: 'What payment methods are supported?', a: 'We currently support online payment simulations. In the future, we plan to integrate Stripe and other payment gateways.' },
   { q: 'Can I cancel a booking?', a: 'Yes, both renters and owners can cancel bookings. Please check the cancellation policy for details on refunds.' },
-  { q: 'How do owner commissions work?', a: 'Rentify takes a 5% commission on each completed booking. The remaining 95% goes directly to the vehicle owner.' },
+  { q: 'Does Rentify take a fee from my listing?', a: 'Rentify is a free marketplace. Owners, renters, buyers, and sellers agree their arrangements directly.' },
   { q: 'What if I have issues with a vehicle?', a: 'Contact our support team immediately through the Help Center. We\'ll assist you in resolving any issues.' },
 ];
 

@@ -723,13 +723,10 @@ export default function StaffDashboard() {
                             )
                           },
                           {
-                            title: 'Price & Comm.',
+                            title: 'Asking Price',
                             render: (_, v) => (
                               <div>
                                 <Text strong style={{ fontSize: '15px' }}>Rs. {v.askingPrice?.toLocaleString()}</Text><br />
-                                <Text type="success" style={{ fontSize: '13px', fontWeight: 500 }}>
-                                  Exp. Comm: Rs. {((v.askingPrice * (v.commissionRate || 0)) / 100).toLocaleString()} ({v.commissionRate || 0}%)
-                                </Text>
                               </div>
                             )
                           },
@@ -750,7 +747,7 @@ export default function StaffDashboard() {
                                   title="Copy listing as new"
                                   onClick={() => {
                                     // Strip _id so AddVehicleSale treats it as a new listing
-                                    const { _id, __v, createdAt, updatedAt, status, profitEarned, finalNegotiatedPrice, ...copyData } = v;
+                                    const { _id, __v, createdAt, updatedAt, status, finalNegotiatedPrice, ...copyData } = v;
                                     setEditingVehicleSale(copyData);
                                     setIsAddVehicleModalOpen(true);
                                   }}
@@ -776,15 +773,7 @@ export default function StaffDashboard() {
                         ]}
                       />
                     </Tabs.TabPane>
-                    <Tabs.TabPane tab="Sold & Profits" key="sold">
-                      <div style={{ marginBottom: '24px', padding: '24px', background: 'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)', border: '1px solid #bbf7d0', borderRadius: '12px', boxShadow: '0 4px 15px -3px rgba(22, 163, 74, 0.1)' }}>
-                        <Statistic 
-                          title={<span style={{ color: '#15803d', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Platform Profit</span>}
-                          value={activeSales.filter(v => v.status === 'Sold Out').reduce((sum, v) => sum + (v.profitEarned || 0), 0)} 
-                          prefix="Rs." 
-                          valueStyle={{ color: '#16a34a', fontWeight: 800, fontSize: '32px' }} 
-                        />
-                      </div>
+                    <Tabs.TabPane tab="Sold Listings" key="sold">
                       <Table
                         className="luxury-table"
                         scroll={{ x: true }}
@@ -806,10 +795,6 @@ export default function StaffDashboard() {
                             render: (_, v) => <Text strong>Rs. {v.finalNegotiatedPrice?.toLocaleString()}</Text>
                           },
                           {
-                            title: 'Profit Earned',
-                            render: (_, v) => <Text type="success" strong>Rs. {v.profitEarned?.toLocaleString()}</Text>
-                          },
-                          {
                             title: 'Status',
                             dataIndex: 'status',
                             render: () => <Tag color="red">Sold Out</Tag>
@@ -819,7 +804,7 @@ export default function StaffDashboard() {
                             render: (_, v) => (
                               <Popconfirm
                                 title="Delete this sold listing?"
-                                description="This will remove the listing and the profit from the total calculation."
+                                description="This will remove this sold listing."
                                 onConfirm={() => handleDeleteVehicleSale(v._id)}
                                 okText="Yes"
                                 cancelText="No"
@@ -1282,10 +1267,6 @@ export default function StaffDashboard() {
                 style={{ background: '#f0fdf4', border: '1px solid #dcfce7', borderRadius: '12px' }}
                 headStyle={{ borderBottom: '1px solid #dcfce7' }}
               >
-                <div style={{ marginBottom: '20px' }}>
-                  <Text type="secondary" style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>Commission Rate</Text>
-                  <Text strong style={{ fontSize: '16px' }}>{selectedSaleVehicle.commissionRate || 0}%</Text>
-                </div>
 
                 <Form form={finalizeSaleForm} layout="vertical" onFinish={handleFinalizeSale}>
                   <Form.Item 
@@ -1311,7 +1292,7 @@ export default function StaffDashboard() {
                     style={{ background: '#16a34a', borderColor: '#16a34a', fontWeight: 600, height: '48px' }} 
                     loading={!!actionLoading}
                   >
-                    Mark as Sold & Record Profit
+                    Mark as Sold
                   </Button>
                 </Form>
               </Card>

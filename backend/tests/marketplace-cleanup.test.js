@@ -13,6 +13,7 @@ import vehicleRoutes from '../routes/vehicleRoutes.js';
 import adminRoutes from '../routes/adminRoutes.js';
 import subadminRoutes from '../routes/subadminRoutes.js';
 import salesRoutes from '../routes/salesRoutes.js';
+import superAdminRoutes from '../routes/superAdminRoutes.js';
 import { publicAccount } from '../utils/publicAccount.js';
 
 // Route tests use model doubles. Never import server.js or connect to a database.
@@ -34,6 +35,7 @@ before(async () => {
   app.use('/api/subadmin', subadminRoutes);
   app.use('/api/sales', salesRoutes);
   app.use('/api/vehicles', vehicleRoutes);
+  app.use('/api/superadmin', superAdminRoutes);
   app.use((_req, res) => res.sendStatus(404));
   server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
@@ -141,4 +143,32 @@ test('public rental search uses account status rather than historical plan field
   assert.equal((await response.json()).vehicles.length, 1);
   assert.equal(accountFilters.length, 2);
   for (const filter of accountFilters) assert.deepEqual(filter.status, { $nin: ['blocked', 'deleted'] });
+});
+
+test('historical sale commissions are excluded while asking and agreed prices remain', () => {
+  const sale = VehicleSale.hydrate({ _id: saleId, make: 'Toyota', title: 'Sale', askingPrice: 4000000, finalNegotiatedPrice: 3900000, commissionRate: 15, profitEarned: 585000, originalOwnerDetails: { name: 'Owner' } });
+  const data = sale.toJSON();
+  assert.equal(Object.hasOwn(data, 'commissionRate'), false);
+  assert.equal(Object.hasOwn(data, 'profitEarned'), false);
+  assert.equal(data.askingPrice, 4000000);
+  assert.equal(data.finalNegotiatedPrice, 3900000);
+  assert.equal(data.originalOwnerDetails.name, 'Owner', 'private staff owner-management data remains available');
+  assert.equal(VehicleSale.schema.path('commissionRate'), undefined);
+});
+
+test('marking a sale sold records the agreed price without calculating platform profit', async t => {
+  authenticate(t);
+  const sale = { _id: saleId, listedBy: userId, commissionRate: 15, save: async function () { return this; } };
+  t.mock.method(VehicleSale, 'findById', async () => sale);
+  const response = await fetch(base + `/api/sales/vehicles/${saleId}/status`, { method: 'PUT', headers: auth, body: JSON.stringify({ status: 'Sold Out', finalNegotiatedPrice: 3900000 }) });
+  assert.equal(response.status, 200);
+  assert.equal(sale.finalNegotiatedPrice, 3900000);
+  assert.equal(sale.status, 'Sold Out');
+  assert.equal(Object.hasOwn(sale, 'profitEarned'), false);
+});
+
+test('removed financial placeholder returns 404', async t => {
+  authenticate(t, 'superadmin');
+  const response = await fetch(base + '/api/superadmin/financials', { headers: auth });
+  assert.equal(response.status, 404);
 });
