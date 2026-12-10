@@ -8,7 +8,7 @@ export const authenticateSocket = async (socket, next) => {
     if (!token) return next(new Error("No token provided"));
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    
+
     let user;
     if (decoded.isStaff) {
       user = await Staff.findById(decoded.id).select("-password");

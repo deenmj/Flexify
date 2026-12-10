@@ -53,4 +53,3 @@ test('OTP endpoint stops repeated guesses with 429',async t=>{
  for(let i=0;i<7;i++)responses.push((await post('/verify-otp',{})).status);
  assert.ok(responses.includes(429));assert.equal(responses.at(-1),429);
 });
-

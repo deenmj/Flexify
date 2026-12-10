@@ -40,4 +40,3 @@ test('Cloudinary adapter propagates provider rejection and cleanup failures',asy
  await new Promise(resolve=>storage._handleFile({},{stream:Readable.from(['x'])},error=>{assert.match(error.message,/provider rejected/);resolve();}));
  await new Promise(resolve=>storage._removeFile({},{filename:'fixture/id'},error=>{assert.match(error.message,/cleanup failed/);resolve();}));
 });
-
