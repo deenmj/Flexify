@@ -263,12 +263,12 @@ export default function Explore() {
                 ? `Vehicle Rental in ${filters.district}, Sri Lanka | Rentify`
                 : filters.province
                   ? `Rent Vehicles in ${filters.province} Province | Rentify`
-                  : "Rent Cars, Bikes & Vans in Sri Lanka | Best Rates"
+                  : "Rent Cars, Bikes & Vans in Sri Lanka | Rentify"
         }
         description={
           filters.vehicleType
-            ? `Browse ${filters.vehicleType}s for rent across Sri Lanka. Vehicle owners, self-drive & with-driver options${filters.district ? ` in ${filters.district}` : ''}. Compare prices & book instantly on Rentify.lk!`
-            : "Explore 100+ vehicles for rent across Sri Lanka — cars, SUVs, bikes & vans. Filter by location, price & type. Vehicle owners in Colombo, Kandy, Galle & more. Book today!"
+            ? `Browse ${filters.vehicleType}s for rent across Sri Lanka. Vehicle owners, self-drive & with-driver options${filters.district ? ` in ${filters.district}` : ''}. Compare owner-set rates and contact the owner directly.`
+            : "Browse rental vehicles in Sri Lanka. Filter by location, price and vehicle details, then contact the owner to confirm availability and arrange your rental."
         }
         keywords={`rent ${filters.vehicleType || 'vehicle'} Sri Lanka, car rental Colombo, bike rental Sri Lanka, ${filters.district ? `vehicle hire ${filters.district}, ` : ''}self drive Sri Lanka, rent van Kandy, vehicle rental near me, cheap car rental Sri Lanka`}
         canonical="/explore"
@@ -277,7 +277,7 @@ export default function Explore() {
             ? `Rent ${filters.vehicleType}s in Sri Lanka — Rentify.lk`
             : "Explore Vehicles for Rent in Sri Lanka — Rentify.lk"
         }
-        ogDescription="Browse & compare rental vehicles from vehicle owners across Sri Lanka. Cars, bikes, vans from LKR 3,000/day. Book instantly!"
+        ogDescription="Browse rental listings in Sri Lanka, compare owner-set rates and contact owners directly to arrange a rental."
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
@@ -314,7 +314,7 @@ export default function Explore() {
                 ) },
                 { type: 'divider' },
                 { key: 'sale', label: (
-                  <Link to={user?.hasSalesAccess === true || isAdminRole ? "/dashboard?tab=sales&openAdd=true" : "/verify?type=sales"} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px' }}>
+                  <Link to="/dashboard?tab=sales&openAdd=true" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', background: '#eff6ff', color: '#2563eb', borderRadius: '10px' }}>
                       {user?.hasSalesAccess === true || isAdminRole ? <Tag size={18} /> : <Lock size={18} />}
                     </div>

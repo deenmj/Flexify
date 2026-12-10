@@ -4,8 +4,8 @@ import './StaticPages.css';
 
 const topics = [
   { icon: <Search size={24} />, title: 'Finding a Vehicle', desc: 'Learn how to search and filter vehicles', link: '/explore' },
-  { icon: <BookOpen size={24} />, title: 'Booking Process', desc: 'Step-by-step booking guide', link: '/faq' },
-  { icon: <Shield size={24} />, title: 'Safety & Trust', desc: 'How we keep you safe', link: '/about' },
+  { icon: <BookOpen size={24} />, title: 'Arranging a Rental', desc: 'Browse a listing and contact its owner', link: '/faq' },
+  { icon: <Shield size={24} />, title: 'Using Rentify', desc: 'Understand the marketplace and your responsibilities', link: '/about' },
   { icon: <CreditCard size={24} />, title: 'Rental & Sale Arrangements', desc: 'Agree terms directly with owners and sellers', link: '/faq' },
   { icon: <Car size={24} />, title: 'Listing a Vehicle', desc: 'How to become an owner', link: '/list-vehicle' },
   { icon: <MessageCircle size={24} />, title: 'Contact Support', desc: 'Get help from our team', link: '/contact' },

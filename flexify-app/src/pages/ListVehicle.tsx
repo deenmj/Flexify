@@ -332,7 +332,7 @@ export default function ListVehicle() {
     <div className="list-vehicle-page">
       <SEO 
         title="List Your Vehicle for Rent in Sri Lanka | Earn with Rentify"
-        description="Turn your car, SUV, van or bike into an earning asset on Rentify.lk. Reach thousands of renters across Sri Lanka. Free listing, verified users, full control."
+        description="List your rental vehicle for free on Rentify. Add accurate details, owner-set rates and photos so renters can contact you directly."
         keywords="list vehicle for rent Sri Lanka, rent out my car Colombo, earn from car rental Sri Lanka, peer to peer vehicle sharing"
         canonical="/list-vehicle"
         jsonLd={{
@@ -516,7 +516,7 @@ export default function ListVehicle() {
                       >
                         💍 {form.weddingHiresSpecial ? 'Yes, Available for Weddings' : 'Not for Weddings'}
                       </button>
-                      <span className="km-limit-hint" style={{ margin: 0 }}>Select if this vehicle is available for premium wedding hires.</span>
+                      <span className="km-limit-hint" style={{ margin: 0 }}>Select if this vehicle is available for wedding hires.</span>
                     </div>
                   </div>
                 )}

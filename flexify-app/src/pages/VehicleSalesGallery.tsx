@@ -152,7 +152,7 @@ export default function VehicleSalesGallery() {
           <div className="explore-title-container">
             <h1 className="explore-title">Vehicle Sales Marketplace</h1>
           </div>
-          <p className="explore-subtitle">Browse our exclusive selection of vehicles available for purchase.</p>
+          <p className="explore-subtitle">Browse seller listings, compare vehicle details and contact sellers directly.</p>
 
           <div className="explore-controls-container">
             <div className="explore-search-row">
