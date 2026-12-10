@@ -927,8 +927,11 @@
     height: 22px;
   }
   .category-card-luxury .category-name {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 700;
+    text-align: center;
+    line-height: 1.15;
+    padding: 0 4px;
   }
 
   /* Section footer */

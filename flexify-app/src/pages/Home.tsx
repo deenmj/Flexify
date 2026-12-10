@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ChevronLeft, ChevronRight, Shield, Clock, Users, Star, ArrowRight, Car, Truck, Bike, Bus, Compass, Key, ShoppingCart, Activity, MapPin, Tag } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Shield, Clock, Users, Star, ArrowRight, Car, Truck, Bus, Compass, Key, ShoppingCart, Activity, MapPin, Tag } from 'lucide-react';
 import { Row, Col, Modal } from 'antd';
 import { vehicleApi, salesApi, getImageUrl, type Vehicle, type PublicStats } from '../api';
 import { useAuth } from '../context/AuthContext';
@@ -59,14 +59,25 @@ export default function Home() {
     }
   };
 
-  const TukTukIcon = (
+  const MotorbikeIcon = (
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 15V9.5A3.5 3.5 0 0 1 7.5 6h6.2a2.5 2.5 0 0 1 2.4 1.8L17.5 12H19a2 2 0 0 1 2 2v2h-2" />
-      <path d="M4 15h11" />
-      <path d="M11 6v6" />
-      <path d="M4 12h13.5" />
-      <circle cx="7" cy="17" r="2" />
-      <circle cx="17" cy="17" r="2" />
+      <circle cx="5.5" cy="16.5" r="3" />
+      <circle cx="18.5" cy="16.5" r="3" />
+      <path d="M5.5 16.5h4.5l3-5.5h3.5l2 5.5" />
+      <path d="M4 12.5h4.5l2.5-2.5h4.5l1.5 2" />
+      <path d="M14.5 7.5h2.2l1.8 9" />
+      <path d="M2.5 14.5h2.5" />
+    </svg>
+  );
+
+  const ThreeWheelerIcon = (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 15.5V10a3.5 3.5 0 0 1 3.5-3.5h6a2.5 2.5 0 0 1 2.4 1.8L17.2 12H19a2 2 0 0 1 2 2v1.5h-1.8" />
+      <path d="M9.2 15.5h5.8" />
+      <path d="M11 6.5V12" />
+      <path d="M4 12h13.2" />
+      <circle cx="7" cy="16.5" r="2.2" />
+      <circle cx="17.2" cy="16.5" r="2.2" />
     </svg>
   );
 
@@ -75,8 +86,8 @@ export default function Home() {
     { name: 'SUVs', icon: <Compass size={28} strokeWidth={1.2} />, link: '/explore?type=SUV' },
     { name: 'Vans', icon: <Bus size={28} strokeWidth={1.2} />, link: '/explore?type=Van' },
     { name: 'Trucks', icon: <Truck size={28} strokeWidth={1.2} />, link: '/explore?type=Truck' },
-    { name: 'Bikes', icon: <Bike size={28} strokeWidth={1.2} />, link: '/explore?type=Bike' },
-    { name: 'TukTuks', icon: TukTukIcon, comingSoon: true },
+    { name: 'Bikes', icon: MotorbikeIcon, link: '/explore?type=Bike' },
+    { name: 'Three Wheelers', icon: ThreeWheelerIcon, comingSoon: true },
   ];
 
   return (
