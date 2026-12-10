@@ -8,6 +8,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSocket } from '../context/SocketContext';
 import ContactAnalyticsOverview from '../components/ContactAnalyticsOverview';
 import './Dashboard.css';
+import SocialLinksSettings from '../components/SocialLinksSettings';
 
 const { Header, Sider, Content } = Layout;
 const { Text, Title } = Typography;
@@ -962,6 +963,8 @@ export default function SuperAdminDashboard() {
                       </Form>
                     )}
                   </Card>
+
+                  <SocialLinksSettings />
 
                   {/* ========== FOUNDERS MANAGEMENT ========== */}
                   <Card 

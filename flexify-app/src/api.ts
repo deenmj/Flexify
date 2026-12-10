@@ -758,7 +758,11 @@ export const contactApi = {
     apiFetch<{message:string}>('/contact', {method:'POST', body:JSON.stringify(data)}),
 };
 
+export interface SocialLinks {facebook:string; instagram:string; x:string; linkedin:string;}
+
 export const settingsApi = {
+  getSocialLinks: () => apiFetch<SocialLinks>('/settings/social'),
+  updateSocialLinks: (data:SocialLinks) => apiFetch<SocialLinks>('/settings/social',{method:'PUT',body:JSON.stringify(data)}),
   getContactDetails: () => apiFetch<{ email: string; phone: string; address: string; workingHours: string; }>('/settings/contact'),
   updateContactDetails: (data: { email: string; phone: string; address: string; workingHours: string; }) => 
     apiFetch<any>('/settings/contact', {
