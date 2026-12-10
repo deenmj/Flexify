@@ -246,12 +246,12 @@ export default function VehicleDetail() {
     <div className="vehicle-detail-page">
       <SEO
         title={`${vehicle.title} for Rent in ${vehicle.city || vehicle.district} | Rentify`}
-        description={`Rent ${vehicle.make} ${vehicle.model}${vehicle.year ? ` (${vehicle.year})` : ''} in ${vehicle.city || ''}, ${vehicle.district} from LKR ${effectivePricePerDay.toLocaleString()}/day. ${vehicle.transmission}, ${vehicle.seats} seats${vehicle.driverOption === 'both' ? ', self-drive or with driver' : ''}. Verified owner — book instantly on Rentify.lk!`}
+        description={`Rent ${vehicle.make} ${vehicle.model}${vehicle.year ? ` (${vehicle.year})` : ''} in ${vehicle.city || ''}, ${vehicle.district} from LKR ${effectivePricePerDay.toLocaleString()}/day. ${vehicle.transmission}, ${vehicle.seats} seats${vehicle.driverOption === 'both' ? ', self-drive or with driver' : ''}. Contact the owner on Rentify.lk!`}
         keywords={`rent ${vehicle.make} ${vehicle.model} Sri Lanka, ${vehicle.make} rental ${vehicle.district}, ${(vehicle as any).vehicleType || 'car'} hire ${vehicle.city || vehicle.district}, self drive ${vehicle.district}`}
         ogImage={getImageUrl(displayImages[0])}
         ogType="product"
         ogTitle={`Rent ${vehicle.make} ${vehicle.model} in ${vehicle.city || vehicle.district} — LKR ${effectivePricePerDay.toLocaleString()}/day`}
-        ogDescription={`${vehicle.transmission} · ${vehicle.seats} seats · ${vehicle.driverOption === 'both' ? 'Self-drive & with driver' : vehicle.driverOption === 'with-driver' ? 'With driver' : 'Self drive'}. Verified owner on Rentify.lk`}
+        ogDescription={`${vehicle.transmission} · ${vehicle.seats} seats · ${vehicle.driverOption === 'both' ? 'Self-drive & with driver' : vehicle.driverOption === 'with-driver' ? 'With driver' : 'Self drive'}. Listed on Rentify.lk`}
         canonical={`/vehicles/${getVehicleSlug(vehicle)}`}
         jsonLd={{
           "@context": "https://schema.org",
@@ -744,7 +744,7 @@ export default function VehicleDetail() {
                   <>
                     <div className="owner-profile-preview">
                       <Badge
-                        count={owner.ownerType === 'VERIFIED' ? <CheckCircle size={14} style={{ color: '#10b981', background: '#fff', borderRadius: '50%' }} /> : 0}
+                        count={0}
                         offset={[-4, 44]}
                       >
                         <Avatar
@@ -762,7 +762,7 @@ export default function VehicleDetail() {
 
                   </>
                 ) : (
-                  <div style={{ color: 'var(--text-tertiary)', fontSize: '0.9rem' }}>Verified Rentify Host</div>
+                  <div style={{ color: 'var(--text-tertiary)', fontSize: '0.9rem' }}>Vehicle owner</div>
                 )}
                 <div style={{ marginTop: '1.5rem', borderTop: '1px solid var(--border-color-light)', paddingTop: '1rem', textAlign: 'center' }}>
                   <Button type="text" danger icon={<Flag size={14} />} onClick={() => setShowReportModal(true)}>

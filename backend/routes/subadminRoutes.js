@@ -2,10 +2,6 @@
 import express from "express";
 import { protect, requireStaff } from "../middleware/authMiddleware.js";
 import {
-    getPendingUsers,
-    getUserKycDetails,
-    approveUserKyc,
-    rejectUserKyc,
     getPendingVehicles,
     approveVehicle,
     rejectVehicle,

@@ -42,12 +42,11 @@ export default function PrivacyPolicy() {
             <h3>1. Information We Collect</h3>
             <ul>
               <li><strong>Account Data:</strong> Name, email, phone number, and password when you register.</li>
-              <li><strong>Verification Data:</strong> NIC, driving license, and selfies for identity verification (KYC).</li>
               <li><strong>Usage Data:</strong> Information about how you interact with our platform, including search queries and bookings.</li>
             </ul>
             <h3>2. How We Use Data</h3>
             <p>
-              We use your data to provide vehicle rental services, process payments via PayHere, and maintain platform security. For KYC verification, we strictly follow the Sri Lanka Personal Data Protection Act.
+              We use account and listing information to operate the marketplace, enable communications, and maintain platform security.
             </p>
           </section>
 

@@ -1,6 +1,7 @@
 // backend/models/Staff.js
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import { accountTransform } from "../utils/publicAccount.js";
 
 const staffSchema = new mongoose.Schema(
   {
@@ -66,8 +67,8 @@ staffSchema.virtual('vehicles', {
   foreignField: 'owner'
 });
 
-staffSchema.set('toObject', { virtuals: true });
-staffSchema.set('toJSON', { virtuals: true });
+staffSchema.set('toObject', { virtuals: true, transform: accountTransform });
+staffSchema.set('toJSON', { virtuals: true, transform: accountTransform });
 
 // Hash password before save
 staffSchema.pre("save", async function (next) {

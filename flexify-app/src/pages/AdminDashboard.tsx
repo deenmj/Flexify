@@ -224,7 +224,7 @@ export default function AdminDashboard() {
     const userId = editingUser._id || editingUser.id!;
     setActionLoadingId(userId);
     try {
-      const result = await adminApi.updateUserRole(userId, values.role, values.ownerType);
+      const result = await adminApi.updateUserRole(userId, values.role);
       setAllUsers((prev: User[]) => prev.map((u: User) => (u.id || u._id) === userId ? { ...u, ...result.user } : u));
       message.success('Role updated successfully');
       setIsRoleModalOpen(false);
@@ -458,11 +458,6 @@ export default function AdminDashboard() {
     return (
       <Space size={4}>
         <Tag color={colors[u.role] || 'blue'}>{u.role.toUpperCase()}</Tag>
-        {u.ownerType && (
-          <Tag color={u.ownerType === 'VERIFIED' ? 'success' : 'warning'}>
-            {u.ownerType}
-          </Tag>
-        )}
       </Space>
     );
   };
@@ -879,7 +874,7 @@ export default function AdminDashboard() {
                                     <Button size="small" type="text" onClick={() => { setEditingUser(u); editForm.setFieldsValue(u); setIsEditModalOpen(true); }} icon={<Edit2 size={14} />} />
                                   </Tooltip>
                                   <Tooltip title="Change Role">
-                                    <Button size="small" type="text" onClick={() => { setEditingUser(u); roleForm.setFieldsValue({ role: u.role, ownerType: u.ownerType || 'UNVERIFIED' }); setIsRoleModalOpen(true); }} icon={<ShieldAlert size={14} />} />
+                                    <Button size="small" type="text" onClick={() => { setEditingUser(u); roleForm.setFieldsValue({ role: u.role }); setIsRoleModalOpen(true); }} icon={<ShieldAlert size={14} />} />
                                   </Tooltip>
                                   <Tooltip title={u.status === 'blocked' ? "Restore User" : "Ban User"}>
                                     <Button size="small" type="text" danger={u.status !== 'blocked'} onClick={() => handleToggleStatus(u)} icon={<Ban size={14} />} />
@@ -1237,21 +1232,6 @@ export default function AdminDashboard() {
               {user.role === 'superadmin' && <Select.Option value="admin">ADMIN</Select.Option>}
             </Select>
           </Form.Item>
-          <Form.Item
-            noStyle
-            shouldUpdate={(prevValues, currentValues) => prevValues.role !== currentValues.role}
-          >
-            {({ getFieldValue }) =>
-              getFieldValue('role') === 'owner' ? (
-                <Form.Item name="ownerType" label="Verification Type" rules={[{ required: true }]}>
-                  <Select>
-                    <Select.Option value="UNVERIFIED">Unverified Only</Select.Option>
-                    <Select.Option value="VERIFIED">Verified Owner</Select.Option>
-                  </Select>
-                </Form.Item>
-              ) : null
-            }
-          </Form.Item>
         </Form>
       </Modal>
 
@@ -1306,7 +1286,6 @@ export default function AdminDashboard() {
                     <Text strong>{(owner as any).name}</Text> <br/>
                     <Text type="secondary" style={{ fontSize: '13px' }}>{(owner as any).email} | {(owner as any).phone}</Text>
                     <div style={{ marginTop: '8px' }}>
-                      <Tag color={(owner as any).isKycVerified ? 'success' : 'warning'}>KYC: {(owner as any).isKycVerified ? 'Verified' : 'Unverified'}</Tag>
                     </div>
                   </div>
                 </div>

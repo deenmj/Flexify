@@ -5,7 +5,7 @@ import sendEmail from "./sendEmail.js";
  * Sends an email alert to all users with the role 'subadmin'
  * @param {Object} params
  * @param {string} params.subject - Email subject
- * @param {string} params.type - 'KYC' or 'Vehicle'
+ * @param {string} params.type - 'Vehicle'
  * @param {Object} params.details - Summary details for the email body
  * @param {string} params.linkPath - Path to the specific dashboard tab
  */
@@ -74,14 +74,13 @@ export const sendSubadminAlert = async ({ subject, type, details, linkPath }) =>
 /**
  * Sends a rejection notification to a user
  * @param {Object} user - User document
- * @param {string} type - 'KYC', 'Vehicle', or 'Review'
+ * @param {string} type - 'Vehicle', or 'Review'
  * @param {string} reason - Selected rejection reason
  * @param {string} comment - Optional additional feedback
  */
 export const sendRejectionEmail = async (user, type, reason, comment) => {
     try {
         const resubmitLinks = {
-            'KYC': '/profile/verify',
             'Vehicle': '/owner/vehicles',
             'Review': '/bookings'
         };
@@ -132,12 +131,12 @@ export const sendRejectionEmail = async (user, type, reason, comment) => {
 /**
  * Sends an approval notification to a user
  * @param {Object} user - User document
- * @param {string} type - 'KYC' or 'Vehicle'
+ * @param {string} type - 'Vehicle'
  * @param {string} itemName - Optional name of the approved item (e.g. vehicle title)
  */
 export const sendApprovalEmail = async (user, type, itemName) => {
     try {
-        const dashboardUrl = (process.env.FRONTEND_URL || "https://rentify.lk") + (type === 'KYC' ? '/dashboard' : '/owner/vehicles');
+        const dashboardUrl = (process.env.FRONTEND_URL || "https://rentify.lk") + "/dashboard";
         
         const html = `
             <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
@@ -149,7 +148,6 @@ export const sendApprovalEmail = async (user, type, itemName) => {
                     <p style="font-size: 16px; line-height: 1.6;">Hello ${user.name},</p>
                     <p style="font-size: 16px; line-height: 1.6;">We're happy to inform you that your ${type.toLowerCase()} ${itemName ? `(${itemName}) ` : ''}has been successfully reviewed and approved by our team.</p>
                     
-                    ${type === 'KYC' ? '<p style="font-size: 15px; line-height: 1.6;">You can now book vehicles and access all premium features of the platform.</p>' : ''}
                     ${type === 'Vehicle' ? '<p style="font-size: 15px; line-height: 1.6;">Your listing is now live and visible to potential renters. Good luck with your first booking!</p>' : ''}
 
                     <div style="text-align: center; margin-top: 32px;">
@@ -219,51 +217,6 @@ export const sendBookingUpdateEmail = async (bookingOwner, renter, vehicle, stat
         console.log(`Booking update (${status}) emails sent to renter and owner`);
     } catch (error) {
         console.error("Error in sendBookingUpdateEmail:", error);
-    }
-};
-
-/**
- * Sends an email notification to a user when their KYC data is reset/deleted by SuperAdmin
- * @param {Object} user - User document
- * @param {string} reason - Optional reason for deletion
- */
-export const sendKycResetEmail = async (user, reason) => {
-    try {
-        const dashboardUrl = (process.env.FRONTEND_URL || "https://rentify.lk") + "/profile/verify";
-        
-        const html = `
-            <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-                <div style="background-color: #f59e0b; padding: 24px; text-align: center;">
-                    <h1 style="color: white; margin: 0; font-size: 24px;">Verification Data Reset</h1>
-                </div>
-                <div style="padding: 32px; color: #1e293b;">
-                    <h2 style="font-size: 20px; color: #d97706; margin-top: 0;">Identity documents cleared</h2>
-                    <p style="font-size: 16px; line-height: 1.6;">Hello ${user.name},</p>
-                    <p style="font-size: 16px; line-height: 1.6;">A Super Admin has cleared your identity verification (KYC) documents from our system.</p>
-                    
-                    <div style="background-color: #fffbeb; padding: 20px; border-radius: 8px; margin: 24px 0; border: 1px solid #fef3c7;">
-                        <h3 style="font-size: 14px; text-transform: uppercase; color: #92400e; margin-top: 0; margin-bottom: 8px;">Reason for Data Reset</h3>
-                        <p style="font-size: 15px; margin-bottom: 0; color: #78350f;">${reason || "Improper documents or verification update required."}</p>
-                    </div>
-
-                    <p style="font-size: 15px; line-height: 1.6;"><strong>Action Required:</strong> To continue booking vehicles, please re-upload your verification information.</p>
-
-                    <div style="text-align: center; margin-top: 32px;">
-                        <a href="${dashboardUrl}" style="background-color: #1e293b; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; display: inline-block;">Re-Verify Now</a>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        await sendEmail({
-            to: user.email,
-            subject: "Rentify: Your Verification Data has been Reset",
-            html: html
-        });
-
-        console.log(`KYC reset email sent to ${user.email}`);
-    } catch (error) {
-        console.error("Error in sendKycResetEmail:", error);
     }
 };
 

@@ -11,8 +11,8 @@ import VehicleModel from "../models/VehicleModel.js";
 import ContactEvent from "../models/ContactEvent.js";
 import cloudinary from "../utils/cloudinary.js";
 import { logAdminAction } from "../utils/auditLogger.js";
-import { sendKycResetEmail } from "../utils/notifier.js";
 import ContactClick from "../models/ContactClick.js";
+import { publicAccount } from "../utils/publicAccount.js";
 
 
 
@@ -109,7 +109,6 @@ export const getAdminStats = async (req, res) => {
 
     // 4. General Stats (always unfiltered for context)
     const totalUsers = await User.countDocuments();
-    const pendingKyc = 0;
 
     const totalPlatformRevenue = 0;
 
@@ -133,7 +132,6 @@ export const getAdminStats = async (req, res) => {
 
     res.json({
       totalUsers,
-      pendingKyc,
       totalVehicles,
       activeVehicles,
       pendingVehicles,
@@ -497,7 +495,7 @@ export const getAllUsers = async (req, res) => {
     const combined = [...filteredUsers, ...staff];
     combined.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     
-    res.json(combined);
+    res.json(combined.map(publicAccount));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -508,7 +506,7 @@ export const getAllUsers = async (req, res) => {
  */
 export const updateUserRole = async (req, res) => {
   try {
-    const { role, ownerType } = req.body;
+    const { role } = req.body;
     let user = await Staff.findById(req.params.id);
     if (!user) user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: "User not found" });
@@ -536,17 +534,8 @@ export const updateUserRole = async (req, res) => {
     const oldRole = user.role;
     user.role = role;
 
-    // Set ownerType if promoting to owner
-    if (role === "owner") {
-      user.ownerType = ownerType === "VERIFIED" ? "VERIFIED" : "UNVERIFIED";
-    } else {
-      user.ownerType = null;
-    }
-
-    // Staff and Admins are auto KYC verified + free PRO subscription
+    // Staff and admins currently receive an unlimited plan (removed in Phase 3).
     if (role === "staff" || role === "admin") {
-      user.isKycVerified = true;
-      user.verificationStatus = "approved";
       // Grant free PRO subscription (unlimited vehicle listings, no expiry)
       user.subscription = {
         tier: "PRO",
@@ -562,8 +551,7 @@ export const updateUserRole = async (req, res) => {
     // AUDIT LOG
     logAdminAction(req, "role_change", user._id, {
       oldRole,
-      newRole: role,
-      ownerType: user.ownerType
+      newRole: role
     });
 
     res.json({ message: `User role updated to ${role}`, user });
@@ -647,65 +635,12 @@ export const updateUserStatus = async (req, res) => {
 };
 
 /**
- * Get user KYC documents (superadmin)
- */
-export const getUserKyc = async (req, res) => {
-  try {
-    let user = await Staff.findById(req.params.id)
-      .select("-password")
-      .populate("vehicles");
-      
-    if (!user) {
-      user = await User.findById(req.params.id)
-        .select("-password")
-        .populate("vehicles");
-    }
-    
-    if (!user) return res.status(404).json({ message: "User not found" });
-    res.json(user);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-/**
- * Delete user KYC documents (superadmin)
- */
-export const deleteUserKyc = async (req, res) => {
-  try {
-    let user = await Staff.findById(req.params.id);
-    if (!user) user = await User.findById(req.params.id);
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    user.documents = { idNumber: "", license: "", selfie: "", address: "" };
-    user.verificationStatus = "not_submitted";
-    user.isKycVerified = false;
-    
-    // Demote to UNVERIFIED if owner
-    if (user.role === "owner" && user.ownerType === "VERIFIED") {
-      user.ownerType = "UNVERIFIED";
-    }
-
-    await user.save();
-    
-    // FIRE-AND-FORGET: Log action and send notification email to user
-    const reason = req.body.reason || "Admin enforced verification data reset";
-    logAdminAction(req, "kyc_delete", user._id, { reason });
-    sendKycResetEmail(user, reason).catch(err => console.error("KYC reset email failed:", err.message));
-    
-    res.json({ message: "User KYC data cleared", user });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-/**
  * Get ALL vehicles (superadmin)
  */
 export const getAllVehicles = async (req, res) => {
   try {
     let vehicles = await Vehicle.find()
-      .populate("owner", "name email role ownerType profilePic")
+      .populate("owner", "name email role profilePic")
       .sort({ createdAt: -1 });
 
     let healed = false;
@@ -725,7 +660,7 @@ export const getAllVehicles = async (req, res) => {
 
     if (healed) {
       vehicles = await Vehicle.find()
-        .populate("owner", "name email role ownerType profilePic")
+        .populate("owner", "name email role profilePic")
         .sort({ createdAt: -1 });
     }
 
@@ -910,7 +845,6 @@ export const createVehicleForUser = async (req, res) => {
     if (targetUser.role === "user") {
       await User.findByIdAndUpdate(targetUserId, {
         role: "owner",
-        ownerType: "UNVERIFIED",
         subscription: { tier: 'FREE', status: 'free', startDate: new Date(), endDate: null }
       });
     }

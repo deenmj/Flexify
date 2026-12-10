@@ -54,15 +54,11 @@ export default function StaffDashboard() {
   }, [tab, setSearchParams, isStaffRole]);
   const [searchQuery, setSearchQuery] = useState('');
   const [reviewSearchQuery, setReviewSearchQuery] = useState('');
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [showModal, setShowModal] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [feedbacks, setFeedbacks] = useState<any[]>([]);
   const [activeSales, setActiveSales] = useState<any[]>([]);
   const [feedbacksLoading, setFeedbacksLoading] = useState(false);
   const [editModal, setEditModal] = useState<{visible: boolean, id: string, type: 'Make' | 'Model', name: string}>({visible: false, id: '', type: 'Make', name: ''});
-  const [checkedItems, setCheckedItems] = useState<boolean[]>([false, false, false, false]);
-  const [grantSalesAccess, setGrantSalesAccess] = useState(false);
   const [rejectionModal, setRejectionModal] = useState<{
     visible: boolean;
     type: 'Vehicle' | 'Review';
@@ -81,10 +77,6 @@ export default function StaffDashboard() {
     fetchData();
   }, []);
 
-  useEffect(() => {
-    setCheckedItems([false, false, false, false]);
-    setGrantSalesAccess(false);
-  }, [selectedUser]);
 
   useEffect(() => {
     if (socket) {
@@ -152,14 +144,6 @@ export default function StaffDashboard() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const allChecked = checkedItems.every(Boolean);
-
-  const handleCheck = (index: number) => {
-    const newChecked = [...checkedItems];
-    newChecked[index] = !newChecked[index];
-    setCheckedItems(newChecked);
   };
 
   const handleSalesRequestAction = async (userId: string, approve: boolean) => {
@@ -487,7 +471,6 @@ export default function StaffDashboard() {
               />
             )}
             <Title level={isMobile ? 5 : 4} style={{ margin: 0, color: '#1e293b' }}>
-              {tab === 'users' && 'KYC Document Reviews'}
               {tab === 'vehicles' && 'Vehicle Approvals'}
               {tab === 'manage-sales' && 'Manage Vehicle Sales'}
               {tab === 'reviews' && 'Review Moderation'}
@@ -605,7 +588,7 @@ export default function StaffDashboard() {
                           </Space>
                         )
                       },
-                      { title: 'Phone Number', render: (_, u) => u.documents?.phone || u.phone || <Text type="danger">Not provided</Text> },
+                      { title: 'Phone Number', render: (_, u) => u.phone || <Text type="danger">Not provided</Text> },
                       { title: 'Request Date', dataIndex: 'createdAt', render: d => d ? new Date(d).toLocaleDateString() : 'Recent' },
                       { 
                         title: 'Status', 
@@ -1030,7 +1013,7 @@ export default function StaffDashboard() {
                     style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}
                   >
                     <p style={{ color: '#64748b', marginBottom: '2rem' }}>
-                      Configure where you'd like to receive work-related alerts (KYC requests, vehicle approvals, etc.)
+                      Configure where you'd like to receive work-related alerts (vehicle approvals, etc.)
                     </p>
                     
                     <Form 
@@ -1121,171 +1104,6 @@ export default function StaffDashboard() {
         </Content>
       </Layout>
 
-      {/* KYC Detailed Review Modal */}
-      <Modal
-        open={showModal}
-        onCancel={() => setShowModal(false)}
-        width={1100}
-        footer={null}
-        title={null}
-        style={{ top: 40 }}
-        bodyStyle={{ padding: 0 }}
-      >
-        {selectedUser && (
-          <div style={{ display: 'grid', gridTemplateColumns: '350px 1fr' }}>
-            {/* Sidebar with user info and checklist */}
-            <div style={{ padding: '32px', background: '#f8fafc', borderRight: '1px solid #e2e8f0' }}>
-              <Space direction="vertical" size="large" style={{ width: '100%' }}>
-                <div>
-                  <Avatar 
-                    size={64} 
-                    src={getImageUrl(selectedUser.profilePic)}
-                    style={{ background: '#0d9488', marginBottom: 16 }}
-                  >
-                    {selectedUser.name?.charAt(0)}
-                  </Avatar>
-                  <Title level={4} style={{ margin: 0 }}>{selectedUser.name}</Title>
-                  <Text type="secondary">{selectedUser.email}</Text>
-                </div>
-
-                <div>
-                  <Title level={5} style={{ fontSize: '11px', textTransform: 'uppercase', color: '#64748b' }}>Contact Info</Title>
-                  <Text strong>{selectedUser.documents?.phone || selectedUser.phone || 'Phone not provided'}</Text><br />
-                  <Text type="secondary" style={{ fontSize: '13px' }}>{selectedUser.documents?.address || 'Address not listed'}</Text>
-                </div>
-
-                <div style={{ padding: '20px', background: '#fff1f2', borderRadius: '12px', border: '1px solid #ffe4e6' }}>
-                  <Text type="danger" strong style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                    <AlertTriangle size={14} /> Verification Checklist
-                  </Text>
-                  <Space direction="vertical" style={{ width: '100%' }}>
-                    {["Cross-check ID numbers", "Photo matches ID", "Check for edits", "Verify name matches"].map((item, idx) => (
-                      <div
-                        key={idx}
-                        onClick={() => handleCheck(idx)}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 10,
-                          cursor: 'pointer',
-                          padding: '6px',
-                          borderRadius: '6px',
-                          background: checkedItems[idx] ? '#ecfdf5' : 'transparent',
-                          color: checkedItems[idx] ? '#059669' : '#1f2937',
-                          fontSize: '13px'
-                        }}
-                      >
-                        <div style={{
-                          width: 18,
-                          height: 18,
-                          border: `2px solid ${checkedItems[idx] ? '#10b981' : '#fda4af'}`,
-                          borderRadius: '4px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          background: checkedItems[idx] ? '#10b981' : 'white'
-                        }}>
-                          {checkedItems[idx] && <CheckCircle size={12} color="white" />}
-                        </div>
-                        {item}
-                      </div>
-                    ))}
-                  </Space>
-                  
-                  <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #ffe4e6' }}>
-                    <div
-                      onClick={() => setGrantSalesAccess(!grantSalesAccess)}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                        cursor: 'pointer',
-                        padding: '6px',
-                        borderRadius: '6px',
-                        background: grantSalesAccess ? '#eff6ff' : 'transparent',
-                        color: grantSalesAccess ? '#1d4ed8' : '#1f2937',
-                        fontSize: '13px',
-                        fontWeight: 600
-                      }}
-                    >
-                      <div style={{
-                        width: 18,
-                        height: 18,
-                        border: `2px solid ${grantSalesAccess ? '#3b82f6' : '#cbd5e1'}`,
-                        borderRadius: '4px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        background: grantSalesAccess ? '#3b82f6' : 'white'
-                      }}>
-                        {grantSalesAccess && <CheckCircle size={12} color="white" />}
-                      </div>
-                      Activate Sales Dashboard Access
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: 12 }}>
-                  <Button
-                    danger
-                    ghost
-                    onClick={() => handleRejectUser((selectedUser.id || selectedUser._id)!)}
-                  >
-                    Revoke & Flag
-                  </Button>
-                  <Button
-                    type="primary"
-                    disabled={!allChecked}
-                    onClick={() => handleApproveUser((selectedUser.id || selectedUser._id)!)}
-                    style={{ background: allChecked ? '#10b981' : '#e2e8f0', borderColor: allChecked ? '#10b981' : '#e2e8f0' }}
-                  >
-                    Mark Reviewed
-                  </Button>
-                </div>
-              </Space>
-            </div>
-
-            {/* Document display area */}
-            <div style={{ padding: '32px', background: '#ffffff', overflowY: 'auto', maxHeight: '85vh' }}>
-              <Title level={5} style={{ marginBottom: '24px', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <FileText size={18} /> Documentation Verification
-              </Title>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
-                {/* ID Number Display */}
-                <Card size="small" title="ID / License Number" style={{ borderRadius: '12px' }}>
-                  <div style={{ height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', fontSize: '1.5rem', fontWeight: 700, color: '#0f172a', letterSpacing: '0.05em' }}>
-                    {(selectedUser.documents as any)?.idNumber || <Text disabled>Not Provided</Text>}
-                  </div>
-                </Card>
-                {[
-                  { label: 'Driver License', field: 'license' },
-                  { label: 'Profile Photo', field: 'selfie' },
-                ].map((doc, idx) => {
-                  const url = selectedUser.documents?.[doc.field as keyof typeof selectedUser.documents];
-                  const fullUrl = getImageUrl(url);
-                  return (
-                    <Card key={idx} size="small" title={doc.label} style={{ borderRadius: '12px' }}>
-                      {url ? (
-                        <Image
-                          src={fullUrl}
-                          alt={doc.label}
-                          style={{ width: '100%', height: '220px', objectFit: 'contain' }}
-                        />
-                      ) : (
-                        <div style={{ height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', color: '#cbd5e1' }}>
-                          <Text disabled>Not Uploaded</Text>
-                        </div>
-                      )}
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-      </Modal>
-
       {/* Full Resolution Image Viewer */}
       <Modal
         open={!!fullScreenImage}
@@ -1333,14 +1151,6 @@ export default function StaffDashboard() {
             rules={[{ required: true, message: 'Please select a reason' }]}
           >
             <Select placeholder="Why is this being rejected?">
-              {rejectionModal.type === 'KYC' && [
-                "Blurry or unclear document photos",
-                "Document type not supported",
-                "Expired identification",
-                "Selfie does not match ID document",
-                "Information mismatch",
-                "Other"
-              ].map(r => <Select.Option key={r} value={r}>{r}</Select.Option>)}
 
               {rejectionModal.type === 'Vehicle' && [
                 "Listing photos are too low quality",

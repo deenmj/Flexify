@@ -1,5 +1,5 @@
 import express from "express";
-import { protect, requireStaff, requireSalesVerified } from "../middleware/authMiddleware.js";
+import { protect } from "../middleware/authMiddleware.js";
 import VehicleSale from "../models/VehicleSale.js";
 import { upload } from "../utils/upload.js";
 

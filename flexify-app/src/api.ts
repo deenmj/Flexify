@@ -69,7 +69,6 @@ export interface User {
   address?: string;
   role: 'user' | 'owner' | 'staff' | 'admin' | 'subadmin' | 'superadmin';
   isStaff?: boolean;
-  ownerType?: 'VERIFIED' | 'UNVERIFIED' | null;
   verified: boolean;
   verified: boolean;
   profilePic: string;
@@ -222,7 +221,7 @@ export interface NotificationItem {
   user: string;
   title: string;
   message: string;
-  type: 'booking_request' | 'booking_update' | 'subscription' | 'kyc' | 'system';
+  type: 'booking_request' | 'booking_update' | 'subscription' | 'system';
   relatedId?: string;
   isRead: boolean;
   createdAt: string;
@@ -236,7 +235,6 @@ export interface AuthResponse {
 
 export interface AdminStats {
   totalUsers: number;
-  pendingKyc: number;
   totalVehicles: number;
   activeVehicles: number;
   pendingVehicles: number;
@@ -361,8 +359,8 @@ export interface SubadminStats {
 
 export interface PublicStats {
   totalActiveVehicles: number;
-  totalVerifiedOwners: number;
-  totalVerifiedUsers: number;
+  totalOwners: number;
+  totalUsers: number;
   totalDistricts: number;
   averageRating: number;
 }
@@ -538,10 +536,10 @@ export const adminApi = {
       body: JSON.stringify(data),
     }),
 
-  updateUserRole: (userId: string, role: string, ownerType?: string) =>
+  updateUserRole: (userId: string, role: string) =>
     apiFetch<{ message: string; user: User }>(`/admin/users/${userId}/role`, {
       method: 'PATCH',
-      body: JSON.stringify({ role, ownerType }),
+      body: JSON.stringify({ role }),
     }),
 
   updateUserStatus: (userId: string, status: string) =>
@@ -636,25 +634,12 @@ export const salesApi = {
 export const subadminApi = {
   getStats: () => apiFetch<SubadminStats>('/subadmin/stats'),
 
-  getPendingUsers: () => apiFetch<User[]>('/subadmin/pending-users'),
 
 
-
-  approveUser: (userId: string, type: string = 'rent', grantSalesAccess: boolean = false) =>
-    apiFetch<{ message: string; user: User }>(`/subadmin/approve-user/${userId}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ type, grantSalesAccess }),
-    }),
 
   toggleSalesAccess: (userId: string) =>
     apiFetch<{ message: string; user: User }>(`/subadmin/user/${userId}/toggle-sales-access`, {
       method: 'PUT',
-    }),
-
-  rejectUser: (userId: string, reason: string, comment?: string) =>
-    apiFetch<{ message: string; user: User }>(`/subadmin/reject-user/${userId}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ reason, comment }),
     }),
 
   getPendingVehicles: () => apiFetch<Vehicle[]>('/subadmin/pending-vehicles'),

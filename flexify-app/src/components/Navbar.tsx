@@ -68,7 +68,6 @@ export default function Navbar() {
     if (user.role === 'superadmin') return { text: 'CEO', color: '#b8860b' };
     if (user.role === 'admin') return { text: 'ADMIN', color: '#7c3aed' };
     if (user.role === 'staff' || user.role === 'subadmin') return { text: 'STAFF', color: '#0d9488' };
-    if (user.role === 'owner' && user.ownerType === 'VERIFIED') return { text: 'PRO', color: '#1890ff' };
 
     return null;
   };
@@ -358,7 +357,7 @@ export default function Navbar() {
                       {user.name}
                       {badge && <span style={{ background: badge.color, color: 'white', fontSize: '10px', padding: '2px 6px', borderRadius: '4px', fontWeight: 900 }}>{badge.text}</span>}
                     </p>
-                    <p className="mobile-user-role">{user.role}{user.ownerType ? ` (${user.ownerType})` : ''}</p>
+                    <p className="mobile-user-role">{user.role}</p>
                   </div>
                 </div>
               )}
