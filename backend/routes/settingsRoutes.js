@@ -1,9 +1,13 @@
 import express from 'express';
 import multer from 'multer';
 import { protect } from '../middleware/authMiddleware.js';
+import {getSocialLinks,updateSocialLinks} from '../controllers/socialController.js';
 import { getContactDetails, updateContactDetails, getFounders, updateFounders, deleteFounder, getMaintenanceMode, toggleMaintenanceMode } from '../controllers/settingsController.js';
 
 const router = express.Router();
+
+router.get('/social',getSocialLinks);
+router.put('/social',protect,updateSocialLinks);
 
 // Contact details
 router.route('/contact')

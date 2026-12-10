@@ -12,7 +12,8 @@ import {createContactRouter} from '../../routes/contactRoutes.js';
 mongoose.set('bufferCommands',false);
 process.env.JWT_SECRET='local-browser-fixture-only';
 const app=express();app.use(cors({origin:'http://127.0.0.1:5173'}));app.use(express.json());
-const actor={_id:'640000000000000000000001',id:'640000000000000000000001',name:'Fixture Administrator',email:'tester@example.test',role:'superadmin',status:'active',verified:true,rentWishlist:[],saleWishlist:[]};
+// Reserved CEO address matches the existing frontend guard; this is a fake local account.
+const actor={_id:'640000000000000000000001',id:'640000000000000000000001',name:'Fixture Administrator',email:'admin@rentify.lk',role:'superadmin',status:'active',verified:true,rentWishlist:[],saleWishlist:[]};
 const token=jwt.sign({id:actor._id},process.env.JWT_SECRET);
 const query=value=>({select(){return this;},then(resolve,reject){return Promise.resolve(value).then(resolve,reject);}});
 User.findById=()=>query(actor); Staff.findOne=()=>query(null); Staff.findById=()=>query(null);
