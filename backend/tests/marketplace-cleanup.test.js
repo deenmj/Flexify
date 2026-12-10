@@ -200,3 +200,10 @@ test('staff statistics describe listings rather than removed identity approvals'
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { pendingVehicles: 2, pendingMakes: 3, pendingModels: 4, totalVehicles: 30 });
 });
+
+test('obsolete gateway initiation and notification paths are unavailable', async () => {
+  for (const path of ['/api/owner/payhere-params', '/api/owner/payhere-notify', '/api/payhere/notify', '/api/owner/subscribe']) {
+    const response = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    assert.equal(response.status, 404);
+  }
+});
