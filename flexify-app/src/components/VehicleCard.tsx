@@ -178,7 +178,7 @@ export default function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
                 className="shared-vehicle-price"
                 title={isDriverOnly && vehicle.driverPricePerDay ? `Full price: Vehicle (LKR ${(vehicle.pricePerDay || 0).toLocaleString()}) + Driver (LKR ${vehicle.driverPricePerDay.toLocaleString()})` : undefined}
               >
-                <span className="price-amount">LKR {effectivePricePerDay.toLocaleString()}</span>
+                <span className="price-amount"><span className="price-currency-prefix">LKR </span>{effectivePricePerDay.toLocaleString()}</span>
                 <span className="price-unit">/day</span>
               </div>
               {isDriverOnly ? (

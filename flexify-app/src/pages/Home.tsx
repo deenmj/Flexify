@@ -132,21 +132,32 @@ export default function Home() {
           <p className="hero-subtitle animate-fade-in-up">
             Rentify is a free Sri Lankan vehicle marketplace where people can rent vehicles and buy or sell vehicles. Browse listings and contact owners or sellers directly.
           </p>
-          <div className="hero-search animate-fade-in-up">
+          <form
+            className="hero-search animate-fade-in-up"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const trimmed = searchQuery.trim();
+              navigate(`/explore${trimmed ? `?q=${encodeURIComponent(trimmed)}` : ''}`);
+            }}
+          >
             <div className="hero-search-inner">
-              <Search size={20} className="hero-search-icon" />
+              <Search size={18} className="hero-search-icon" />
               <input
-                type="text"
-                placeholder={isMobile ? "Vehicles, brands, places…" : "Search vehicles, brands, locations..."}
+                type="search"
+                enterKeyHint="search"
+                placeholder={isMobile ? "Search rental vehicles, models, places..." : "Search vehicles, brands, locations..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="hero-search-input"
               />
-              <Link to={`/explore${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ''}`} className="btn btn-primary hero-search-btn">
+              <button
+                type="submit"
+                className={`btn btn-primary hero-search-btn ${searchQuery.trim() ? 'hero-search-btn--active' : ''}`}
+              >
                 Search
-              </Link>
+              </button>
             </div>
-          </div>
+          </form>
 
           {/* Primary CTA Buttons */}
           <div className="hero-cta-buttons animate-fade-in-up">
@@ -289,7 +300,7 @@ export default function Home() {
                     </div>
                     <div className="sale-card-footer">
                       <div>
-                        <span className="sale-price-amount">LKR {vehicle.askingPrice?.toLocaleString()}</span>
+                        <span className="sale-price-amount"><span className="price-currency-prefix">LKR </span>{vehicle.askingPrice?.toLocaleString()}</span>
                         <span className="sale-price-note">{vehicle.isNegotiable ? ' · Negotiable' : ' · Fixed'}</span>
                       </div>
                       <Tag size={14} className="sale-tag-icon" />

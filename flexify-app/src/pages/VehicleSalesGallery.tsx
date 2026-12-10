@@ -400,7 +400,7 @@ export default function VehicleSalesGallery() {
                           <div className="shared-vehicle-footer">
                             <div className="shared-vehicle-price-block">
                               <div className="shared-vehicle-price">
-                                <span className="price-amount">LKR {vehicle.askingPrice?.toLocaleString()}</span>
+                                <span className="price-amount"><span className="price-currency-prefix">LKR </span>{vehicle.askingPrice?.toLocaleString()}</span>
                               </div>
                               <div className="driver-price-note">
                                 {vehicle.isNegotiable ? 'Negotiable' : 'Fixed Price'}
