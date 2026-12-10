@@ -294,6 +294,7 @@ export default function Explore() {
         <div className="container" style={{ position: 'relative' }}>
           <div className="explore-title-container">
             <h1 className="explore-title">Explore Vehicles for Rent in Sri Lanka</h1>
+            <p><Link to="/guides">Read rental guides</Link> · <Link to="/buy">Browse vehicles for sale</Link></p>
             {!user ? (
               <button onClick={() => navigate('/auth')} className="explore-list-btn d-none-mobile" style={{ border: 'none', cursor: 'pointer' }}>
                 <Plus size={18} /> <span>List Vehicle</span>
@@ -570,6 +571,7 @@ export default function Explore() {
 
       <section className="explore-results section-padding">
         <div className="container">
+          <h2>Rental Listings</h2>
           {vehicles.length > 0 && !loading && (
             <p className="results-count">{vehicles.length} vehicles found</p>
           )}

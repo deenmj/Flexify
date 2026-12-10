@@ -1,6 +1,7 @@
 import { Search, BookOpen, MessageCircle, Shield, CreditCard, Car, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import './StaticPages.css';
+import SEO from '../components/SEO';
 
 const topics = [
   { icon: <BookOpen size={24}/>, title:'Guides & Checklists', desc:'Prepare for rentals, purchases and sale listings', link:'/guides' },
@@ -15,6 +16,7 @@ const topics = [
 export default function Help() {
   return (
     <div className="static-page">
+      <SEO title="Help Center — Renting, Buying & Selling | Rentify" description="Find Rentify guides, marketplace instructions, FAQ and contact support for rental listings, vehicle sales and account questions." canonical="/help"/>
       <section className="static-hero">
         <div className="container" style={{ textAlign: 'left' }}>
           <Link to="/" className="premium-back-btn" style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: '1px solid rgba(255,255,255,0.2)' }}>
@@ -26,6 +28,7 @@ export default function Help() {
         </div>
       </section>
       <section className="static-content container">
+        <h2>Choose a Help Topic</h2>
         <div className="help-grid">
           {topics.map((topic, i) => (
             <Link to={topic.link} key={i} className="help-card card">

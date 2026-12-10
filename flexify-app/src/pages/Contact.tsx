@@ -116,28 +116,28 @@ export default function Contact() {
                 {contactDetails.email && (<div className="contact-detail-item">
                   <Mail size={20} className="contact-detail-icon" />
                   <div>
-                    <h4>Email</h4>
+                    <h3>Email</h3>
                     <p>{contactDetails.email}</p>
                   </div>
                 </div>)}
                 {contactDetails.phone && (<div className="contact-detail-item">
                   <Phone size={20} className="contact-detail-icon" />
                   <div>
-                    <h4>Phone</h4>
+                    <h3>Phone</h3>
                     <p>{contactDetails.phone}</p>
                   </div>
                 </div>)}
                 {contactDetails.address && (<div className="contact-detail-item">
                   <MapPin size={20} className="contact-detail-icon" />
                   <div>
-                    <h4>Location</h4>
+                    <h3>Location</h3>
                     <p>{contactDetails.address}</p>
                   </div>
                 </div>)}
                 {contactDetails.workingHours && (<div className="contact-detail-item">
                   <Clock size={20} className="contact-detail-icon" />
                   <div>
-                    <h4>Working Hours</h4>
+                    <h3>Working Hours</h3>
                     <p>{contactDetails.workingHours}</p>
                   </div>
                 </div>)}

@@ -6,6 +6,7 @@ dns.setDefaultResultOrder("ipv4first");
 
 import express from "express";
 import contactRoutes from "./routes/contactRoutes.js";
+import {apiIndexing} from "./middleware/apiIndexing.js";
 import path from "path";
 import cors from "cors";
 import compression from "compression";
@@ -56,6 +57,7 @@ import { maintenanceGuard } from "./middleware/maintenanceGuard.js";
 connectDB();
 
 const app = express();
+app.use("/api", apiIndexing);
 const httpServer = createServer(app);
 
 // Build the allowed origins list

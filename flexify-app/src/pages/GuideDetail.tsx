@@ -8,7 +8,7 @@ export default function GuideDetail(){
   const {slug}=useParams();
   const guide=guides.find(item=>item.slug===slug);
   useSectionAnchor();
-  if(!guide) return <><SEO title="Guide Not Found | Rentify" description="This guide is unavailable. Browse Rentify’s rental, buying and selling guides." noindex/><NotFound/></>;
+  if(!guide) return <NotFound/>;
   return <div className="static-page marketplace-page">
     <SEO title={guide.title+' | Rentify'} description={guide.description} canonical={'/guides/'+guide.slug} ogType="article"
       jsonLd={{'@context':'https://schema.org','@type':'Article',headline:guide.title,description:guide.description,dateModified:guideUpdated,

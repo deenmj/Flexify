@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import RouteSEO from './components/RouteSEO';
 import ProtectedRoute from './components/ProtectedRoute';
 import { Spin } from 'antd';
 import { useState, useEffect } from 'react';
@@ -139,6 +140,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <RouteSEO />
       <ScrollRestoration />
       <AuthProvider>
         <SocketProvider>
