@@ -87,7 +87,7 @@ export default function Home() {
     { name: 'Vans', icon: <Bus size={28} strokeWidth={1.2} />, link: '/explore?type=Van' },
     { name: 'Trucks', icon: <Truck size={28} strokeWidth={1.2} />, link: '/explore?type=Truck' },
     { name: 'Bikes', icon: MotorbikeIcon, link: '/explore?type=Bike' },
-    { name: 'Three Wheelers', icon: ThreeWheelerIcon, comingSoon: true },
+    { name: 'TukTuk', icon: ThreeWheelerIcon, comingSoon: true },
   ];
 
   return (
