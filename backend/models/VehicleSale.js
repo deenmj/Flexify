@@ -5,19 +5,19 @@ const vehicleSaleSchema = new mongoose.Schema(
     // Identity & Specs
     make: { type: String, required: true },
     model: { type: String, required: true },
-    year: { type: Number, required: true },
+    year: { type: Number, required: true, min: 1886, max: new Date().getFullYear() + 1 },
     registrationNumber: { type: String },
     vin: { type: String },
-    mileage: { type: Number, required: true },
+    mileage: { type: Number, required: true, min: 0 },
     fuelType: { type: String, required: true },
     transmission: { type: String, required: true },
     condition: { type: String, enum: ["New", "Used", "Reconditioned"], required: true },
     category: { type: [String], default: [] },
 
     // Sale prices
-    askingPrice: { type: Number, required: true },
+    askingPrice: { type: Number, required: true, min: 0 },
     isNegotiable: { type: Boolean, default: false },
-    finalNegotiatedPrice: { type: Number },
+    finalNegotiatedPrice: { type: Number, min: 0 },
 
     // Content
     title: { type: String, required: true },

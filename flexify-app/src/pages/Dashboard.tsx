@@ -44,6 +44,19 @@ export default function Dashboard() {
     }
   };
 
+  const handleDeleteSale = (id: string) => {
+    Modal.confirm({
+      title: "Delete this sale listing?",
+      content: "The listing will no longer be visible to buyers.",
+      okText: "Delete", okType: "danger",
+      onOk: async () => {
+        await salesApi.deleteVehicleSale(id);
+        message.success("Sale listing deleted");
+        await handleRefreshData();
+      },
+    });
+  };
+
   const handleVehicleClick = (v: Vehicle) => {
     navigate(`/dashboard/vehicle/${v._id}`);
   };
@@ -67,9 +80,9 @@ export default function Dashboard() {
   const handleRefreshData = async () => {
     try {
       const v = await vehicleApi.getMy().catch(() => []);
-      const s = user?.role === 'owner' ? await salesApi.getStaffActiveSales().catch(() => []) : [];
+      const s = await salesApi.getStaffActiveSales().catch(() => []);
       setVehicles(v as Vehicle[]);
-      setActiveSales(s);
+      setActiveSales(s.filter((sale: any) => (typeof sale.listedBy === "object" ? sale.listedBy?._id : sale.listedBy) === (user?.id || user?._id)));
     } catch (err) {
       console.error("Failed to refresh dashboard data", err);
     } finally {
@@ -321,8 +334,8 @@ export default function Dashboard() {
                 {activeSales.map(v => (
                   <div key={v._id} className="dash-vehicle-card" style={{ display: 'flex', flexDirection: 'column' }}>
                     <div className="dash-vehicle-card-img">
-                      {v.photos?.[0] ? (
-                        <img src={getImageUrl(v.photos[0])} alt={v.title} />
+                      {v.images?.[0] ? (
+                        <img src={getImageUrl(v.images[0])} alt={v.title} />
                       ) : (
                         <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f1f5f9' }}>
                           <Car size={32} color="#cbd5e1" />
@@ -346,6 +359,7 @@ export default function Dashboard() {
                         <Button onClick={() => { setEditingVehicleSale(v); setIsAddVehicleModalOpen(true); }} style={{ flex: 1, borderRadius: '8px' }}>
                           Edit Listing
                         </Button>
+                        <Button danger onClick={() => handleDeleteSale(v._id)}>Delete</Button>
                       </div>
                     </div>
                   </div>
