@@ -29,66 +29,11 @@ export const createVehicle = async (req, res) => {
       driverOption, driverPricePerDay, mobileNumber, contactMethod, weddingHiresSpecial
     } = req.body;
 
-    // Auto-promote regular users to owner role when they create their first listing
+    // First rental listing promotes the account to owner; publishing has no plan gate.
     if (owner.role === "user") {
-      const hasSubscription = owner.subscription && owner.subscription.status;
-      const initialSub = hasSubscription ? owner.subscription : {
-        tier: 'FREE',
-        status: 'free',
-        startDate: new Date(),
-        endDate: null
-      };
-
-      await User.findByIdAndUpdate(owner._id, {
-        role: "owner",
-        subscription: initialSub
-      });
+      await User.findByIdAndUpdate(owner._id, { role: "owner" });
       owner.role = "owner";
-      owner.subscription = initialSub;
     }
-
-    // Subscription Check & Initialization — only for owners (staff/admins get free unlimited access)
-    if (owner.role === "owner") {
-      // If no subscription found, initialize with FREE tier (permanent, no expiry)
-      if (!owner.subscription || !owner.subscription.status) {
-        await User.findByIdAndUpdate(owner._id, {
-          subscription: {
-            tier: 'FREE',
-            status: 'free',
-            startDate: new Date(),
-            endDate: null
-          }
-        });
-        
-        // Update local owner object for subsequent checks
-        owner.subscription = {
-          tier: 'FREE',
-          status: 'free',
-          startDate: new Date(),
-          endDate: null
-        };
-      }
-
-      const sub = owner.subscription;
-      const now = new Date();
-      
-      // Check if paid subscription is expired (FREE tier never expires)
-      if (sub.tier !== 'FREE' && sub.status !== 'free') {
-        const isExpired = sub.status === 'expired' || (sub.endDate && now > new Date(sub.endDate));
-        if (isExpired) {
-          const inGrace = sub.gracePeriodEnd && now <= new Date(sub.gracePeriodEnd);
-          if (!inGrace) {
-            return res.status(403).json({ 
-              message: "Your subscription has expired. Please renew or you'll be downgraded to the Free plan (2 vehicles).",
-              subscriptionExpired: true
-            });
-          }
-        }
-      }
-
-      // No vehicle listing limits — all owners can list unlimited vehicles
-    }
-    // Subadmins and superadmins skip all subscription checks — free unlimited access
 
     if (!title || !make || !model || !pricePerDay || !mobileNumber) {
       return res.status(400).json({ message: "Missing required fields: Title, Make, Model, Price Per Day, and Mobile Number are compulsory." });
@@ -495,31 +440,12 @@ export const listVehicles = async (req, res) => {
     else if (sort === "price_high") sortCondition = { pricePerDay: -1 };
     else if (sort === "popular" || sort === "rating") sortCondition = { timesRented: -1 };
 
-    // Fetch owners who have active/valid subscriptions
-    const now = new Date();
-    const activeUsers = await User.find({
-      $or: [
-        { subscription: null },
-        { subscription: { $exists: false } },
-        { "subscription.status": "active" },
-        { "subscription.status": "free" },
-        { 
-          "subscription.status": "expired",
-          "subscription.gracePeriodEnd": { $gte: now }
-        },
-        {
-          "subscription.status": "expired",
-          "subscription.gracePeriodEnd": { $exists: false }
-        }
-      ]
-    }).distinct("_id");
-
-    // Fetch active staff (staff get free listings)
-    const activeStaff = await Staff.find({ status: { $ne: "blocked" } }).distinct("_id");
-    
-    // Combine allowed owners
-    const allowedOwners = [...activeUsers, ...activeStaff];
-    filter.owner = { $in: allowedOwners };
+    // Visibility depends on account status, never a paid plan or renewal date.
+    const [activeUsers, activeStaff] = await Promise.all([
+      User.find({ status: { $nin: ["blocked", "deleted"] } }).distinct("_id"),
+      Staff.find({ status: { $nin: ["blocked", "deleted"] } }).distinct("_id"),
+    ]);
+    filter.owner = { $in: [...activeUsers, ...activeStaff] };
 
     // Build aggregation pipeline
     // NOTE: $near is NOT supported in aggregation $match stages.
@@ -541,7 +467,7 @@ export const listVehicles = async (req, res) => {
       pipeline.push({ $match: filter });
     }
 
-    // Use aggregation to filter by owner subscription status and apply tier boost
+    // Resolve owner details for public rental cards.
     const vehicles = await Vehicle.aggregate([
       ...pipeline,
       {

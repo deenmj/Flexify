@@ -49,7 +49,7 @@ export default function Footer() {
           <div className="footer-brand">
             <h2 className="footer-logo" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><RentifyLogo style={{ height: "48px" }} /> Rentify</h2>
             <p className="footer-desc">
-              Your trusted platform for renting, selling, and discovering vehicles worldwide. Premium car rental experience.
+              A free Sri Lankan marketplace for vehicle rentals and vehicle sales.
             </p>
             <div className="footer-socials">
               <a href="#" aria-label="Facebook" className="social-icon"><Facebook size={16} /></a>

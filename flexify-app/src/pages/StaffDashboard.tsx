@@ -33,13 +33,12 @@ export default function StaffDashboard() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [pendingMakes, setPendingMakes] = useState<VehicleMake[]>([]);
   const [pendingModels, setPendingModels] = useState<VehicleModel[]>([]);
-  const [pendingPayments, setPendingPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as any) || (
     user && !['staff', 'subadmin', 'admin', 'superadmin'].includes(user.role.toLowerCase()) ? 'manage-sales' : 'vehicles'
   );
-  const [tab, setTab] = useState<'vehicles' | 'reviews' | 'moderation' | 'payments' | 'settings' | 'feedback' | 'manage-sales' | 'sales-requests'>(initialTab === 'users' ? 'vehicles' : initialTab);
+  const [tab, setTab] = useState<'vehicles' | 'reviews' | 'moderation' | 'settings' | 'feedback' | 'manage-sales' | 'sales-requests'>(initialTab === 'users' ? 'vehicles' : initialTab);
 
   const currentRole = (user?.role || '').toLowerCase();
   const isStaffRole = currentRole === 'staff' || currentRole === 'subadmin' || currentRole === 'admin' || currentRole === 'superadmin';
@@ -121,13 +120,12 @@ export default function StaffDashboard() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [s, v, r, m, mo, p, sales, pendingSales] = await Promise.all([
+      const [s, v, r, m, mo, sales, pendingSales] = await Promise.all([
         subadminApi.getStats().catch(() => null),
         subadminApi.getPendingVehicles().catch(() => []),
         subadminApi.getAllReviews().catch(() => []),
         subadminApi.getPendingMakes().catch(() => []),
         subadminApi.getPendingModels().catch(() => []),
-        adminApi.getPendingPayments().catch(() => []),
         salesApi.getStaffActiveSales().catch(() => []),
         userApi.getPendingSalesRequests().catch(() => []),
       ]);
@@ -136,7 +134,6 @@ export default function StaffDashboard() {
       setReviews(r);
       setPendingMakes(m);
       setPendingModels(mo);
-      setPendingPayments(p || []);
       setActiveSales(sales);
       setPendingSalesUsers(pendingSales);
     } catch (err: any) {

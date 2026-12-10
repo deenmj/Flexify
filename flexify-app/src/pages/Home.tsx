@@ -131,7 +131,7 @@ export default function Home() {
             <span className="hero-highlight">Ride in Sri Lanka</span>
           </h1>
           <p className="hero-subtitle animate-fade-in-up">
-            Explore premium vehicles across the island — self-drive, chauffeur, or city tours.
+            Explore rental listings across Sri Lanka and contact the owner directly.
           </p>
           <div className="hero-search animate-fade-in-up">
             <div className="hero-search-inner">

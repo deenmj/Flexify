@@ -72,13 +72,6 @@ router.post("/become-owner", protect, async (req, res) => {
 
     user.role = "owner";
     
-    // Initialize permanent FREE plan (2 vehicles, no expiry)
-    user.subscription = {
-      tier: 'FREE',
-      status: 'free',
-      startDate: new Date(),
-      endDate: null
-    };
 
     await user.save();
 

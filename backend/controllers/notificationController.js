@@ -32,12 +32,12 @@ export const getNotifications = async (req, res) => {
     const limit = parseInt(req.query.limit, 10) || 20;
     const startIndex = (page - 1) * limit;
 
-    const notifications = await Notification.find({ user: req.user._id })
+    const notifications = await Notification.find({ user: req.user._id, type: { $in: Notification.schema.path("type").enumValues } })
       .sort({ createdAt: -1 })
       .skip(startIndex)
       .limit(limit);
 
-    const total = await Notification.countDocuments({ user: req.user._id });
+    const total = await Notification.countDocuments({ user: req.user._id, type: { $in: Notification.schema.path("type").enumValues } });
 
     res.json({
       notifications,
@@ -55,7 +55,7 @@ export const getNotifications = async (req, res) => {
 // @access  Private
 export const getUnreadCount = async (req, res) => {
   try {
-    const count = await Notification.countDocuments({ user: req.user._id, isRead: false });
+    const count = await Notification.countDocuments({ user: req.user._id, isRead: false, type: { $in: Notification.schema.path("type").enumValues } });
     res.json({ unreadCount: count });
   } catch (error) {
     res.status(500).json({ message: "Server error fetching unread count" });
