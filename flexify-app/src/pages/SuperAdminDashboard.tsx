@@ -102,12 +102,14 @@ export default function SuperAdminDashboard() {
       adminApi.getStats({ district, timeRange }).catch(() => null),
       adminApi.getAllUsers().catch(() => []),
       adminApi.getAllVehicles().catch(() => []),
+      adminApi.getAllBookings().catch(() => []),
       adminApi.getAuditLogs(1, 15).catch(() => ({ logs: [] })),
       superAdminApi.getStaff().catch(() => [])
-    ]).then(([s, u, v, logs, st]) => {
+    ]).then(([s, u, v, b, logs, st]) => {
       if (s) setStats(s);
       setAllUsers(u);
       setAllVehicles(v);
+      setAllBookings(b);
       if (logs?.logs) setAuditLogs(logs.logs);
       setStaffData(st);
     }).finally(() => setLoading(false));
@@ -424,13 +426,14 @@ export default function SuperAdminDashboard() {
             theme="dark"
             mode="inline"
             selectedKeys={[tab]}
-            onClick={({ key }) => setTab(key as any)}
+            onClick={({ key }) => key === 'sales' ? navigate('/staff?tab=manage-sales') : setTab(key as any)}
             style={{ backgroundColor: '#0f172a' }}
             items={[
               { key: 'overview', icon: <Eye size={18} />, label: 'Overview' },
               { key: 'staff-management', icon: <Users size={18} />, label: 'Staff Management', style: tab === 'staff-management' ? {} : { color: '#b8860b' } },
               { key: 'users', icon: <Users size={18} />, label: `Users (${allUsers.length})` },
               { key: 'vehicles', icon: <Car size={18} />, label: `Vehicles (${allVehicles.length})` },
+              { key: 'sales', icon: <Car size={18} />, label: 'Vehicle Sales' },
               { key: 'bookings', icon: <Calendar size={18} />, label: `Bookings (${allBookings.length})` },
               { key: 'site-settings', icon: <Edit2 size={18} />, label: `Site Settings` },
               { key: 'platform-settings', icon: <Edit2 size={18} />, label: 'Platform Settings', style: tab === 'platform-settings' ? {} : { color: '#b8860b' } },
@@ -458,7 +461,8 @@ export default function SuperAdminDashboard() {
             mode="inline"
             selectedKeys={[tab]}
             onClick={({ key }) => {
-              setTab(key as any);
+              if (key === 'sales') navigate('/staff?tab=manage-sales');
+              else setTab(key as any);
               setMobileMenuOpen(false);
             }}
             style={{ backgroundColor: '#0f172a' }}
@@ -467,6 +471,7 @@ export default function SuperAdminDashboard() {
               { key: 'staff-management', icon: <Users size={18} />, label: 'Staff Management', style: tab === 'staff-management' ? {} : { color: '#b8860b' } },
               { key: 'users', icon: <Users size={18} />, label: 'Users' },
               { key: 'vehicles', icon: <Car size={18} />, label: 'Vehicles' },
+              { key: 'sales', icon: <Car size={18} />, label: 'Vehicle Sales' },
               { key: 'bookings', icon: <Calendar size={18} />, label: 'Bookings' },
               { key: 'site-settings', icon: <Edit2 size={18} />, label: 'Site Settings' },
               { key: 'platform-settings', icon: <Edit2 size={18} />, label: 'Platform Settings', style: tab === 'platform-settings' ? {} : { color: '#b8860b' } },
@@ -696,7 +701,7 @@ export default function SuperAdminDashboard() {
                           }
                         },
                         { title: 'Performed By', dataIndex: 'performedBy', render: (p: any) => p ? <div style={{ fontSize: '13px' }}><strong>{p.name}</strong><br /><Text type="secondary" style={{ fontSize: '11px' }}>{p.email}</Text></div> : 'System' },
-                        { title: 'Target User', dataIndex: 'targetUser', render: (tu: any) => tu ? <div style={{ fontSize: '13px' }}>{tu.name}<br /><Text type="secondary" style={{ fontSize: '11px' }}>{tu.email}</Text></div> : 'N/A' },
+                        { title: 'Target', dataIndex: 'targetUser', render: (tu: any, record: AuditLog) => tu ? <div style={{ fontSize: '13px' }}>{tu.name}<br /><Text type="secondary" style={{ fontSize: '11px' }}>{tu.email}</Text></div> : record.resourceType ? record.resourceType + ': ' + record.resourceId : 'N/A' },
                         {
                           title: 'Details', dataIndex: 'details', render: (d: any) => (
                             <Tooltip title={JSON.stringify(d, null, 2)}>

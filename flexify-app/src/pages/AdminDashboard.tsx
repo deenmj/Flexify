@@ -147,11 +147,13 @@ export default function AdminDashboard() {
       adminApi.getStats({ district, timeRange }).catch(() => null),
       adminApi.getAllUsers().catch(() => []),
       adminApi.getAllVehicles().catch(() => []),
+      adminApi.getAllBookings().catch(() => []),
       adminApi.getAuditLogs(1, 15).catch(() => ({ logs: [] })),
-    ]).then(([s, u, v, logs]) => {
+    ]).then(([s, u, v, b, logs]) => {
       if (s) setStats(s);
       setAllUsers(u);
       setAllVehicles(v);
+      setAllBookings(b);
       if (logs?.logs) setAuditLogs(logs.logs);
     }).finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -464,11 +466,12 @@ export default function AdminDashboard() {
             theme="dark"
             mode="inline"
             selectedKeys={[tab]}
-            onClick={({ key }) => setTab(key as any)}
+            onClick={({ key }) => key === 'sales' ? navigate('/staff?tab=manage-sales') : setTab(key as any)}
             items={[
               { key: 'overview', icon: <Eye size={18} />, label: 'Overview' },
               { key: 'users', icon: <Users size={18} />, label: `Users (${allUsers.length})` },
               { key: 'vehicles', icon: <Car size={18} />, label: `Vehicles (${allVehicles.length})` },
+              { key: 'sales', icon: <Car size={18} />, label: 'Vehicle Sales' },
               { key: 'bookings', icon: <Calendar size={18} />, label: `Bookings (${allBookings.length})` },
               { key: 'site-settings', icon: <Edit2 size={18} />, label: `Site Settings` },
               { key: 'feedback', icon: <MessageSquare size={18} />, label: `Feedback` },
@@ -493,13 +496,15 @@ export default function AdminDashboard() {
             mode="inline"
             selectedKeys={[tab]}
             onClick={({ key }) => {
-              setTab(key as any);
+              if (key === 'sales') navigate('/staff?tab=manage-sales');
+              else setTab(key as any);
               setMobileMenuOpen(false);
             }}
             items={[
               { key: 'overview', icon: <Eye size={18} />, label: 'Overview' },
               { key: 'users', icon: <Users size={18} />, label: 'Users' },
               { key: 'vehicles', icon: <Car size={18} />, label: 'Vehicles' },
+              { key: 'sales', icon: <Car size={18} />, label: 'Vehicle Sales' },
               { key: 'bookings', icon: <Calendar size={18} />, label: 'Bookings' },
               { key: 'site-settings', icon: <Edit2 size={18} />, label: 'Site Settings' },
               { key: 'feedback', icon: <MessageSquare size={18} />, label: 'Feedback' },
@@ -729,7 +734,7 @@ export default function AdminDashboard() {
                           }
                         },
                         { title: 'Performed By', dataIndex: 'performedBy', render: (p: any) => p ? <div style={{ fontSize: '13px' }}><strong>{p.name}</strong><br /><Text type="secondary" style={{ fontSize: '11px' }}>{p.email}</Text></div> : 'System' },
-                        { title: 'Target User', dataIndex: 'targetUser', render: (tu: any) => tu ? <div style={{ fontSize: '13px' }}>{tu.name}<br /><Text type="secondary" style={{ fontSize: '11px' }}>{tu.email}</Text></div> : 'N/A' },
+                        { title: 'Target', dataIndex: 'targetUser', render: (tu: any, record: AuditLog) => tu ? <div style={{ fontSize: '13px' }}>{tu.name}<br /><Text type="secondary" style={{ fontSize: '11px' }}>{tu.email}</Text></div> : record.resourceType ? record.resourceType + ': ' + record.resourceId : 'N/A' },
                         {
                           title: 'Details', dataIndex: 'details', render: (d: any) => (
                             <Tooltip title={JSON.stringify(d, null, 2)}>
@@ -775,11 +780,12 @@ export default function AdminDashboard() {
                         title: 'Sales Access',
                         render: (_, u) => (
                           <Switch 
-                            checked={u.hasSalesAccess} 
-                            onChange={async (checked) => {
+                            disabled={!["user", "owner"].includes(u.role)}
+                            checked={["user", "owner"].includes(u.role) ? u.hasSalesAccess : true}
+                            onChange={async () => {
                               try {
                                 const res = await subadminApi.toggleSalesAccess(u.id || u._id);
-                                setAllUsers(prev => prev.map(user => (user.id || user._id) === (u.id || u._id) ? { ...user, hasSalesAccess: checked } : user));
+                                setAllUsers(prev => prev.map(user => (user.id || user._id) === (u.id || u._id) ? { ...user, hasSalesAccess: res.user.hasSalesAccess } : user));
                                 message.success(res.message);
                               } catch (err: any) {
                                 message.error(err.message || 'Failed to toggle sales access');
@@ -807,7 +813,7 @@ export default function AdminDashboard() {
                         title: 'Actions', 
                         render: (_, u) => {
                           const id = (u.id || u._id)!;
-                          const isSuper = user.role === 'admin' || user.role === 'superadmin';
+                          const isSuper = user.role === 'superadmin' || !['admin', 'superadmin'].includes(u.role);
                           return (
                             <Space>
                               {isSuper ? (
@@ -825,7 +831,7 @@ export default function AdminDashboard() {
                                     <Button size="small" type="text" style={{ color: '#0ea5e9' }} onClick={() => handleOpenUserVehicles(u)} icon={<Car size={14} />} />
                                   </Tooltip>
                                   <Tooltip title="List Vehicle for User">
-                                    <Button size="small" type="text" style={{ color: '#7c3aed' }} onClick={() => navigate(`/list-vehicle?forUser=${uid}`)} icon={<Plus size={14} />} />
+                                    <Button size="small" type="text" style={{ color: '#7c3aed' }} onClick={() => navigate(`/list-vehicle?forUser=${id}`)} icon={<Plus size={14} />} />
                                   </Tooltip>
                                 </>
                               ) : (
@@ -906,13 +912,14 @@ export default function AdminDashboard() {
                 <div className="animate-fade-in" style={{ maxWidth: '800px' }}>
                   <Card title="Platform Contact Settings" bordered={false} style={{ borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '2rem' }}>
                     <p style={{ color: '#64748b', marginBottom: '1.5rem', fontSize: '14px' }}>
-                      Update the official platform contact details. These are displayed publicly on the Contact Us page and footer.
+                      Official contact details are displayed on the Contact page and footer. A Super Admin can update contact details and founders.
                     </p>
                     {siteSettingsLoading && !siteSettings ? (
                       <div style={{ textAlign: 'center', padding: '2rem' }}><Spin size="large" /></div>
                     ) : (
                       <Form
                         layout="vertical"
+                        disabled
                         initialValues={siteSettings || {}}
                         onFinish={handleSiteSettingsUpdate}
                       >
@@ -981,13 +988,13 @@ export default function AdminDashboard() {
                     bordered={false} 
                     style={{ borderRadius: '12px', border: '1px solid #e2e8f0' }}
                     extra={
-                      <Button type="primary" icon={<Plus size={14} />} onClick={() => handleOpenFounderModal()} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <Button disabled type="primary" icon={<Plus size={14} />} onClick={() => handleOpenFounderModal()} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                         Add Founder
                       </Button>
                     }
                   >
                     <p style={{ color: '#64748b', marginBottom: '1.5rem', fontSize: '14px' }}>
-                      Manage the founders displayed on the About Us page. Add photos, names, roles, and descriptions.
+                      Founders displayed on the About Us page. A Super Admin manages photos, names, roles, and descriptions.
                     </p>
 
                     {foundersLoading && founders.length === 0 ? (
@@ -995,7 +1002,7 @@ export default function AdminDashboard() {
                     ) : founders.length === 0 ? (
                       <div style={{ textAlign: 'center', padding: '3rem', background: '#f8fafc', borderRadius: '12px', border: '2px dashed #e2e8f0' }}>
                         <Users size={40} style={{ color: '#cbd5e1', marginBottom: '12px' }} />
-                        <p style={{ color: '#94a3b8', margin: 0 }}>No founders added yet. Click "Add Founder" to get started.</p>
+                        <p style={{ color: '#94a3b8', margin: 0 }}>No founders added yet.</p>
                       </div>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -1027,8 +1034,8 @@ export default function AdminDashboard() {
                               </div>
                             </div>
                             <Space direction="vertical" size={4} style={{ flexShrink: 0 }}>
-                              <Button size="small" type="default" icon={<Edit2 size={13} />} onClick={() => handleOpenFounderModal(idx)}>Edit</Button>
-                              <Button size="small" danger icon={<Trash2 size={13} />} onClick={() => handleDeleteFounder(idx)}>Delete</Button>
+                              <Button disabled size="small" type="default" icon={<Edit2 size={13} />} onClick={() => handleOpenFounderModal(idx)}>Edit</Button>
+                              <Button disabled size="small" danger icon={<Trash2 size={13} />} onClick={() => handleDeleteFounder(idx)}>Delete</Button>
                             </Space>
                           </div>
                         ))}

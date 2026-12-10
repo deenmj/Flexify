@@ -261,11 +261,13 @@ export interface AuditLog {
     name: string;
     email: string;
   };
-  targetUser: {
+  targetUser?: {
     _id: string;
     name: string;
     email: string;
   };
+  resourceType?: string;
+  resourceId?: string;
   details: any;
   ipAddress?: string;
   userAgent?: string;
@@ -535,6 +537,9 @@ export const adminApi = {
     apiFetch<{ message: string }>(`/admin/users/${userId}`, { method: 'DELETE' }),
 
   getAllVehicles: () => apiFetch<Vehicle[]>('/admin/vehicles'),
+  getAllBookings: () => apiFetch<Booking[]>('/admin/bookings'),
+  cancelBooking: (id: string, reason: string) =>
+    apiFetch<{ message: string; booking: Booking }>('/admin/bookings/' + id + '/cancel', { method: 'PATCH', body: JSON.stringify({ reason }) }),
   
   deleteVehicle: (vehicleId: string) =>
     apiFetch<{ message: string }>(`/admin/vehicles/${vehicleId}`, { method: 'DELETE' }),
@@ -565,8 +570,7 @@ export const adminApi = {
 
 
 export const superAdminApi = {
-  getStaff: () => apiFetch('/superadmin/staff'),
-  updateSettings: (data: any) => apiFetch('/superadmin/settings', { method: 'PATCH', body: JSON.stringify(data) })
+  getStaff: () => apiFetch<User[]>('/superadmin/staff')
 };
 
 // =================== SALES API ===================

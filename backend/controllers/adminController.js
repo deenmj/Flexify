@@ -69,7 +69,7 @@ export const getAdminStats = async (req, res) => {
     });
 
     const bookingStats = await Booking.aggregate(bookingAggregation);
-    const bookings = bookingStats[0];
+    const bookings = bookingStats[0] || { counts: [], successRate: [], byDistrict: [] };
 
     // 3. Aggregate Vehicles (filtered by district, not constrained by booking timeRange)
     const vehicleMatch = { status: { $ne: "deleted" } };
@@ -531,10 +531,10 @@ export const updateUserRole = async (req, res) => {
     await user.save();
 
     // AUDIT LOG
-    logAdminAction(req, "role_change", user._id, {
+    await logAdminAction(req, "role_change", user._id, {
       oldRole,
       newRole: role
-    });
+    }, user.constructor.modelName);
 
     res.json({ message: `User role updated to ${role}`, user });
   } catch (err) {
@@ -551,6 +551,9 @@ export const updateUserInfo = async (req, res) => {
     let user = await Staff.findById(req.params.id).select("-password");
     if (!user) user = await User.findById(req.params.id).select("-password");
     if (!user) return res.status(404).json({ message: "User not found" });
+    if (["admin", "superadmin"].includes(user.role) && req.user.role !== "superadmin") {
+      return res.status(403).json({ message: "Only superadmins can modify admin accounts" });
+    }
 
     if (name) user.name = name;
     if (email) user.email = email;
@@ -558,7 +561,7 @@ export const updateUserInfo = async (req, res) => {
 
     await user.save();
     
-    logAdminAction(req, "user_info_update", user._id, { name, email, phone });
+    await logAdminAction(req, "user_info_update", user._id, { name, email, phone }, user.constructor.modelName);
     res.json({ message: "User details updated", user });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -574,6 +577,9 @@ export const updateUserStatus = async (req, res) => {
     let user = await Staff.findById(req.params.id).select("-password");
     if (!user) user = await User.findById(req.params.id).select("-password");
     if (!user) return res.status(404).json({ message: "User not found" });
+    if (["admin", "superadmin"].includes(user.role) && req.user.role !== "superadmin") {
+      return res.status(403).json({ message: "Only superadmins can modify admin accounts" });
+    }
 
     if (user._id.toString() === req.user._id.toString()) {
       return res.status(400).json({ message: "Cannot ban yourself" });
@@ -609,7 +615,7 @@ export const updateUserStatus = async (req, res) => {
       );
     }
 
-    logAdminAction(req, "user_status_change", user._id, { oldStatus, newStatus: status });
+    await logAdminAction(req, "user_status_change", user._id, { oldStatus, newStatus: status }, user.constructor.modelName);
     res.json({ message: `User status set to ${status}`, user });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -669,7 +675,7 @@ export const deleteVehicle = async (req, res) => {
     const vehicleInfo = { title: vehicle.title, make: vehicle.make, model: vehicle.model };
     await vehicle.deleteOne();
 
-    logAdminAction(req, "vehicle_delete", vehicle._id, { vehicleInfo });
+    await logAdminAction(req, "vehicle_delete", vehicle._id, { vehicleInfo });
     res.json({ message: "Vehicle deleted successfully" });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -706,9 +712,10 @@ export const cancelBooking = async (req, res) => {
 
     const oldStatus = booking.status;
     booking.status = "CANCELLED";
+    booking.cancellationReason = String(req.body.reason || "Admin Intervention").trim();
     await booking.save();
 
-    logAdminAction(req, "booking_cancel", booking._id, { oldStatus, reason: req.body.reason || "Admin Intervention" });
+    await logAdminAction(req, "booking_cancel", booking._id, { oldStatus, reason: req.body.reason || "Admin Intervention" });
     res.json({ message: "Booking cancelled successfully", booking });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -863,11 +870,11 @@ export const createVehicleForUser = async (req, res) => {
       weddingHiresSpecial: weddingHiresSpecial === "true" || weddingHiresSpecial === true,
     });
 
-    logAdminAction(req, "vehicle_create_for_user", targetUserId, {
+    await logAdminAction(req, "vehicle_create_for_user", targetUserId, {
       vehicleId: vehicle._id,
       vehicleTitle: vehicle.title,
       createdFor: targetUser.email,
-    });
+    }, targetUser.constructor.modelName);
 
     res.status(201).json(vehicle);
   } catch (err) {
