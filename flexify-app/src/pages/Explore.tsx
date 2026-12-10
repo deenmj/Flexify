@@ -583,10 +583,11 @@ export default function Explore() {
           onCancel={() => setShowFilters(false)}
           centered
           width="92vw"
-          style={{ maxWidth: 440 }}
-          styles={{ body: { maxHeight: '65vh', overflowY: 'auto', paddingTop: 12 } }}
+          className="mobile-filter-modal"
+          style={{ maxWidth: 400 }}
+          styles={{ body: { maxHeight: '62vh', overflowY: 'auto', overflowX: 'hidden', padding: '10px 2px 4px' } }}
           footer={
-            <div style={{ display: 'flex', gap: 10 }}>
+            <div className="mobile-filter-modal-footer">
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -606,7 +607,7 @@ export default function Explore() {
             </div>
           }
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="mobile-filter-modal-form">
             <div className="input-group">
               <label>Transmission</label>
               <select
@@ -687,33 +688,31 @@ export default function Explore() {
                 {filters.province && SRI_LANKA_LOCATIONS[filters.province as keyof typeof SRI_LANKA_LOCATIONS].map(d => <option key={d} value={d}>{d}</option>)}
               </select>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <div className="input-group">
-                <label>Start Date</label>
-                <input
-                  type="date"
-                  className="input-field"
-                  value={filters.startDate ? dayjs(filters.startDate).format('YYYY-MM-DD') : ''}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setFilters({ ...filters, startDate: val ? new Date(val).toISOString() : '' });
-                  }}
-                  min={dayjs().format('YYYY-MM-DD')}
-                />
-              </div>
-              <div className="input-group">
-                <label>End Date</label>
-                <input
-                  type="date"
-                  className="input-field"
-                  value={filters.endDate ? dayjs(filters.endDate).format('YYYY-MM-DD') : ''}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setFilters({ ...filters, endDate: val ? new Date(val).toISOString() : '' });
-                  }}
-                  min={filters.startDate ? dayjs(filters.startDate).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD')}
-                />
-              </div>
+            <div className="input-group">
+              <label>Start Date</label>
+              <input
+                type="date"
+                className="input-field"
+                value={filters.startDate ? dayjs(filters.startDate).format('YYYY-MM-DD') : ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setFilters({ ...filters, startDate: val ? new Date(val).toISOString() : '' });
+                }}
+                min={dayjs().format('YYYY-MM-DD')}
+              />
+            </div>
+            <div className="input-group">
+              <label>End Date</label>
+              <input
+                type="date"
+                className="input-field"
+                value={filters.endDate ? dayjs(filters.endDate).format('YYYY-MM-DD') : ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setFilters({ ...filters, endDate: val ? new Date(val).toISOString() : '' });
+                }}
+                min={filters.startDate ? dayjs(filters.startDate).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD')}
+              />
             </div>
           </div>
         </Modal>

@@ -171,16 +171,16 @@ export default function VehicleSalesGallery() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="sales-search-input"
                 />
+                <button
+                  type="button"
+                  className="sales-filter-pill-btn"
+                  onClick={() => setFilterDrawerOpen(true)}
+                  aria-label="Open filters"
+                >
+                  <SlidersHorizontal size={15} />
+                  <span>Filters</span>
+                </button>
               </div>
-              <button
-                type="button"
-                className="sales-filter-pill-btn"
-                onClick={() => setFilterDrawerOpen(true)}
-                aria-label="Open filters"
-              >
-                <SlidersHorizontal size={15} />
-                <span>Filters</span>
-              </button>
             </div>
           </div>
         </div>
