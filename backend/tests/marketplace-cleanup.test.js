@@ -190,3 +190,13 @@ test('historical bank details cannot escape through user, staff or sale serializ
     for (const field of Object.keys(bankData)) assert.equal(Object.hasOwn(data, field), false, `${Model.modelName}.${field}`);
   }
 });
+
+test('staff statistics describe listings rather than removed identity approvals', async t => {
+  authenticate(t, 'superadmin');
+  t.mock.method(Vehicle, 'countDocuments', async filter => filter.status === 'active' ? 30 : 2);
+  t.mock.method(VehicleMake, 'countDocuments', async () => 3);
+  t.mock.method(VehicleModel, 'countDocuments', async () => 4);
+  const response = await fetch(base + '/api/subadmin/stats', { headers: auth });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { pendingVehicles: 2, pendingMakes: 3, pendingModels: 4, totalVehicles: 30 });
+});
