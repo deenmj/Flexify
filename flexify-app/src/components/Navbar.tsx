@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Menu, X, ChevronDown, Bell, User, LogOut, LayoutDashboard, Car, Search, Shield, Info, HelpCircle, Phone, Compass, Home, Tag, Plus, Lock } from 'lucide-react';
+import { Menu, X, ChevronDown, Bell, User, LogOut, LayoutDashboard, Car, Shield, Info, HelpCircle, Phone, Compass, Home, Tag, Plus, Lock } from 'lucide-react';
 import { Badge, Modal, Dropdown } from 'antd';
 import { useSocket } from '../context/SocketContext';
 import { notificationApi, userApi } from '../api';
@@ -263,10 +263,6 @@ export default function Navbar() {
                   </button>
                 </Dropdown>
               )}
-            <Link to="/explore" className="nav-action-btn" title="Search">
-              <Search size={20} />
-            </Link>
-
             <button className="nav-action-btn notification-btn" title="Notifications" onClick={() => navigate('/notifications')}>
               <Badge count={unreadCount} size="small" offset={[-2, 2]}>
                 <Bell size={20} style={{ color: 'inherit' }} />

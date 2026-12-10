@@ -435,13 +435,18 @@
     gap: 4px;
   }
 
-  .price-amount {
-    font-size: 0.78rem;
+  .price-currency-prefix {
+    display: none;
+  }
+
+  .shared-vehicle-card .price-amount {
+    font-size: 0.75rem;
+    font-weight: 700;
     letter-spacing: -0.02em;
   }
 
-  .price-unit {
-    font-size: 0.58rem;
+  .shared-vehicle-card .price-unit {
+    font-size: 0.56rem;
   }
 
   .share-btn {
