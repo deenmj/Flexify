@@ -53,10 +53,6 @@ export const getAdminStats = async (req, res) => {
         counts: [
           { $group: { _id: "$status", count: { $sum: 1 } } }
         ],
-        earnings: [
-          { $match: { status: "CONFIRMED" } },
-          { $group: { _id: null, total: { $sum: "$totalAmount" } } }
-        ],
         successRate: [
           {
             $group: {
@@ -110,7 +106,6 @@ export const getAdminStats = async (req, res) => {
     // 4. General Stats (always unfiltered for context)
     const totalUsers = await User.countDocuments();
 
-    const totalPlatformRevenue = 0;
 
     // Format response
     const confirmedCount = bookings.counts.find(c => c._id === "CONFIRMED")?.count || 0;
@@ -135,7 +130,6 @@ export const getAdminStats = async (req, res) => {
       totalVehicles,
       activeVehicles,
       pendingVehicles,
-      totalEarnings: totalPlatformRevenue,
       bookings: {
         total: totalBookingsCount,
         confirmed: confirmedCount,

@@ -34,9 +34,8 @@ export default function SuperAdminDashboard() {
   const [allBookings, setAllBookings] = useState<Booking[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as any) || 'overview';
-  const [tab, setTab] = useState<'overview' | 'users' | 'vehicles' | 'bookings' | 'bank-settings' | 'site-settings' | 'feedback' | 'financials' | 'staff-management' | 'platform-settings'>(initialTab);
+  const [tab, setTab] = useState<'overview' | 'users' | 'vehicles' | 'bookings' | 'bank-settings' | 'site-settings' | 'feedback' | 'staff-management' | 'platform-settings'>(initialTab);
 
-  const [financials, setFinancials] = useState<any>(null);
   const [staffData, setStaffData] = useState<any[]>([]);
 
   useEffect(() => {
@@ -106,14 +105,12 @@ export default function SuperAdminDashboard() {
       adminApi.getAllUsers().catch(() => []),
       adminApi.getAllVehicles().catch(() => []),
       adminApi.getAuditLogs(1, 15).catch(() => ({ logs: [] })),
-      superAdminApi.getFinancials().catch(() => null),
       superAdminApi.getStaff().catch(() => [])
-    ]).then(([s, u, v, logs, f, st]) => {
+    ]).then(([s, u, v, logs, st]) => {
       if (s) setStats(s);
       setAllUsers(u);
       setAllVehicles(v);
       if (logs?.logs) setAuditLogs(logs.logs);
-      setFinancials(f);
       setStaffData(st);
     }).finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -458,7 +455,6 @@ export default function SuperAdminDashboard() {
             style={{ backgroundColor: '#0f172a' }}
             items={[
               { key: 'overview', icon: <Eye size={18} />, label: 'Overview' },
-              { key: 'financials', icon: <DollarSign size={18} />, label: 'Revenue & Commission', style: tab === 'financials' ? {} : { color: '#b8860b' } },
               { key: 'staff-management', icon: <Users size={18} />, label: 'Staff Management', style: tab === 'staff-management' ? {} : { color: '#b8860b' } },
               { key: 'users', icon: <Users size={18} />, label: `Users (${allUsers.length})` },
               { key: 'vehicles', icon: <Car size={18} />, label: `Vehicles (${allVehicles.length})` },
@@ -496,7 +492,6 @@ export default function SuperAdminDashboard() {
             style={{ backgroundColor: '#0f172a' }}
             items={[
               { key: 'overview', icon: <Eye size={18} />, label: 'Overview' },
-              { key: 'financials', icon: <DollarSign size={18} />, label: 'Revenue & Commission', style: tab === 'financials' ? {} : { color: '#b8860b' } },
               { key: 'staff-management', icon: <Users size={18} />, label: 'Staff Management', style: tab === 'staff-management' ? {} : { color: '#b8860b' } },
               { key: 'users', icon: <Users size={18} />, label: 'Users' },
               { key: 'vehicles', icon: <Car size={18} />, label: 'Vehicles' },
@@ -659,13 +654,6 @@ export default function SuperAdminDashboard() {
                             prefix={<Calendar size={20} style={{ color: '#f59e0b', marginRight: 8 }} />}
                           />
                         </Card>
-                        <Card size="small" style={{ borderRadius: '12px', background: 'linear-gradient(to right, #f8fafc, #f1f5f9)' }} bordered={false}>
-                          <Statistic
-                            title="Booking Volume"
-                            value={stats.totalEarnings}
-                            prefix={<span style={{ fontWeight: 'bold', color: '#8b5cf6', marginRight: 8 }}>LKR</span>}
-                          />
-                        </Card>
                       </div>
 
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '3rem' }}>
@@ -754,42 +742,6 @@ export default function SuperAdminDashboard() {
                 </div>
               )}
 
-              {tab === 'financials' && (
-                <div className="animate-fade-in">
-                  <Title level={5} style={{ marginBottom: '1.5rem', color: '#b8860b' }}>Global Revenue & Commission</Title>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '3rem' }}>
-                    <Card size="small" style={{ borderRadius: '12px', background: 'linear-gradient(to right, #fef3c7, #fffbeb)' }} bordered={false}>
-                      <Statistic
-                        title="Commissions Invoiced"
-                        value={financials?.commissionsInvoiced || 0}
-                        prefix={<span style={{ fontWeight: 'bold', color: '#d97706', marginRight: 8 }}>LKR</span>}
-                      />
-                    </Card>
-                    <Card size="small" style={{ borderRadius: '12px', background: 'linear-gradient(to right, #dcfce7, #f0fdf4)' }} bordered={false}>
-                      <Statistic
-                        title="Commissions Paid"
-                        value={financials?.commissionsPaid || 0}
-                        prefix={<span style={{ fontWeight: 'bold', color: '#16a34a', marginRight: 8 }}>LKR</span>}
-                      />
-                    </Card>
-                    <Card size="small" style={{ borderRadius: '12px', background: 'linear-gradient(to right, #e0e7ff, #eef2ff)' }} bordered={false}>
-                      <Statistic
-                        title="Rental Fees"
-                        value={financials?.rentalFees || 0}
-                        prefix={<span style={{ fontWeight: 'bold', color: '#4f46e5', marginRight: 8 }}>LKR</span>}
-                      />
-                    </Card>
-                    <Card size="small" style={{ borderRadius: '12px', background: 'linear-gradient(to right, #fce7f3, #fdf2f8)' }} bordered={false}>
-                      <Statistic
-                        title="Global Profit"
-                        value={financials?.globalProfit || 0}
-                        prefix={<span style={{ fontWeight: 'bold', color: '#db2777', marginRight: 8 }}>LKR</span>}
-                      />
-                    </Card>
-                  </div>
-                </div>
-              )}
-
               {tab === 'staff-management' && (
                 <div className="animate-fade-in">
                   <Title level={5} style={{ marginBottom: '1.5rem', color: '#b8860b' }}>Internal Staff Management</Title>
@@ -871,13 +823,6 @@ export default function SuperAdminDashboard() {
                           {isMaintenanceMode ? 'Disable Maintenance Mode' : 'Activate Maintenance Mode'}
                         </Button>
                       </div>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 0', borderBottom: '1px solid #f1f5f9' }}>
-                      <div>
-                        <h4 style={{ margin: 0 }}>Global Sales Commission</h4>
-                        <Text type="secondary">Set the base commission % for all rentals.</Text>
-                      </div>
-                      <Button type="primary" style={{ background: '#b8860b' }}>Configure (15%)</Button>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 0' }}>
                       <div>

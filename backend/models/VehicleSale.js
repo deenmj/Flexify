@@ -14,9 +14,8 @@ const vehicleSaleSchema = new mongoose.Schema(
     condition: { type: String, enum: ["New", "Used", "Reconditioned"], required: true },
     category: { type: [String], default: [] },
 
-    // Financials
+    // Sale prices
     askingPrice: { type: Number, required: true },
-    commissionRate: { type: Number, default: 0 },
     isNegotiable: { type: Boolean, default: false },
     finalNegotiatedPrice: { type: Number },
 
@@ -71,6 +70,12 @@ vehicleSaleSchema.index(
   { title: "text", make: "text", model: "text" },
   { name: "VehicleSaleSearchIndex" }
 );
+
+// Drop historical fields when hydrating legacy listings; keep current sale data.
+const saleFields = new Set(Object.keys(vehicleSaleSchema.paths).map((field) => field.split(".")[0]));
+const saleTransform = (_document, result) => Object.fromEntries(Object.entries(result).filter(([field]) => saleFields.has(field)));
+vehicleSaleSchema.set("toJSON", { transform: saleTransform });
+vehicleSaleSchema.set("toObject", { transform: saleTransform });
 
 const VehicleSale = mongoose.model("VehicleSale", vehicleSaleSchema);
 export default VehicleSale;

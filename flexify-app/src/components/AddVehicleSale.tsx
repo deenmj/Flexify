@@ -40,7 +40,6 @@ const AddVehicleSale: React.FC<Props> = ({ initialData, onSuccess }) => {
         condition: initialData.condition,
         category: initialData.category ? (Array.isArray(initialData.category) ? initialData.category : [initialData.category]) : [],
         askingPrice: initialData.askingPrice,
-        commissionRate: initialData.commissionRate,
         isNegotiable: initialData.isNegotiable,
         contactPreference: initialData.contactPreference || 'whatsapp',
         title: initialData.title,
@@ -101,7 +100,6 @@ const AddVehicleSale: React.FC<Props> = ({ initialData, onSuccess }) => {
       formData.append('condition', values.condition);
       if (values.category) formData.append('category', JSON.stringify(values.category));
       formData.append('askingPrice', values.askingPrice);
-      formData.append('commissionRate', values.commissionRate || 0);
       formData.append('isNegotiable', values.isNegotiable || false);
       formData.append('title', values.title);
       formData.append('description', values.description);
@@ -336,7 +334,7 @@ const AddVehicleSale: React.FC<Props> = ({ initialData, onSuccess }) => {
           </Col>
         </Row>
 
-        <Divider orientation="left"><DollarSign size={16} style={{ marginRight: 8, verticalAlign: 'text-bottom' }}/> Financials</Divider>
+        <Divider orientation="left"><DollarSign size={16} style={{ marginRight: 8, verticalAlign: 'text-bottom' }}/> Sale Price</Divider>
         <Row gutter={16}>
           <Col span={8} xs={24} md={8}>
             <Form.Item name="askingPrice" label="Asking Price (LKR)" rules={[{ required: true, message: 'Price required' }]}>

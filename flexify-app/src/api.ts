@@ -232,7 +232,6 @@ export interface AdminStats {
   totalVehicles: number;
   activeVehicles: number;
   pendingVehicles: number;
-  totalEarnings: number;
   bookings: {
     total: number;
     confirmed: number;
@@ -578,7 +577,6 @@ export const adminApi = {
 
 
 export const superAdminApi = {
-  getFinancials: () => apiFetch('/superadmin/financials'),
   getStaff: () => apiFetch('/superadmin/staff'),
   updateSettings: (data: any) => apiFetch('/superadmin/settings', { method: 'PATCH', body: JSON.stringify(data) })
 };

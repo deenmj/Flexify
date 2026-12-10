@@ -685,13 +685,6 @@ export default function AdminDashboard() {
                             prefix={<Calendar size={20} style={{ color: '#f59e0b', marginRight: 8 }} />}
                           />
                         </Card>
-                        <Card size="small" style={{ borderRadius: '12px', background: 'linear-gradient(to right, #f8fafc, #f1f5f9)' }} bordered={false}>
-                          <Statistic
-                            title="Booking Volume"
-                            value={stats.totalEarnings}
-                            prefix={<span style={{ fontWeight: 'bold', color: '#8b5cf6', marginRight: 8 }}>LKR</span>}
-                          />
-                        </Card>
                       </div>
 
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '3rem' }}>
