@@ -172,3 +172,21 @@ test('removed financial placeholder returns 404', async t => {
   const response = await fetch(base + '/api/superadmin/financials', { headers: auth });
   assert.equal(response.status, 404);
 });
+
+test('obsolete bank endpoints are unavailable to public and administrator callers', async t => {
+  authenticate(t, 'superadmin');
+  for (const path of ['/api/bank-details', '/api/admin/bank-details', '/api/owner/bank-details']) {
+    for (const method of ['GET', 'PATCH']) {
+      const response = await fetch(base + path, { method, headers: auth, ...(method === 'PATCH' ? { body: '{}' } : {}) });
+      assert.equal(response.status, 404, `${method} ${path}`);
+    }
+  }
+});
+
+test('historical bank details cannot escape through user, staff or sale serialization', () => {
+  const bankData = { bankDetails: { accountNumber: 'private-test-value' }, bankAccount: 'private', accountName: 'private', accountNumber: 'private' };
+  for (const Model of [User, Staff, VehicleSale]) {
+    const data = Model.hydrate({ _id: userId, name: 'Account', email: 'account@example.test', ...bankData }).toJSON();
+    for (const field of Object.keys(bankData)) assert.equal(Object.hasOwn(data, field), false, `${Model.modelName}.${field}`);
+  }
+});

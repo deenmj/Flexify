@@ -199,17 +199,6 @@ export interface VehicleModel {
   createdBy?: User | string;
 }
 
-export interface BankDetailsData {
-  _id?: string;
-  bankName: string;
-  accountName: string;
-  accountNumber: string;
-  referenceEmail: string;
-  notes?: string;
-  updatedAt?: string;
-  updatedBy?: string | User;
-}
-
 export interface NotificationItem {
   _id: string;
   user: string;
@@ -731,17 +720,6 @@ export const userApi = {
     apiFetch<{ message: string; user: User }>(`/users/${userId}/handle-sales-request`, {
       method: 'PUT',
       body: JSON.stringify({ approve }),
-    }),
-};
-
-// =================== BANK DETAILS ===================
-export const bankDetailsApi = {
-  get: () => apiFetch<BankDetailsData>('/bank-details'),
-
-  update: (data: Partial<BankDetailsData>) =>
-    apiFetch<BankDetailsData>('/bank-details', {
-      method: 'PATCH',
-      body: JSON.stringify(data),
     }),
 };
 
