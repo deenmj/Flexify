@@ -259,6 +259,12 @@
   transform: rotate(180deg);
 }
 
+.faq-question { list-style: none; gap: 1rem; }
+.faq-question::-webkit-details-marker { display: none; }
+details[open] > .faq-question .faq-arrow { transform: rotate(180deg); }
+.marketplace-page .faq-question { font-size: 1rem; line-height: 1.5; }
+.marketplace-page .faq-question:focus-visible { outline: 3px solid #2563eb; outline-offset: -3px; }
+
 .faq-answer {
   padding: 0 1.5rem 1.25rem;
 }
