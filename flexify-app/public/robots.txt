@@ -5,6 +5,18 @@ Disallow: /staff
 Disallow: /subadmin
 Disallow: /ceo-master-portal
 Disallow: /auth
+Disallow: /login
+Disallow: /register
+Disallow: /signup
 Disallow: /profile
+Disallow: /dashboard
+Disallow: /notifications
+Disallow: /list-vehicle
+Disallow: /vehicles/edit/
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /google-success
+Disallow: /verify
+Disallow: /api/
 
 Sitemap: https://rentify.lk/sitemap.xml
