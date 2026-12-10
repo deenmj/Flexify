@@ -176,6 +176,7 @@ export default function Navbar() {
                 items={[
                   { label: 'About Rentify', href: '/about', icon: Info, desc: 'Our marketplace and purpose' },
                   { label: 'How It Works', href: '/how-it-works', icon: Info, desc: 'Rent, list, buy and sell' },
+                  { label: 'Guides', href: '/guides', icon: Info, desc: 'Practical rental and vehicle-sale articles' },
                   { label: 'Help & Support', href: '/help', icon: HelpCircle, desc: 'Need any assistance?' },
                   { label: 'Contact Us', href: '/contact', icon: Phone, desc: 'Get in touch with us' },
                   { label: 'Trust & Safety', href: '/faq', icon: Shield, desc: 'How we keep you safe' },
@@ -380,6 +381,7 @@ export default function Navbar() {
 
               <div className="mobile-section-title">General</div>
               <Link to="/about" className="mobile-link" onClick={() => setMobileOpen(false)}><Info size={18} /> About Us</Link>
+              <Link to="/guides" className="mobile-link" onClick={() => setMobileOpen(false)}><Info size={18} /> Guides</Link>
               <Link to="/how-it-works" className="mobile-link" onClick={() => setMobileOpen(false)}><Info size={18} /> How It Works</Link>
               <Link to="/faq" className="mobile-link" onClick={() => setMobileOpen(false)}><HelpCircle size={18} /> FAQ</Link>
               <Link to="/contact" className="mobile-link" onClick={() => setMobileOpen(false)}><Phone size={18} /> Contact</Link>

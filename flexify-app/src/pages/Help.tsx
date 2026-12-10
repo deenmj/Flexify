@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import './StaticPages.css';
 
 const topics = [
+  { icon: <BookOpen size={24}/>, title:'Guides & Checklists', desc:'Prepare for rentals, purchases and sale listings', link:'/guides' },
   { icon: <Search size={24} />, title: 'Finding a Vehicle', desc: 'Learn how to search and filter vehicles', link: '/explore' },
   { icon: <BookOpen size={24} />, title: 'How It Works', desc: 'Steps for renters, owners, buyers and sellers', link: '/how-it-works' },
   { icon: <Shield size={24} />, title: 'Using Rentify', desc: 'Understand the marketplace and your responsibilities', link: '/about' },
