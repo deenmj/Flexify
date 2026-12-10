@@ -166,7 +166,7 @@ export const createVehicle = async (req, res) => {
 
     res.status(201).json(vehicle);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
   }
 };
 
@@ -175,8 +175,7 @@ export const createVehicle = async (req, res) => {
  */
 export const updateVehicle = async (req, res) => {
   try {
-    const vehicle = await Vehicle.findById(req.params.id);
-    if (!vehicle) return res.status(404).json({ message: "Vehicle not found" });
+    const vehicle = req.vehicle;
 
     // Moderation Override Logic
     const isOwner = Boolean(vehicle.owner && req.user?._id && vehicle.owner.toString() === req.user._id.toString());
@@ -212,13 +211,13 @@ export const updateVehicle = async (req, res) => {
     if (city !== undefined) updates.city = city || null;
 
     // Safely parse optional numbers - avoid Mongoose cast errors with empty strings ""
-    updates.pricePerWeek = (pricePerWeek !== undefined && pricePerWeek !== "" && pricePerWeek !== null) ? parseFloat(pricePerWeek) : null;
-    updates.pricePerMonth = (pricePerMonth !== undefined && pricePerMonth !== "" && pricePerMonth !== null) ? parseFloat(pricePerMonth) : null;
-    updates.kmLimitPerDay = (kmLimitPerDay !== undefined && kmLimitPerDay !== "" && kmLimitPerDay !== null) ? parseInt(kmLimitPerDay) : null;
-    updates.extraKmPrice = (extraKmPrice !== undefined && extraKmPrice !== "" && extraKmPrice !== null) ? parseFloat(extraKmPrice) : null;
+    if (pricePerWeek !== undefined) updates.pricePerWeek = (pricePerWeek !== undefined && pricePerWeek !== "" && pricePerWeek !== null) ? parseFloat(pricePerWeek) : null;
+    if (pricePerMonth !== undefined) updates.pricePerMonth = (pricePerMonth !== undefined && pricePerMonth !== "" && pricePerMonth !== null) ? parseFloat(pricePerMonth) : null;
+    if (kmLimitPerDay !== undefined) updates.kmLimitPerDay = (kmLimitPerDay !== undefined && kmLimitPerDay !== "" && kmLimitPerDay !== null) ? parseInt(kmLimitPerDay) : null;
+    if (extraKmPrice !== undefined) updates.extraKmPrice = (extraKmPrice !== undefined && extraKmPrice !== "" && extraKmPrice !== null) ? parseFloat(extraKmPrice) : null;
 
     if (driverOption !== undefined) updates.driverOption = driverOption;
-    updates.driverPricePerDay = (driverPricePerDay !== undefined && driverPricePerDay !== "" && driverPricePerDay !== null) ? parseFloat(driverPricePerDay) : 0;
+    if (driverPricePerDay !== undefined) updates.driverPricePerDay = (driverPricePerDay !== undefined && driverPricePerDay !== "" && driverPricePerDay !== null) ? parseFloat(driverPricePerDay) : 0;
 
     // Mobile number handling: don't wipe out existing number with null if not provided
     if (mobileNumber !== undefined && mobileNumber !== null && String(mobileNumber).trim() !== "") {
@@ -259,19 +258,19 @@ export const updateVehicle = async (req, res) => {
       };
     }
 
-    let finalPhotos = [];
-    if (req.body.existingPhotos) {
+    let finalPhotos = [...(vehicle.photos || [])];
+    if (req.body.existingPhotos !== undefined) {
       try {
-        finalPhotos = JSON.parse(req.body.existingPhotos);
-      } catch (e) {
-        // Fallback if it's already an array or parsed differently
-        finalPhotos = Array.isArray(req.body.existingPhotos) ? req.body.existingPhotos : [];
+        const supplied = typeof req.body.existingPhotos === "string" ? JSON.parse(req.body.existingPhotos) : req.body.existingPhotos;
+        if (!Array.isArray(supplied)) throw new Error();
+        finalPhotos = supplied.map(photo => {
+          const current = (vehicle.photos || []).find(item => item.public_id === photo?.public_id && item.url === photo?.url);
+          if (!current) throw new Error();
+          return current;
+        });
+      } catch {
+        return res.status(400).json({ message: "Retained photos must be a valid array of this vehicle\'s photos" });
       }
-    } else if (req.body.existingPhotos === "[]") {
-      finalPhotos = [];
-    } else if (vehicle.photos && req.body.existingPhotos === undefined && (!req.files || req.files.length === 0)) {
-        // If frontend didn't send existingPhotos and no new files, keep current
-        finalPhotos = vehicle.photos;
     }
 
     // ── Track newly uploaded image public_ids for potential rollback ──
@@ -285,18 +284,10 @@ export const updateVehicle = async (req, res) => {
       finalPhotos = [...finalPhotos, ...newPhotos];
     }
     
-    // Identify user-removed photos and delete them from Cloudinary
-    if (req.body.existingPhotos !== undefined) {
-      const retainedPublicIds = finalPhotos.map(p => p.public_id).filter(Boolean);
-      const removedPhotos = (vehicle.photos || []).filter(
-        op => op.public_id && !retainedPublicIds.includes(op.public_id)
-      );
-      
-      if (removedPhotos.length > 0) {
-        await deleteCloudinaryImages(removedPhotos.map(p => p.public_id));
-      }
-    }
-    
+    if (finalPhotos.length > 10) return res.status(400).json({ message: "At most 10 photos are allowed" });
+    const retainedIds = finalPhotos.map(photo => photo.public_id);
+    const removedPhotoIds = req.body.existingPhotos === undefined ? [] : (vehicle.photos || []).filter(photo => !retainedIds.includes(photo.public_id)).map(photo => photo.public_id);
+
     // Only update the database if existingPhotos was provided or new files were uploaded
     if (req.body.existingPhotos !== undefined || (req.files && req.files.length > 0)) {
        updates.photos = finalPhotos;
@@ -309,6 +300,7 @@ export const updateVehicle = async (req, res) => {
     // ── Attempt DB save; roll back newly uploaded images if it fails ──
     try {
       await vehicle.save();
+      await deleteCloudinaryImages(removedPhotoIds);
     } catch (dbErr) {
       if (newlyUploadedPublicIds.length > 0) {
         console.warn(`[updateVehicle] DB save failed — rolling back ${newlyUploadedPublicIds.length} newly uploaded Cloudinary image(s).`);
@@ -319,7 +311,7 @@ export const updateVehicle = async (req, res) => {
 
     res.json(vehicle);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
   }
 };
 
@@ -346,7 +338,7 @@ export const deleteVehicle = async (req, res) => {
     await vehicle.deleteOne();
     res.json({ message: "Vehicle deleted successfully, and associated active bookings were canceled." });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
   }
 };
 
@@ -362,8 +354,15 @@ export const listVehicles = async (req, res) => {
       page = 1, limit = 48 
     } = req.query;
 
-    const skip = (parseInt(page) - 1) * parseInt(limit);
-    const limitNum = parseInt(limit);
+    const pageNum = Number(page);
+    const limitNum = Number(limit);
+    if (!Number.isInteger(pageNum) || pageNum < 1 || !Number.isInteger(limitNum) || limitNum < 1 || limitNum > 100) return res.status(400).json({ message: "Invalid rental pagination" });
+    if ([minPrice, maxPrice].some(value => value !== undefined && (!Number.isFinite(Number(value)) || Number(value) < 0)) || (minPrice !== undefined && maxPrice !== undefined && Number(minPrice) > Number(maxPrice))) return res.status(400).json({ message: "Invalid rental price range" });
+    if (seats !== undefined && (!Number.isInteger(Number(seats)) || Number(seats) < 1)) return res.status(400).json({ message: "Invalid seat count" });
+    const geoValues = [lat, lng, radius];
+    if (geoValues.some(value => value !== undefined) && (geoValues.some(value => value === undefined || !Number.isFinite(Number(value))) || Math.abs(Number(lat)) > 90 || Math.abs(Number(lng)) > 180 || Number(radius) <= 0)) return res.status(400).json({ message: "Invalid location filter" });
+    if ((startDate || endDate) && (!startDate || !endDate || !Number.isFinite(Date.parse(startDate)) || !Number.isFinite(Date.parse(endDate)) || new Date(startDate) > new Date(endDate))) return res.status(400).json({ message: "Invalid rental date range" });
+    const skip = (pageNum - 1) * limitNum;
 
     let filter = {
       status: "active",
@@ -377,11 +376,12 @@ export const listVehicles = async (req, res) => {
     const useGeo = lat && lng && radius;
 
     if (q) {
+      const search = String(q).replace(/[|\\{}()[\]^$+*?.]/g, "\\$&");
       filter.$or = [
-        { title: { $regex: q, $options: "i" } },
-        { make: { $regex: q, $options: "i" } },
-        { model: { $regex: q, $options: "i" } },
-        { description: { $regex: q, $options: "i" } }
+        { title: { $regex: search, $options: "i" } },
+        { make: { $regex: search, $options: "i" } },
+        { model: { $regex: search, $options: "i" } },
+        { description: { $regex: search, $options: "i" } }
       ];
     }
 
@@ -578,7 +578,7 @@ export const listVehicles = async (req, res) => {
       }
     });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
   }
 };
 
@@ -604,12 +604,16 @@ export const getVehicleById = async (req, res) => {
       }
     }
 
-    // Mobile number is now always exposed for the contact flow
+    const ownerId = vehicle.owner?._id || vehicle.owner;
+    const canManage = req.user && (ownerId?.toString() === req.user._id.toString() || ["admin", "superadmin", "subadmin"].includes(req.user.role));
+    if ((!vehicle.isActive || vehicle.status !== "active") && !canManage) return res.status(404).json({ message: "Vehicle not found" });
+
+    // Public listings expose only the listing contact information.
     const vehicleObj = vehicle.toObject();
 
     res.json(vehicleObj);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
   }
 };
 
@@ -625,8 +629,8 @@ export const trackContactClick = async (req, res) => {
 
     const field = type === "call" ? "callClicks" : "whatsappClicks";
     // Atomic increment on vehicle and create analytics records
-    const vehicle = await Vehicle.findByIdAndUpdate(
-      req.params.id,
+    const vehicle = await Vehicle.findOneAndUpdate(
+      { _id: req.params.id, status: "active", isActive: true },
       { $inc: { [field]: 1 } },
       { new: true }
     );
@@ -682,7 +686,7 @@ export const trackContactClick = async (req, res) => {
       whatsappClicks: vehicle.whatsappClicks
     });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
   }
 };
 
@@ -695,7 +699,7 @@ export const getMyVehicles = async (req, res) => {
       .sort({ createdAt: -1 });
     res.json(vehicles);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
   }
 };
 
@@ -714,7 +718,7 @@ export const toggleVehicleStatus = async (req, res) => {
     await vehicle.save();
     res.json({ message: `Vehicle is now ${vehicle.isActive ? "active" : "inactive"}`, vehicle });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
   }
 };
 
@@ -760,7 +764,7 @@ export const getVehicleAvailability = async (req, res) => {
 
     res.json({ bookedRanges, blackoutRanges });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
   }
 };
 
@@ -773,7 +777,7 @@ export const getMakes = async (req, res) => {
     const makes = await VehicleMake.find({ approved: true }).sort({ name: 1 });
     res.json(makes);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
   }
 };
 
@@ -788,7 +792,7 @@ export const getModels = async (req, res) => {
     }).sort({ name: 1 });
     res.json(models);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
   }
 };
 
@@ -824,6 +828,6 @@ export const getPublicStats = async (req, res) => {
       averageRating
     });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
   }
 };

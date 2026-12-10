@@ -38,7 +38,7 @@ export const protect = async (req, res, next) => {
 
     if (!req.user) return res.status(401).json({ message: "User not found" });
 
-    if (req.user.status === "blocked") {
+    if (["blocked", "deleted"].includes(req.user.status)) {
       return res.status(403).json({ message: "Your account has been suspended" });
     }
 
@@ -75,7 +75,7 @@ export const protectOptional = async (req, res, next) => {
         if (!user) user = await Staff.findById(decoded.id).select("-password");
       }
 
-      if (user && user.status !== "blocked") {
+      if (user && !["blocked", "deleted"].includes(user.status)) {
         req.user = user;
       }
     }
