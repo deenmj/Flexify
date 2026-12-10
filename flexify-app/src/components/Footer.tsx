@@ -2,6 +2,7 @@ import { Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
 import {useEffect,useState} from 'react';
 import {settingsApi,type SocialLinks} from '../api';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { useAuth } from '../context/AuthContext';
 import { Collapse } from 'antd';
 import { Link } from 'react-router-dom'; // Assuming Link is from react-router-dom
 import RentifyLogo from './RentifyLogo';
@@ -9,6 +10,8 @@ import './Footer.css';
 
 export default function Footer() {
   const isMobile = useIsMobile();
+  const { user } = useAuth();
+  const canListForSale = Boolean(user && (user.hasSalesAccess === true || ['staff', 'subadmin', 'admin', 'superadmin'].includes(user.role)));
   const [social,setSocial]=useState<SocialLinks>({facebook:'',instagram:'',x:'',linkedin:''});
   useEffect(()=>{settingsApi.getSocialLinks().then(setSocial).catch(()=>{});},[]);
   const socialItems=[{key:'facebook',label:'Facebook',Icon:Facebook},{key:'instagram',label:'Instagram',Icon:Instagram},{key:'x',label:'X / Twitter',Icon:Twitter},{key:'linkedin',label:'LinkedIn',Icon:Linkedin}] as const;
@@ -22,7 +25,7 @@ export default function Footer() {
           <li><Link to="/explore">Rent a Vehicle</Link></li>
           <li><Link to="/buy">Buy a Vehicle</Link></li>
           <li><Link to="/list-vehicle">List for Rent</Link></li>
-          <li><Link to="/dashboard?tab=sales&openAdd=true">List for Sale</Link></li>
+          {canListForSale && <li><Link to="/dashboard?tab=sales&openAdd=true">List for Sale</Link></li>}
           <li><Link to="/about">About Us</Link></li>
         </ul>
       )

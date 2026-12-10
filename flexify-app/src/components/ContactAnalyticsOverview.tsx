@@ -1,20 +1,17 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Card, Select, Button, Tag, Tooltip, Spin, message, Badge } from 'antd';
+import { Select, Button, Tag, Tooltip, Spin, message } from 'antd';
 import { 
   Phone, 
   MessageSquare, 
   TrendingUp, 
   Activity, 
   RotateCcw, 
-  Filter, 
   Car, 
-  CheckCircle2, 
   BarChart3, 
   LineChart as LineChartIcon,
-  Flame,
-  ArrowUpRight
+  Flame
 } from 'lucide-react';
-import { adminApi, getImageUrl, type ContactAnalyticsResponse, type VehicleContactStats } from '../api';
+import { adminApi, getImageUrl, type ContactAnalyticsResponse } from '../api';
 
 interface ContactAnalyticsOverviewProps {
   district?: string;
@@ -24,7 +21,6 @@ interface ContactAnalyticsOverviewProps {
 
 export const ContactAnalyticsOverview: React.FC<ContactAnalyticsOverviewProps> = ({
   district = 'All Sri Lanka',
-  socketConnected = false,
 }) => {
   const [data, setData] = useState<ContactAnalyticsResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -33,7 +29,6 @@ export const ContactAnalyticsOverview: React.FC<ContactAnalyticsOverviewProps> =
   const [chartType, setChartType] = useState<'area' | 'bar'>('area');
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
-  const [highlightPulse, setHighlightPulse] = useState(false);
 
   const fetchAnalytics = useCallback(async (isSilent = false) => {
     if (!isSilent) setLoading(true);
@@ -45,10 +40,6 @@ export const ContactAnalyticsOverview: React.FC<ContactAnalyticsOverviewProps> =
       });
       setData(res);
       setLastUpdated(new Date());
-      if (isSilent) {
-        setHighlightPulse(true);
-        setTimeout(() => setHighlightPulse(false), 2000);
-      }
     } catch (err: any) {
       console.error('Failed to fetch contact analytics:', err);
       if (!isSilent) message.error(err.message || 'Failed to load inquiry analytics');
@@ -880,7 +871,7 @@ export const ContactAnalyticsOverview: React.FC<ContactAnalyticsOverviewProps> =
               )}
 
               {/* Interactive Hover Guides & Slices */}
-              {chartPoints.map((p, idx) => {
+              {chartPoints.map((_p, idx) => {
                 const cx = getX(idx);
                 const isHovered = hoveredIndex === idx;
                 const sliceW = chartW / chartPoints.length;

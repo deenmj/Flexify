@@ -95,6 +95,13 @@
   --bottom-nav-height: 64px;
 }
 
+@media (max-width: 768px) {
+  :root {
+    --navbar-height: 52px;
+    --bottom-nav-height: 50px;
+  }
+}
+
 /* ============================================
    RESET & BASE
    ============================================ */

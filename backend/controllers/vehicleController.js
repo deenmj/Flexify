@@ -10,7 +10,7 @@ import VehicleModel from "../models/VehicleModel.js";
 import ContactEvent from "../models/ContactEvent.js";
 import { sendSubadminAlert } from "../utils/notifier.js";
 import cloudinary from "../utils/cloudinary.js";
-import { deleteCloudinaryImages, extractPublicIds } from "../utils/cloudinaryHelpers.js";
+import { deleteCloudinaryImages, extractPublicIds, extractPublicIdsFromImages } from "../utils/cloudinaryHelpers.js";
 import ContactClick from "../models/ContactClick.js";
 
 
@@ -335,7 +335,9 @@ export const deleteVehicle = async (req, res) => {
       { $set: { status: "CANCELLED", cancellationReason: "Vehicle removed by the owner." } }
     );
 
+    const photoPublicIds = extractPublicIdsFromImages(vehicle.photos);
     await vehicle.deleteOne();
+    await deleteCloudinaryImages(photoPublicIds);
     res.json({ message: "Vehicle deleted successfully, and associated active bookings were canceled." });
   } catch (err) {
     res.status(err.name === "ValidationError" || err.name === "CastError" ? 400 : 500).json({ message: err.message });
@@ -359,8 +361,23 @@ export const listVehicles = async (req, res) => {
     if (!Number.isInteger(pageNum) || pageNum < 1 || !Number.isInteger(limitNum) || limitNum < 1 || limitNum > 100) return res.status(400).json({ message: "Invalid rental pagination" });
     if ([minPrice, maxPrice].some(value => value !== undefined && (!Number.isFinite(Number(value)) || Number(value) < 0)) || (minPrice !== undefined && maxPrice !== undefined && Number(minPrice) > Number(maxPrice))) return res.status(400).json({ message: "Invalid rental price range" });
     if (seats !== undefined && (!Number.isInteger(Number(seats)) || Number(seats) < 1)) return res.status(400).json({ message: "Invalid seat count" });
-    const geoValues = [lat, lng, radius];
-    if (geoValues.some(value => value !== undefined) && (geoValues.some(value => value === undefined || !Number.isFinite(Number(value))) || Math.abs(Number(lat)) > 90 || Math.abs(Number(lng)) > 180 || Number(radius) <= 0)) return res.status(400).json({ message: "Invalid location filter" });
+    const hasLat = lat !== undefined && String(lat).trim() !== "";
+    const hasLng = lng !== undefined && String(lng).trim() !== "";
+    const hasRadius = radius !== undefined && String(radius).trim() !== "";
+    if (hasLat !== hasLng) {
+      return res.status(400).json({ message: "Invalid location filter" });
+    }
+    if (hasRadius && (!Number.isFinite(Number(radius)) || Number(radius) <= 0)) {
+      return res.status(400).json({ message: "Invalid location filter" });
+    }
+    if (hasLat && hasLng) {
+      const latNum = Number(lat);
+      const lngNum = Number(lng);
+      const radiusNum = hasRadius ? Number(radius) : 10;
+      if (!Number.isFinite(latNum) || !Number.isFinite(lngNum) || Math.abs(latNum) > 90 || Math.abs(lngNum) > 180 || !Number.isFinite(radiusNum) || radiusNum <= 0) {
+        return res.status(400).json({ message: "Invalid location filter" });
+      }
+    }
     if ((startDate || endDate) && (!startDate || !endDate || !Number.isFinite(Date.parse(startDate)) || !Number.isFinite(Date.parse(endDate)) || new Date(startDate) > new Date(endDate))) return res.status(400).json({ message: "Invalid rental date range" });
     const skip = (pageNum - 1) * limitNum;
 
@@ -373,7 +390,8 @@ export const listVehicles = async (req, res) => {
       filter.weddingHiresSpecial = true;
     }
 
-    const useGeo = lat && lng && radius;
+    const useGeo = hasLat && hasLng;
+    const effectiveRadius = hasRadius ? Number(radius) : 10;
 
     if (q) {
       const search = String(q).replace(/[|\\{}()[\]^$+*?.]/g, "\\$&");
@@ -453,7 +471,7 @@ export const listVehicles = async (req, res) => {
     const pipeline = [];
 
     if (useGeo) {
-      const radiusInMeters = parseFloat(radius) * 1000;
+      const radiusInMeters = effectiveRadius * 1000;
       pipeline.push({
         $geoNear: {
           near: { type: "Point", coordinates: [parseFloat(lng), parseFloat(lat)] },
@@ -555,7 +573,7 @@ export const listVehicles = async (req, res) => {
           $geoNear: {
             near: { type: "Point", coordinates: [parseFloat(lng), parseFloat(lat)] },
             distanceField: "distance",
-            maxDistance: parseFloat(radius) * 1000,
+            maxDistance: effectiveRadius * 1000,
             spherical: true,
             query: filter,
           }

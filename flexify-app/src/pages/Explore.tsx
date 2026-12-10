@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { Row, Col, DatePicker, Dropdown, Select } from 'antd';
+import { Row, Col, DatePicker, Dropdown, Select, Modal } from 'antd';
 const { RangePicker } = DatePicker;
-import { Search, SlidersHorizontal, Locate, ChevronDown, X, Plus, Car, Tag } from 'lucide-react';
-import { vehicleApi, type Vehicle } from '../api';
+import { Search, SlidersHorizontal, Locate, ChevronDown, X, Plus, Car, Tag, Lock } from 'lucide-react';
+import { vehicleApi, userApi, type Vehicle } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useIsMobile } from '../hooks/useIsMobile';
 import SEO from '../components/SEO';
@@ -103,6 +103,7 @@ function RadiusPicker({ value, onChange }: { value: string; onChange: (val: stri
 
 export default function Explore() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const isMobile = useIsMobile();
 
@@ -146,9 +147,11 @@ export default function Explore() {
       if (activeFilters.maxPrice) params.maxPrice = activeFilters.maxPrice;
       if (activeFilters.seats) params.seats = activeFilters.seats;
       if (activeType) params.vehicleType = activeType;
-      if (activeFilters.lat) params.lat = activeFilters.lat;
-      if (activeFilters.lng) params.lng = activeFilters.lng;
-      if (activeFilters.radius) params.radius = activeFilters.radius;
+      if (activeFilters.lat && activeFilters.lng) {
+        params.lat = activeFilters.lat;
+        params.lng = activeFilters.lng;
+        if (activeFilters.radius) params.radius = activeFilters.radius;
+      }
       if (activeFilters.province) params.province = activeFilters.province;
       if (activeFilters.district) params.district = activeFilters.district;
       if (activeFilters.sort) params.sort = activeFilters.sort;
@@ -181,6 +184,7 @@ export default function Explore() {
     const params = new URLSearchParams();
     if (query) params.set('q', query);
     Object.entries(filters).forEach(([key, value]) => {
+      if (key === 'radius' && !(filters.lat && filters.lng)) return;
       if (value) params.set(key, value);
     });
     setSearchParams(params, { replace: true });
@@ -313,7 +317,7 @@ export default function Explore() {
                   </Link>
                 ) },
                 { type: 'divider' },
-                { key: 'sale', label: (
+                ...(user.hasSalesAccess === true || ['staff', 'subadmin', 'admin', 'superadmin'].includes(user.role) ? [{ key: 'sale', label: (
                   <Link to="/dashboard?tab=sales&openAdd=true" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', background: '#eff6ff', color: '#2563eb', borderRadius: '10px' }}>
                       <Tag size={18} />
@@ -323,7 +327,48 @@ export default function Explore() {
                       <span style={{ fontSize: '12px', color: '#64748b' }}>Sell on the marketplace</span>
                     </div>
                   </Link>
-                ) }
+                ) }] : [
+                  user.salesRequestStatus === 'pending' ? {
+                    key: 'sale-pending',
+                    disabled: true,
+                    label: (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px', opacity: 0.7 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', background: '#f1f5f9', color: '#64748b', borderRadius: '10px' }}>
+                          <Lock size={18} />
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                          <span style={{ fontWeight: 600, fontSize: '14px', color: '#475569', lineHeight: 1.2 }}>Sales Request Pending</span>
+                          <span style={{ fontSize: '12px', color: '#64748b' }}>Awaiting staff review</span>
+                        </div>
+                      </div>
+                    )
+                  } : {
+                    key: 'sale-request',
+                    onClick: async () => {
+                      try {
+                        const res = await userApi.requestSalesAccess();
+                        Modal.success({
+                          title: 'Request Sent',
+                          content: res.message,
+                          onOk: () => window.location.reload()
+                        });
+                      } catch (err: any) {
+                        Modal.error({ title: 'Error', content: err.message || 'Failed to request access' });
+                      }
+                    },
+                    label: (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', background: '#f1f5f9', color: '#475569', borderRadius: '10px' }}>
+                          <Lock size={18} />
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                          <span style={{ fontWeight: 600, fontSize: '14px', color: '#1e293b', lineHeight: 1.2 }}>Request Sales Access</span>
+                          <span style={{ fontSize: '12px', color: '#64748b' }}>Required before listing for sale</span>
+                        </div>
+                      </div>
+                    )
+                  }
+                ])
               ] }} trigger={['click']} placement="bottomRight" overlayStyle={{ minWidth: '220px', padding: '4px' }}>
                 <button className="explore-list-btn d-none-mobile" style={{ border: 'none', cursor: 'pointer' }}>
                   <Plus size={18} /> <span>List Vehicle</span>
@@ -576,7 +621,7 @@ export default function Explore() {
             <p className="results-count">{vehicles.length} vehicles found</p>
           )}
           {loading ? (
-            <Row gutter={[16, 16]}>
+            <Row gutter={isMobile ? [10, 10] : [16, 16]}>
               {[...Array(6)].map((_, i) => (
                 <Col xs={12} sm={12} md={8} lg={6} key={i}>
                   <div className="card vehicle-skeleton" style={{ height: '100%' }}>
@@ -592,7 +637,7 @@ export default function Explore() {
               ))}
             </Row>
           ) : vehicles.length > 0 ? (
-            <Row gutter={[16, 16]}>
+            <Row gutter={isMobile ? [10, 10] : [16, 16]}>
               {vehicles.map((vehicle) => (
                 <Col xs={12} sm={12} md={8} lg={6} key={vehicle._id}>
                   <VehicleCard vehicle={vehicle} />

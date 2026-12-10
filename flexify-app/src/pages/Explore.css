@@ -609,12 +609,20 @@
     padding: 0;
   }
   .explore-title {
-    font-size: 1.1rem;
+    font-size: 0.98rem;
     margin-bottom: 0.1rem;
   }
   .explore-subtitle {
     font-size: 0.7rem;
     margin-bottom: 0.375rem;
+  }
+  .explore-results h2 {
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+  }
+  .explore-results > .container > p {
+    font-size: 0.74rem;
+    margin-bottom: 0.5rem;
   }
   .explore-vehicle-img-wrap {
     height: 120px;
@@ -732,19 +740,6 @@
     box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
     margin-bottom: 0.1rem;
   }
-}
-
-.badge-premium {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  animation: pulse-premium 2s infinite;
-}
-
-@keyframes pulse-premium {
-  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(102, 16, 242, 0.4); }
-  70% { transform: scale(1.05); box-shadow: 0 0 0 6px rgba(102, 16, 242, 0); }
-  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(102, 16, 242, 0); }
 }
 
 /* ===== Mobile Radius Picker Bottom Sheet ===== */

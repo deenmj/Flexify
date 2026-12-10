@@ -29,50 +29,24 @@ Updated: 2026-12-10.
 | 23 — AdSense preparation | Complete (application preparation) | phase-23.md; live owner checks remain |
 | 24 — AdSense configuration | Complete (no publisher ID supplied) | phase-24.md; future configuration documented; no ads enabled |
 | 25 — Security review/fixes | Complete (application review) | phase-25.md; auth, sockets, uploads, HTML, secrets and dependency audit |
-| 26–29 | Pending | Testing, final cleanup, hosting configuration and final verification |
+| 26 — Full test | Complete (isolated API + local browser fixture) | phase-26.md; 83 backend tests + local browser route/auth/dashboard checks |
+| 27 — Full code search | Complete | phase-27.md; dead CSS/scripts/lint dumps removed; remaining matches classified |
+| 28 — Environment | Complete | phase-28.md; env templates verified; Vercel pnpm@10 lockfile mismatch fixed |
+| 29 — Build | Complete | phase-29.md; 0 TypeScript errors (`tsc -b`), `vite build` pass, 0 audit advisories |
 
-Current verification: 77 isolated API/model/helper tests pass; 80 backend JavaScript
-files pass syntax checks; frontend production build passes; changed diff has no
-whitespace errors. The large vendor-chunk warning remains. Existing baseline
-TypeScript failures are not claimed fixed.
+Current verification: 83 isolated API/model/helper/static tests pass; 81 backend and
+serverless JS/MJS files pass syntax checks; frontend TypeScript check (`tsc -b`) passes
+with zero errors; frontend production build (`vite build`) passes; `pnpm@10` frozen
+lockfile verification passes; both full `npm audit` checks report zero vulnerabilities;
+local fixture browser checks verify public pages, Explore navigation fix, login, profile,
+rental/sales dashboard and Super Admin settings without runtime errors. Post-review fixes
+also enforce Sales Management Access approval before unlocking List for Sale (UI + API),
+delete Cloudinary images alongside MongoDB records when deleting/editing sale and rental
+listings, and fix standalone `radius=10` query handling on `/explore`.
 
-Application cleanup does not prove live database/UI/end-to-end behavior. Tests use
-model doubles, no production connection and no third-party writes. Physical
-retention/purge of old database fields and cloud documents has not been run.
-Record that as a separate backed-up deployment operation. Full authenticated,
-upload, email and mobile regression remains in the later testing phases.
-
-Existing dashboard layouts, sale/rental management, user administration, wishlists,
-analytics, founders/content, work-email preferences and maintenance settings remain
-in source. Removed historical reports/scripts remain recoverable in Git history.
-
-Phases 6–10 remove obsolete gateway configuration/receipt storage, correct stale
-payment copy, repair sale/rental editing and contacts, and restore admin booking,
-sales-access and feedback flows. Existing dashboard layouts remain. Contact and
-founder editing stays with Super Admin; Admin retains read access and maintenance
-management. The social settings editor was subsequently completed in Phase 18. Full phase evidence is in the corresponding phase documents.
-
-Phases 11–15 update factual public copy and About, publish four user journeys,
-replace FAQ with 16 matching disclosure/schema answers, and publish an actual
-application-based Privacy Policy at /privacy-policy. The /privacy alias redirects;
-cookie/privacy and journey anchors are supported. Browser checks cover public
-rendering at 390 px and desktop 1280 px, FAQ mouse/keyboard interaction, privacy
-canonical/redirect and cross-page/direct/reloaded fragment navigation. API-backed
-founders/statistics, authenticated CRUD, uploads and email were not exercised in
-that browser run; no production service/data writes were made. Contact form,
-terms, social links and SEO were subsequently completed in Phases 16–20.
-
-Phases 16–20 publish dated Terms, connect the validated Contact form to Brevo,
-add Super Admin social settings, publish nine useful guide articles and repair
-public metadata/private noindex behavior. Local fixture browser tests verify form
-failure/success, social save/reload/footer/clear, all article routes, representative
-listing metadata, missing listings and mobile information pages. Tests never send
-real email or change production settings. Live email needs a real configured
-support inbox and Brevo sender/key. SEO remains JavaScript-rendered, with generic
-HTML fallback metadata; HTTP status/prerendering and production crawler behavior
-are not certified. Sitemap/robots were subsequently completed in Phases 21–22. AdSense preparation
-and future configuration are documented in Phases 23–24; no ads or submission are
-enabled. Phase 25 fixes auth/socket/upload/email security findings, removes tracked
-private environment configuration and updates dependencies. Both full npm audits
-report zero advisories. Live tests, hosting configuration, review/rotation of any
-real historical credentials and final deployment verification remain later work.
+Remaining external/live limits: automated tests and local browser checks use model,
+collection, email and cloud doubles rather than live MongoDB, Cloudinary, Brevo or Google
+OAuth. Physical purge/retention of historical database fields and cloud files, rotation of
+any real credentials from Git history, live Railway/Vercel post-push verification, real
+Brevo/Cloudinary production checks, and future AdSense setup (once a real publisher ID is
+supplied) remain owner/deployment responsibilities.

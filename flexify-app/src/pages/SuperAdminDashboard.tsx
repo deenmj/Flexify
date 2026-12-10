@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { adminApi, feedbackApi, settingsApi, getImageUrl, superAdminApi, type AdminStats, type Vehicle, type User, type Booking, type AuditLog, type Founder } from '../api';
-import { Users, Car, Calendar, DollarSign, CheckCircle, Eye, LogOut, ArrowLeft, Edit2, Trash2, History, TrendingUp, MapPin, Landmark, ShieldAlert, Ban, FileText, MessageSquare, Menu as MenuIcon, Star, XCircle, Plus, Upload as UploadIcon } from 'lucide-react';
+import { Users, Car, Calendar, Eye, LogOut, ArrowLeft, Edit2, Trash2, History, TrendingUp, MapPin, ShieldAlert, Ban, MessageSquare, Menu as MenuIcon, Star, Plus } from 'lucide-react';
 import { Tag, Tooltip, Typography, Select, Card, Statistic, Spin, Layout, Menu, Button, Avatar, Space, Dropdown, Form, Input, message, Modal, Row, Col, Divider, Drawer, Grid, Image, Alert } from 'antd';
 import Table from '../components/ResponsiveTable';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -37,7 +37,7 @@ export default function SuperAdminDashboard() {
   const initialTab = (["overview", "users", "vehicles", "bookings", "site-settings", "feedback", "staff-management", "platform-settings"].includes(searchParams.get("tab") || "") ? searchParams.get("tab") : "overview") as any;
   const [tab, setTab] = useState<'overview' | 'users' | 'vehicles' | 'bookings' | 'site-settings' | 'feedback' | 'staff-management' | 'platform-settings'>(initialTab);
 
-  const [staffData, setStaffData] = useState<any[]>([]);
+  const [, setStaffData] = useState<any[]>([]);
 
   useEffect(() => {
     setSearchParams({ tab });
@@ -730,7 +730,7 @@ export default function SuperAdminDashboard() {
                       pagination={{ pageSize: 10 }}
                       style={{ border: '1px solid #f1f5f9', borderRadius: '8px' }}
                       columns={[
-                        { title: 'Name', dataIndex: 'name', key: 'name', render: (t, r) => <strong>{t}</strong> },
+                        { title: 'Name', dataIndex: 'name', key: 'name', render: (t) => <strong>{t}</strong> },
                         { title: 'Email', dataIndex: 'email', key: 'email' },
                         { 
                           title: 'Role', 
@@ -840,7 +840,6 @@ export default function SuperAdminDashboard() {
                       {
                         title: 'Actions', 
                         render: (_, u) => {
-                          const id = (u.id || u._id)!;
                           const isSuper = user.role === 'admin' || user.role === 'superadmin';
                           return (
                             <Space>
@@ -1176,7 +1175,7 @@ export default function SuperAdminDashboard() {
                 </div>
               </div>
 
-              <Divider orientation="left">Owner Information</Divider>
+              <Divider titlePlacement="left">Owner Information</Divider>
               {owner ? (
                 <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', display: 'flex', gap: '16px' }}>
                   <Avatar src={getImageUrl((owner as any).profilePic)} size={50}>{(owner as any).name?.charAt(0)}</Avatar>
@@ -1189,7 +1188,7 @@ export default function SuperAdminDashboard() {
                 </div>
               ) : <Text type="secondary">Owner info not found</Text>}
 
-              <Divider orientation="left">Booking History ({vehicleBookings.length})</Divider>
+              <Divider titlePlacement="left">Booking History ({vehicleBookings.length})</Divider>
               <div style={{ maxHeight: '200px', overflowY: 'auto' }}>
                 {vehicleBookings.length > 0 ? (
                   <Table 

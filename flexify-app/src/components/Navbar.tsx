@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Menu, X, ChevronDown, Bell, User, LogOut, LayoutDashboard, Car, Search, Shield, Info, HelpCircle, Phone, Compass, Home, CalendarCheck, Tag, Plus, Lock } from 'lucide-react';
-import { Badge, Tooltip, Modal, Dropdown } from 'antd';
+import { Menu, X, ChevronDown, Bell, User, LogOut, LayoutDashboard, Car, Search, Shield, Info, HelpCircle, Phone, Compass, Home, Tag, Plus, Lock } from 'lucide-react';
+import { Badge, Modal, Dropdown } from 'antd';
 import { useSocket } from '../context/SocketContext';
 import { notificationApi, userApi } from '../api';
 import './Navbar.css';
@@ -106,6 +106,7 @@ export default function Navbar() {
   const isAdmin = user?.role === 'admin';
   const isStaff = user?.role === 'staff' || user?.role === 'subadmin';
   const isAdminRole = isSuperAdmin || isAdmin || isStaff;
+  const canListForSale = Boolean(user && (user.hasSalesAccess === true || isAdminRole));
 
   return (
     <>
@@ -151,23 +152,32 @@ export default function Navbar() {
                       icon: Car, 
                       desc: 'Earn money by renting your vehicle' 
                     },
-                    { label: 'List for Sale', href: '/dashboard?tab=sales&openAdd=true', icon: Tag, desc: 'Publish a free sale listing' },
-                    (user?.hasSalesAccess === true || isAdminRole) ? {
-                      label: 'Sale Management',
-                      href: '/staff?tab=manage-sales',
-                      icon: Tag, 
-                      desc: 'Sell your vehicle on Rentify' 
-                    } : (user?.salesRequestStatus === 'pending' ? {
-                      label: 'Sale Management Request Pending',
-                      icon: Lock,
-                      desc: 'Awaiting staff review',
-                      onClick: (e: any) => { e.preventDefault(); /* do nothing */ }
-                    } : {
-                      label: 'Request Sale Management Access',
-                      icon: Lock,
-                      desc: 'Request the separate sale-management workspace',
-                      onClick: (e: any) => { e.preventDefault(); handleRequestSalesAccess(); }
-                    })
+                    ...(canListForSale ? [
+                      {
+                        label: 'List for Sale',
+                        href: '/dashboard?tab=sales&openAdd=true',
+                        icon: Tag,
+                        desc: 'Publish a free sale listing'
+                      },
+                      {
+                        label: 'Sale Management',
+                        href: '/staff?tab=manage-sales',
+                        icon: Tag,
+                        desc: 'Manage your vehicle sale listings'
+                      }
+                    ] : [
+                      user?.salesRequestStatus === 'pending' ? {
+                        label: 'Sales Management Request Pending',
+                        icon: Lock,
+                        desc: 'Awaiting staff review and approval',
+                        onClick: (e: any) => { e.preventDefault(); }
+                      } : {
+                        label: 'Request Sales Management Access',
+                        icon: Lock,
+                        desc: 'Submit a request for review to unlock List for Sale',
+                        onClick: (e: any) => { e.preventDefault(); handleRequestSalesAccess(); }
+                      }
+                    ])
                   ]}
                 />
               )}
@@ -208,7 +218,7 @@ export default function Navbar() {
                       )
                     },
                     { type: 'divider' },
-                    {
+                    ...(canListForSale ? [{
                       key: 'sale', label: (
                         <Link to="/dashboard?tab=sales&openAdd=true" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', background: '#eff6ff', color: '#2563eb', borderRadius: '10px' }}>
@@ -220,7 +230,37 @@ export default function Navbar() {
                           </div>
                         </Link>
                       )
-                    }
+                    }] : [
+                      user?.salesRequestStatus === 'pending' ? {
+                        key: 'sale-pending',
+                        disabled: true,
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px', opacity: 0.7 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', background: '#f1f5f9', color: '#64748b', borderRadius: '10px' }}>
+                              <Lock size={18} />
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column' }}>
+                              <span style={{ fontWeight: 600, fontSize: '14px', color: '#475569', lineHeight: 1.2 }}>Sales Request Pending</span>
+                              <span style={{ fontSize: '12px', color: '#64748b' }}>Awaiting staff review</span>
+                            </div>
+                          </div>
+                        )
+                      } : {
+                        key: 'sale-request',
+                        onClick: () => handleRequestSalesAccess(),
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', background: '#f1f5f9', color: '#475569', borderRadius: '10px' }}>
+                              <Lock size={18} />
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column' }}>
+                              <span style={{ fontWeight: 600, fontSize: '14px', color: '#1e293b', lineHeight: 1.2 }}>Request Sales Access</span>
+                              <span style={{ fontSize: '12px', color: '#64748b' }}>Required before listing for sale</span>
+                            </div>
+                          </div>
+                        )
+                      }
+                    ])
                   ]
                 }} trigger={['click']} placement="bottomRight" overlayStyle={{ minWidth: '220px', padding: '4px' }}>
                   <button className="mobile-plus-btn" title="List Vehicle" style={{ border: 'none', cursor: 'pointer' }}>
@@ -354,13 +394,15 @@ export default function Navbar() {
               ) : (
                 <>
                   <Link to="/list-vehicle" className="mobile-link" onClick={() => setMobileOpen(false)}><Car size={18} /> List for Rent</Link>
-                  <Link to="/dashboard?tab=sales&openAdd=true" className="mobile-link" onClick={() => setMobileOpen(false)}><Tag size={18} /> List for Sale</Link>
-                  {(user?.hasSalesAccess === true || isAdminRole) ? (
-                    <Link to="/staff?tab=manage-sales" className="mobile-link" onClick={() => setMobileOpen(false)} style={{ color: '#10b981' }}><Tag size={18} /> Sale Management</Link>
+                  {canListForSale ? (
+                    <>
+                      <Link to="/dashboard?tab=sales&openAdd=true" className="mobile-link" onClick={() => setMobileOpen(false)}><Tag size={18} /> List for Sale</Link>
+                      <Link to="/staff?tab=manage-sales" className="mobile-link" onClick={() => setMobileOpen(false)} style={{ color: '#10b981' }}><Tag size={18} /> Sale Management</Link>
+                    </>
                   ) : (user?.salesRequestStatus === 'pending' ? (
-                    <div className="mobile-link" style={{ color: '#64748b', opacity: 0.7 }}><Lock size={18} /> Sale Management Request Pending</div>
+                    <div className="mobile-link" style={{ color: '#64748b', opacity: 0.7 }}><Lock size={18} /> Sales Management Request Pending</div>
                   ) : (
-                    <div className="mobile-link" onClick={() => { handleRequestSalesAccess(); setMobileOpen(false); }} style={{ color: '#64748b', cursor: 'pointer' }}><Lock size={18} /> Request Sale Management Access</div>
+                    <div className="mobile-link" onClick={() => { handleRequestSalesAccess(); setMobileOpen(false); }} style={{ color: '#64748b', cursor: 'pointer' }}><Lock size={18} /> Request Sales Management Access</div>
                   ))}
                 </>
               )}

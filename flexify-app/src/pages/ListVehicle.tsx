@@ -2,14 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { vehicleApi, adminApi, type VehicleMake, type VehicleModel } from '../api';
-import { Select as AntSelect, message } from 'antd';
-import { Car, MapPin, DollarSign, Users, Settings, FileText, Image, ArrowRight, Locate, PenTool } from 'lucide-react';
+import { message } from 'antd';
+import { Car, MapPin, Settings, Image, ArrowRight, Locate } from 'lucide-react';
 import SEO from '../components/SEO';
 import LocationModal, { type LocationAddressDetails } from '../components/LocationModal';
 import imageCompression from 'browser-image-compression';
 import './ListVehicle.css';
-
-const { Option } = AntSelect;
 
 const DRAFT_KEY = 'listVehicleDraft';
 const DRAFT_MAKE_KEY = 'listVehicleDraftMake';
@@ -64,7 +62,7 @@ export default function ListVehicle() {
     weddingHiresSpecial: false
   };
 
-  const [form, setForm] = useState(() => {
+  const [form, setForm] = useState<typeof defaultForm>(() => {
     try {
       const saved = sessionStorage.getItem(DRAFT_KEY);
       if (saved) return { ...defaultForm, ...JSON.parse(saved) };
@@ -120,8 +118,8 @@ export default function ListVehicle() {
   // Dynamic Makes/Models
   const [makes, setMakes] = useState<VehicleMake[]>([]);
   const [models, setModels] = useState<VehicleModel[]>([]);
-  const [loadingMakes, setLoadingMakes] = useState(false);
-  const [loadingModels, setLoadingModels] = useState(false);
+  const [, setLoadingMakes] = useState(false);
+  const [, setLoadingModels] = useState(false);
 
   useEffect(() => {
     const fetchMakes = async () => {
@@ -171,7 +169,8 @@ export default function ListVehicle() {
   // Pre-populate mobile number from user phone if available
   useEffect(() => {
     if (user && user.phone && !form.mobileNumber) {
-      setForm(prev => ({ ...prev, mobileNumber: user.phone }));
+      const phone = user.phone;
+      setForm(prev => ({ ...prev, mobileNumber: phone }));
     }
   }, [user]);
 
@@ -279,7 +278,7 @@ export default function ListVehicle() {
       Object.entries(form).forEach(([key, value]) => {
         // Skip features here, we'll append it specifically
         if (key !== 'features') {
-          formData.append(key, value);
+          formData.append(key, String(value ?? ''));
         }
       });
 
@@ -789,7 +788,7 @@ export default function ListVehicle() {
                           <button type="button" onClick={(e) => {
                             e.stopPropagation();
                             setPhotos(prev => prev.filter((_, index) => index !== i));
-                          }} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '1.25rem', padding: '0 4px', lineHight: 1 }}>×</button>
+                          }} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '1.25rem', padding: '0 4px', lineHeight: 1 }}>×</button>
                         </div>
                         {((p as any).originalSize && (p as any).compressedSize) ? (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>

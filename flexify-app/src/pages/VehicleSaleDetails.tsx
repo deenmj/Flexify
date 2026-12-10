@@ -1,15 +1,13 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Row, Col, Button, Spin, Result, Tag, Card, Modal, message, Typography, Badge, Avatar } from 'antd';
-import { MessageCircle, Settings, Activity, FileText, Heart, Share2, MapPin, Gauge, Zap, CheckCircle, Flag, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Row, Col, Button, Tag, Card, Modal, message, Typography, Badge, Avatar } from 'antd';
+import { MessageCircle, Settings, Activity, Heart, Share2, CheckCircle, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { salesApi, userApi, getImageUrl } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useIsMobile } from '../hooks/useIsMobile';
 import SEO from '../components/SEO';
 import { getContactLinks } from "../utils/contactLinks.mjs";
 import './VehicleDetail.css';
-
-const { Title, Text, Paragraph } = Typography;
 
 export default function VehicleSaleDetails() {
   const { id } = useParams<{ id: string }>();

@@ -33,6 +33,66 @@
   background-color: #f1f5f9;
 }
 
+.v-card-heart-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+  padding: 0;
+}
+
+.v-card-status-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 5;
+}
+
+.shared-vehicle-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.shared-vehicle-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.shared-vehicle-rating {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f59e0b;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
 .shared-vehicle-img {
   width: 100%;
   height: 100%;
@@ -84,24 +144,12 @@
   letter-spacing: 0.02em;
 }
 
-.v-card-tag.v-verified {
-  background: #e6f4ea;
-  color: #137333;
-}
-
-.v-card-tag.v-pro {
-  background: #f3e8ff;
-  color: #7e22ce;
-}
-
-.v-card-tag.v-standard {
-  background: #fef3c7;
-  color: #b45309;
-}
-
 .v-card-tag.v-wedding {
   background: #fce7f3;
   color: #be185d;
+  font-size: 10px;
+  padding: 2px 6px;
+  flex-shrink: 0;
 }
 
 .v-card-tag.v-self-drive {
@@ -309,94 +357,101 @@
   color: var(--color-primary);
 }
 
-/* Responsive Overrides (Mobile First / Tablet / Mobile) */
-/* Fix grid in Explore/Home */
+/* Responsive Overrides — Clean Marketplace Compact Mobile Cards */
 @media (max-width: 768px) {
+  .shared-vehicle-card {
+    border-radius: 12px;
+  }
+
   .shared-vehicle-card:hover {
     transform: none; /* Disable lift effect on mobile to prevent scrolling stutter */
   }
 
   .shared-vehicle-img-wrap {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 3;
   }
 
-  .shared-vehicle-body {
-    padding: 0.625rem;
-    gap: 0.25rem;
+  .v-card-heart-btn {
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
   }
 
-  .shared-vehicle-tags-row {
-    gap: 2px;
-    min-height: 16px;
+  .v-card-heart-btn svg {
+    width: 13px;
+    height: 13px;
   }
 
-  .v-card-tag {
-    font-size: 10px;
-    padding: 1px 4px;
-    border-radius: 4px;
-  }
-
-  .shared-vehicle-title {
-    font-size: 0.8rem;
-  }
-
-  .shared-vehicle-model {
-    font-size: 0.7rem;
-  }
-
-  .shared-vehicle-specs {
-    font-size: 0.65rem;
-    gap: 4px;
-    min-height: 14px;
-  }
-
-  .shared-vehicle-specs svg {
-    width: 10px;
-    height: 10px;
-  }
-
-  .shared-vehicle-location {
-    font-size: 0.65rem;
-  }
-
-  .shared-vehicle-location svg {
-    width: 10px;
-    height: 10px;
-  }
-
-  .shared-vehicle-clicks {
-    gap: 4px;
-    margin-top: 2px;
-    margin-bottom: 1px;
-  }
-
-  .shared-vehicle-click-badge {
-    font-size: 10px;
-    padding: 1.5px 5px;
-    border-radius: 4px;
-    gap: 2.5px;
-  }
-
-  .shared-vehicle-click-icon {
-    width: 9px;
-    height: 9px;
-  }
-
-  /* When both Call & WhatsApp are present on mobile, abbreviate WhatsApp to WA so they fit cleanly side-by-side without wrapping */
-  .shared-vehicle-clicks--both .shared-vehicle-click-label--full {
+  /* Hide NEW ARRIVAL badge on mobile so it never overlaps Heart; keep Sold compact */
+  .v-card-status-badge--new {
     display: none;
   }
 
-  .shared-vehicle-clicks--both .shared-vehicle-click-label--short {
-    display: inline;
+  .v-card-status-badge--sold {
+    top: 6px;
+    left: 6px;
+    padding: 2px 6px;
+    font-size: 8.5px;
+    border-radius: 5px;
+  }
+
+  .shared-vehicle-body {
+    padding: 0.45rem 0.5rem 0.5rem;
+    gap: 0.15rem;
+  }
+
+  /* Marketplace-style mobile view: keep ONLY Title, Year, Price, Share & Heart */
+  .shared-vehicle-tags-row,
+  .v-card-tag.v-wedding,
+  .shared-vehicle-rating,
+  .shared-vehicle-specs,
+  .shared-vehicle-location,
+  .shared-vehicle-clicks,
+  .driver-price-note,
+  .shared-vehicle-model-name {
+    display: none;
+  }
+
+  .shared-vehicle-title-row {
+    margin-bottom: 0;
+    gap: 4px;
+  }
+
+  .shared-vehicle-title {
+    font-size: 0.78rem;
+    line-height: 1.25;
+  }
+
+  .shared-vehicle-model {
+    font-size: 0.68rem;
+    color: var(--text-tertiary, #64748b);
+    line-height: 1.2;
+  }
+
+  .shared-vehicle-footer {
+    padding-top: 0.35rem;
+    margin-top: 0.25rem;
+    gap: 4px;
   }
 
   .price-amount {
-    font-size: 0.85rem;
+    font-size: 0.78rem;
+    letter-spacing: -0.02em;
   }
 
   .price-unit {
-    font-size: 0.6rem;
+    font-size: 0.58rem;
+  }
+
+  .share-btn {
+    padding: 0.25rem;
+    margin-right: -0.15rem;
+  }
+
+  .share-btn svg {
+    width: 14px;
+    height: 14px;
   }
 }
 

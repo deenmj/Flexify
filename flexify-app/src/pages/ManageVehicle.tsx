@@ -1,38 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { 
   Car, Star, Eye, Edit, MessageSquare, 
   Trash2, EyeOff, Phone
 } from 'lucide-react';
-import { vehicleApi, getImageUrl, getVehicleSlug } from '../api';
-import { useAuth } from '../context/AuthContext';
+import { vehicleApi, type Vehicle, getImageUrl, getVehicleSlug } from '../api';
 
-import { Spin, Button, Row, Col, message, Avatar, Rate, Modal, Tag } from 'antd';
+import { Spin, Button, Row, Col, message, Modal, Tag } from 'antd';
 import { useIsMobile } from '../hooks/useIsMobile';
 import './Dashboard.css'; // Reusing dashboard styles
-import dayjs from 'dayjs';
-
-interface Vehicle {
-  _id: string;
-  title: string;
-  make: string;
-  model: string;
-  year: number;
-  pricePerDay: number;
-  status: string;
-  isActive: boolean;
-  averageRating: number;
-  totalBookings: number;
-  isBoosted: boolean;
-  photos: any[];
-  callClicks?: number;
-  whatsappClicks?: number;
-}
 
 export default function ManageVehicle() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
   const isMobile = useIsMobile(640);
 
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
@@ -135,11 +115,11 @@ export default function ManageVehicle() {
             <h2 style={{ margin: 0, fontSize: isMobile ? '1.4rem' : '2rem', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1.2 }}>{vehicle.title}</h2>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: isMobile ? '0.5rem' : '0.75rem', flexWrap: 'wrap' }}>
               <p style={{ margin: 0, color: '#64748b', fontSize: isMobile ? '0.9rem' : '1.05rem', fontWeight: 500 }}>{vehicle.make} {vehicle.model} • {vehicle.year}</p>
-              {vehicle.averageRating > 0 && (
+              {(vehicle.averageRating ?? 0) > 0 && (
                 <>
                   <div style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#cbd5e1' }} />
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#f59e0b', fontWeight: 600, fontSize: isMobile ? '0.9rem' : '1rem' }}>
-                    <Star size={isMobile ? 14 : 16} fill="#f59e0b" /> {vehicle.averageRating.toFixed(1)}
+                    <Star size={isMobile ? 14 : 16} fill="#f59e0b" /> {(vehicle.averageRating ?? 0).toFixed(1)}
                   </div>
                 </>
               )}
@@ -170,13 +150,13 @@ export default function ManageVehicle() {
                       <div style={{ fontSize: '0.7rem', color: '#16a34a', textTransform: 'uppercase', fontWeight: 700 }}>WhatsApp Clicks</div>
                     </div>
                   </div>
-                  {vehicle.averageRating > 0 && (
+                  {(vehicle.averageRating ?? 0) > 0 && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '0.875rem 1rem', background: '#fffbeb', borderRadius: '14px', border: '1px solid #fde68a' }}>
                       <div style={{ width: '36px', height: '36px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fef3c7', color: '#d97706' }}>
                         <Star size={18} />
                       </div>
                       <div>
-                        <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#78350f' }}>{vehicle.averageRating.toFixed(1)}</div>
+                        <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#78350f' }}>{(vehicle.averageRating ?? 0).toFixed(1)}</div>
                         <div style={{ fontSize: '0.7rem', color: '#d97706', textTransform: 'uppercase', fontWeight: 700 }}>Rating</div>
                       </div>
                     </div>

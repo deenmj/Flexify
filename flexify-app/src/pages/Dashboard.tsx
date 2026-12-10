@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import { Modal, message, Tag, Button, Image, Spin } from 'antd';
+import { Modal, message, Tag, Button, Spin } from 'antd';
 import { vehicleApi, userApi, salesApi, type Vehicle, getImageUrl, getVehicleSlug } from '../api';
 import {
-  Car, Clock, XCircle, Phone, Shield,
+  Car, Clock, XCircle, Phone,
   MessageSquare, Tag as TagIcon, Heart, Lock
 } from 'lucide-react';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -61,6 +61,9 @@ export default function Dashboard() {
     navigate(`/dashboard/vehicle/${v._id}`);
   };
 
+  const isStaff = user?.role === 'staff' || user?.role === 'subadmin';
+  const canListForSale = Boolean(user && (isStaff || user.role === 'admin' || user.role === 'superadmin' || user.hasSalesAccess === true));
+
   // Highlight logic from URL
   useEffect(() => {
     const targetTab = searchParams.get('tab');
@@ -71,11 +74,11 @@ export default function Dashboard() {
       setTab('vehicles');
     } else if (targetTab === 'sales') {
       setTab('sales');
-      if (searchParams.get('openAdd') === 'true') {
+      if (searchParams.get('openAdd') === 'true' && canListForSale) {
         setIsAddVehicleModalOpen(true);
       }
     }
-  }, [searchParams, user?.role]);
+  }, [searchParams, user?.role, canListForSale]);
 
   const handleRefreshData = async () => {
     try {
@@ -99,9 +102,6 @@ export default function Dashboard() {
 
   if (!user) return <div className="container" style={{ padding: '6rem 2rem', textAlign: 'center' }}><h2>Please sign in</h2></div>;
 
-  // Staff (subadmin) behaves like a verified owner in the dashboard
-  const isStaff = user.role === 'subadmin';
-  const isOwner = user.role === 'owner' || isStaff;
   const filteredVehicles = vehicles; // All vehicles (no category filter)
 
   const vehicleStatusBadge = (status: string, isActive: boolean) => {
@@ -305,7 +305,7 @@ export default function Dashboard() {
             {activeSales.length === 0 ? (
               <div className="dashboard-empty" style={{ padding: '5rem 2rem', textAlign: 'center', background: '#fafafa', borderRadius: '0 0 20px 20px' }}>
                 <div style={{ background: '#f8fafc', width: '80px', height: '80px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem', border: '1px solid #e2e8f0' }}>
-                  <Tag size={40} strokeWidth={1.5} color="#94a3b8" />
+                  <TagIcon size={40} strokeWidth={1.5} color="#94a3b8" />
                 </div>
                 <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
                   You haven't listed any vehicles for sale yet
@@ -479,7 +479,7 @@ export default function Dashboard() {
 
       <Modal
         title={editingVehicleSale ? "Edit Vehicle Listing" : "Add New Vehicle Listing"}
-        open={isAddVehicleModalOpen}
+        open={canListForSale && isAddVehicleModalOpen}
         onCancel={() => { setIsAddVehicleModalOpen(false); setEditingVehicleSale(null); }}
         footer={null}
         width={768}

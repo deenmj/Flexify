@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { Table, Card, List, Typography } from 'antd';
+import { useState, useEffect } from 'react';
+import { Table, Card, List, Typography, type TableProps } from 'antd';
 
 const { Text } = Typography;
 
-export default function ResponsiveTable({ columns, dataSource, rowKey, pagination, loading, ...props }: any) {
+export default function ResponsiveTable<T extends object = any>({ columns = [], dataSource, rowKey, pagination, loading, ...props }: TableProps<T>) {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 992);
 
   useEffect(() => {
@@ -15,15 +15,15 @@ export default function ResponsiveTable({ columns, dataSource, rowKey, paginatio
   if (isMobile) {
     return (
       <List
-        dataSource={dataSource}
+        dataSource={dataSource as T[]}
         loading={loading}
         pagination={pagination ? {
-          ...pagination,
+          ...(pagination as any),
           size: 'small',
           style: { display: 'flex', justifyContent: 'center', marginTop: 16 }
         } : false}
         renderItem={(record: any, index) => {
-          const key = typeof rowKey === 'function' ? rowKey(record) : (rowKey ? record[rowKey] : index);
+          const key = typeof rowKey === 'function' ? rowKey(record) : (rowKey ? record[rowKey as string] : index);
           
           let firstCol: any = null;
           let actionCol: any = null;

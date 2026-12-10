@@ -35,10 +35,10 @@ const journeys = [
     ],
   },
   {
-    id: 'sellers', title: 'For Sellers', icon: Tag, link: '/dashboard?tab=sales&openAdd=true', action: 'List a vehicle for sale',
+    id: 'sellers', title: 'For Sellers', icon: Tag, link: '/dashboard?tab=sales', action: 'Open Sales dashboard',
     steps: [
-      ['Register or sign in', 'Create an account or sign in before adding a listing.'],
-      ['Add a vehicle for sale', 'Choose List for Sale, or open the Sales tab in your dashboard and select Add Vehicle.'],
+      ['Register or sign in', 'Create an account or sign in before requesting seller access.'],
+      ['Request Sales Management Access', 'Submit a Sales Management Access request from the menu or your dashboard Sales tab. Once our team reviews and approves your access, List for Sale is unlocked.'],
       ['Add accurate information and photos', 'Enter the make, model, year, condition, mileage, asking price, contact preferences and clear photos. Include relevant details rather than promises you cannot support.'],
       ['Publish', 'Submit the form and review the listing. Manage your sale listings from your dashboard, updating details or removing a listing when it is no longer available.'],
       ['Respond to buyers', 'Answer inquiries and arrange viewings, inspections and any purchase directly with the buyer.'],

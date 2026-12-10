@@ -2,9 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { userApi } from '../api';
 import { Link } from 'react-router-dom';
-import { User, Mail, Shield, Calendar, ArrowLeft, Edit2, CheckCircle, Camera, MapPin, Phone, Save, X, FileText, Eye, Upload, RefreshCw, LogOut } from 'lucide-react';
-import { getImageUrl } from '../api';
-import imageCompression from 'browser-image-compression';
+import { User, Mail, Shield, Calendar, ArrowLeft, Edit2, Camera, MapPin, Phone, Save, X, LogOut } from 'lucide-react';
 import './Profile.css';
 
 export default function Profile() {

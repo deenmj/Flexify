@@ -4,8 +4,17 @@ import { requireSaleAccess } from "../middleware/saleAccess.js";
 import { protect } from "../middleware/authMiddleware.js";
 import VehicleSale from "../models/VehicleSale.js";
 import { upload } from "../utils/upload.js";
+import { deleteCloudinaryImages, extractPublicIds, extractPublicIdsFromImages } from "../utils/cloudinaryHelpers.js";
 
 const router = express.Router();
+
+const requireSalesCreateAccess = (req, res, next) => {
+  const isStaff = ["admin", "superadmin", "staff", "subadmin"].includes(req.user?.role);
+  if (isStaff || req.user?.hasSalesAccess === true) return next();
+  return res.status(403).json({
+    message: "Sales management access approval is required to list vehicles for sale. Please submit a request for review first.",
+  });
+};
 
 const parseStringList = (value, field) => {
   if (value === undefined) return undefined;
@@ -25,7 +34,8 @@ const parseStringList = (value, field) => {
  * @desc    Create a new vehicle listing for sale
  * @access  Private (listing owner or authorized staff)
  */
-router.post("/vehicles", protect, upload.array("images", 10), async (req, res) => {
+router.post("/vehicles", protect, requireSalesCreateAccess, upload.array("images", 10), async (req, res) => {
+  const uploadedPublicIds = extractPublicIds(req.files);
   try {
     const {
       make,
@@ -91,6 +101,7 @@ router.post("/vehicles", protect, upload.array("images", 10), async (req, res) =
     }
 
     if (missing.length > 0) {
+      await deleteCloudinaryImages(uploadedPublicIds);
       return res.status(400).json({ 
         message: `Please provide all required fields: ${missing.join(", ")}`,
         missingFields: missing 
@@ -137,6 +148,7 @@ router.post("/vehicles", protect, upload.array("images", 10), async (req, res) =
     const savedSale = await newSale.save();
     res.status(201).json(savedSale);
   } catch (error) {
+    await deleteCloudinaryImages(uploadedPublicIds);
     console.error(`[POST /api/sales/vehicles] Error creating vehicle sale by user ${req.user?._id}:`, {
       message: error.message,
       name: error.name,
@@ -145,8 +157,9 @@ router.post("/vehicles", protect, upload.array("images", 10), async (req, res) =
     
     // Send a useful HTTP response
     if (error.name === 'ValidationError') {
+      const firstErr = Object.values(error.errors || {})[0]?.message;
       return res.status(400).json({ 
-        message: "Validation Error", 
+        message: firstErr || "Validation Error",
         error: error.message,
         fields: Object.keys(error.errors || {})
       });
@@ -165,9 +178,11 @@ router.post("/vehicles", protect, upload.array("images", 10), async (req, res) =
  * @access  Private (listing owner or authorized staff)
  */
 router.put("/vehicles/:id", protect, requireSaleAccess, upload.array("images", 10), async (req, res) => {
+  const newlyUploadedPublicIds = extractPublicIds(req.files);
   try {
     const sale = req.sale;
     const isStaff = ["admin", "superadmin", "staff", "subadmin"].includes(req.user.role);
+    const previousImages = [...(sale.images || [])];
 
     const {
       make, model, year, registrationNumber, vin, mileage, fuelType, transmission,
@@ -186,13 +201,20 @@ router.put("/vehicles/:id", protect, requireSaleAccess, upload.array("images", 1
     }
 
     const existingImages = existingImagesStr === undefined
-      ? (sale.images || [])
+      ? previousImages
       : parseStringList(existingImagesStr, "Existing images");
-    if (existingImages.some(image => !(sale.images || []).includes(image))) {
+    if (existingImages.some(image => !previousImages.includes(image))) {
+      await deleteCloudinaryImages(newlyUploadedPublicIds);
       return res.status(400).json({ message: "Existing images must belong to this listing" });
     }
     const newImages = req.files ? req.files.map(file => file.path) : [];
-    if (existingImages.length + newImages.length > 10) return res.status(400).json({ message: "At most 10 images are allowed" });
+    if (existingImages.length + newImages.length > 10) {
+      await deleteCloudinaryImages(newlyUploadedPublicIds);
+      return res.status(400).json({ message: "At most 10 images are allowed" });
+    }
+    const removedImages = existingImagesStr === undefined
+      ? []
+      : previousImages.filter(image => !existingImages.includes(image));
     sale.images = [...existingImages, ...newImages];
 
     if (make) sale.make = make;
@@ -217,8 +239,10 @@ router.put("/vehicles/:id", protect, requireSaleAccess, upload.array("images", 1
     if (status) sale.status = status;
 
     const savedSale = await sale.save();
+    await deleteCloudinaryImages(extractPublicIdsFromImages(removedImages));
     res.json(savedSale);
   } catch (error) {
+    await deleteCloudinaryImages(newlyUploadedPublicIds);
     console.error(`[PUT /api/sales/vehicles/:id] Error updating vehicle sale ${req.params.id} by user ${req.user?._id}:`, {
       message: error.message,
       name: error.name,
@@ -226,8 +250,9 @@ router.put("/vehicles/:id", protect, requireSaleAccess, upload.array("images", 1
     });
     
     if (error.name === 'ValidationError') {
+      const firstErr = Object.values(error.errors || {})[0]?.message;
       return res.status(400).json({ 
-        message: "Validation Error", 
+        message: firstErr || "Validation Error",
         error: error.message,
         fields: Object.keys(error.errors || {})
       });
@@ -404,8 +429,10 @@ router.put("/vehicles/:id/status", protect, requireSaleAccess, async (req, res) 
 router.delete("/vehicles/:id", protect, requireSaleAccess, async (req, res) => {
   try {
     const sale = req.sale;
+    const imagePublicIds = extractPublicIdsFromImages(sale?.images);
 
     await VehicleSale.findByIdAndDelete(req.params.id);
+    await deleteCloudinaryImages(imagePublicIds);
     res.json({ message: "Sale listing deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });

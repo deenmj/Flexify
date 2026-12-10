@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { notification, Modal, Form, Select, Input, InputNumber, message, Rate, Layout, Menu, Button, Avatar, Space, Typography, Card, Statistic, Tag, Dropdown, Spin, Switch, Drawer, Grid, Image, Tabs, Row, Col, Popconfirm } from 'antd';
+import { notification, Modal, Form, Select, Input, InputNumber, message, Rate, Layout, Menu, Button, Avatar, Space, Typography, Card, Statistic, Tag, Dropdown, Spin, Switch, Drawer, Grid, Tabs, Row, Col, Popconfirm } from 'antd';
 import Table from '../components/ResponsiveTable';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import AddVehicleSale from '../components/AddVehicleSale';
 import {
   Car, Shield, CheckCircle, XCircle, Search,
-  AlertTriangle, FileText, Clock, MessageSquare,
+  AlertTriangle, Clock, MessageSquare,
   LogOut, ArrowLeft, Mail, Settings, Menu as MenuIcon,
   Eye, EyeOff, Trash2, Edit2, DollarSign, Copy
 } from 'lucide-react';
-import { subadminApi, adminApi, userApi, feedbackApi, salesApi, getImageUrl, type User, type Vehicle, type SubadminStats, type Review, type VehicleMake, type VehicleModel } from '../api';
+import { subadminApi, userApi, feedbackApi, salesApi, getImageUrl, type User, type Vehicle, type SubadminStats, type Review, type VehicleMake, type VehicleModel } from '../api';
 import { useSocket } from '../context/SocketContext';
 import './Dashboard.css';
 
@@ -51,7 +51,6 @@ export default function StaffDashboard() {
       setSearchParams({ tab });
     }
   }, [tab, setSearchParams, isStaffRole]);
-  const [searchQuery, setSearchQuery] = useState('');
   const [reviewSearchQuery, setReviewSearchQuery] = useState('');
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [feedbacks, setFeedbacks] = useState<any[]>([]);
@@ -175,19 +174,6 @@ export default function StaffDashboard() {
       form.resetFields();
     } catch (err: any) {
       message.error(err.message || "Failed to reject");
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
-  const handleUpdateSaleStatus = async (id: string, status: string) => {
-    setActionLoading(id);
-    try {
-      await salesApi.updateSaleStatus(id, status);
-      message.success(`Status updated to ${status}`);
-      fetchData(); // Refresh the list
-    } catch (err: any) {
-      message.error(err.message || 'Failed to update status');
     } finally {
       setActionLoading(null);
     }
@@ -547,7 +533,7 @@ export default function StaffDashboard() {
             <div style={{ textAlign: 'center', padding: '4rem' }}><Spin size="large" /></div>
           ) : (
             <>
-              {stats && tab === 'users' && (
+              {stats && tab === 'vehicles' && (
                 <div style={{ 
                   display: 'flex', 
                   flexDirection: isMobile ? 'row' : 'row', 
@@ -612,15 +598,17 @@ export default function StaffDashboard() {
                       },
                       {
                         title: 'Action',
-                        render: (_, u) => (
+                        render: (_, u) => {
+                          const targetId = u.id || u._id || '';
+                          return (
                           <Space>
                             {!u.hasSalesAccess && (
                               <Button
                                 type="primary"
                                 style={{ background: '#16a34a' }}
                                 icon={<CheckCircle size={14} />}
-                                loading={actionLoading === (u.id || u._id)}
-                                onClick={() => handleSalesRequestAction(u.id || u._id, true)}
+                                loading={actionLoading === targetId}
+                                onClick={() => targetId && handleSalesRequestAction(targetId, true)}
                               >
                                 Approve
                               </Button>
@@ -630,8 +618,8 @@ export default function StaffDashboard() {
                                 type="primary"
                                 danger
                                 icon={<XCircle size={14} />}
-                                loading={actionLoading === (u.id || u._id)}
-                                onClick={() => handleSalesRequestAction(u.id || u._id, false)}
+                                loading={actionLoading === targetId}
+                                onClick={() => targetId && handleSalesRequestAction(targetId, false)}
                               >
                                 Disable Access
                               </Button>
@@ -641,14 +629,15 @@ export default function StaffDashboard() {
                                 type="primary"
                                 danger
                                 icon={<XCircle size={14} />}
-                                loading={actionLoading === (u.id || u._id)}
-                                onClick={() => handleSalesRequestAction(u.id || u._id, false)}
+                                loading={actionLoading === targetId}
+                                onClick={() => targetId && handleSalesRequestAction(targetId, false)}
                               >
                                 Reject
                               </Button>
                             )}
                           </Space>
-                        )
+                          );
+                        }
                       }
                     ]}
                   />

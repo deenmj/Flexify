@@ -127,7 +127,7 @@
   color: var(--color-primary);
 }
 
-/* Edit & Pro Features */
+/* Profile Editing Styles */
 .hero-text-content {
   flex: 1;
 }
@@ -164,20 +164,6 @@
 
 .photo-edit-overlay:hover {
   opacity: 1;
-}
-
-.pro-badge {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: linear-gradient(45deg, #7c3aed, #4f46e5);
-  color: white;
-  padding: 2px 8px;
-  border-radius: 20px;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  box-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
 }
 
 .edit-profile-btn {
