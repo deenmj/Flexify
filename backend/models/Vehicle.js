@@ -27,14 +27,14 @@ const vehicleSchema = new mongoose.Schema(
       address: { type: String },
     },
 
-    pricePerDay: { type: Number, required: true },
-    pricePerWeek: { type: Number, default: null },
-    pricePerMonth: { type: Number, default: null },
-    kmLimitPerDay: { type: Number, default: null }, // Daily km limit (e.g., 200, 250, 300)
-    extraKmPrice: { type: Number, default: null }, // Price per extra km beyond the daily limit (LKR)
+    pricePerDay: { type: Number, required: true, min: 0 },
+    pricePerWeek: { type: Number, min: 0, default: null },
+    pricePerMonth: { type: Number, min: 0, default: null },
+    kmLimitPerDay: { type: Number, min: 0, default: null }, // Daily km limit (e.g., 200, 250, 300)
+    extraKmPrice: { type: Number, min: 0, default: null }, // Price per extra km beyond the daily limit (LKR)
     transmission: { type: String, enum: ["Automatic", "Manual"], required: true },
     fuelType: { type: String, required: true },
-    seats: { type: Number, required: true },
+    seats: { type: Number, required: true, min: 1 },
     description: { type: String },
 
     // Vehicle listing status (replaces approved/published booleans)
@@ -49,7 +49,7 @@ const vehicleSchema = new mongoose.Schema(
       enum: ["self-drive", "with-driver", "both"],
       default: "self-drive"
     },
-    driverPricePerDay: { type: Number, default: 0 },
+    driverPricePerDay: { type: Number, min: 0, default: 0 },
 
     rejectionReason: { type: String, default: null },
     rejectionComment: { type: String, default: null },

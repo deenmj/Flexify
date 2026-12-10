@@ -17,6 +17,10 @@ import superAdminRoutes from '../routes/superAdminRoutes.js';
 import { publicAccount } from '../utils/publicAccount.js';
 import * as imageStorage from '../utils/cloudinary.js';
 import { getContactLinks } from '../../flexify-app/src/utils/contactLinks.mjs';
+import Booking from '../models/booking.js';
+import Blackout from '../models/Blackout.js';
+import ContactClick from '../models/ContactClick.js';
+import ContactEvent from '../models/ContactEvent.js';
 
 // Route tests use model doubles. Never import server.js or connect to a database.
 process.env.JWT_SECRET = 'isolated-marketplace-test-secret';
@@ -278,4 +282,119 @@ test('seller contact links use provided numbers and normalize Sri Lankan mobile 
   assert.deepEqual(getContactLinks('077 123 4567'), { call: 'tel:+94771234567', whatsapp: 'https://wa.me/94771234567' });
   assert.equal(getContactLinks(null), null);
   assert.equal(getContactLinks('not a phone'), null);
+});
+
+test('rental detail accepts SEO slugs and conceals hidden listings except from their owner', async t => {
+  const rental = { _id: saleId, owner: { _id: userId }, status: 'active', isActive: true, toObject() { return { _id: saleId, title: 'Rental' }; } };
+  t.mock.method(Vehicle, 'findById', id => { assert.equal(id, saleId.toString()); return { populate: async () => rental }; });
+  assert.equal((await fetch(base + `/api/vehicles/toyota-aqua-colombo--${saleId}`)).status, 200);
+  rental.isActive = false;
+  assert.equal((await fetch(base + `/api/vehicles/${saleId}`)).status, 404);
+  authenticate(t, 'owner');
+  assert.equal((await fetch(base + `/api/vehicles/${saleId}`, { headers: auth })).status, 200);
+  assert.equal((await fetch(base + '/api/vehicles/invalid')).status, 400);
+});
+
+test('partial rental edits preserve weekly/monthly/driver rates and existing photos', async t => {
+  authenticate(t, 'owner');
+  const photos = [{ url: 'https://example.test/own.jpg', public_id: 'own' }];
+  const rental = { _id: saleId, owner: userId, title: 'Original', mobileNumber: '0770000000', photos, pricePerWeek: 50000, pricePerMonth: 190000, driverPricePerDay: 2000, extraKmPrice: 75, kmLimitPerDay: 100, save: async function () { return this; } };
+  t.mock.method(Vehicle, 'findById', async () => rental);
+  const response = await fetch(base + `/api/vehicles/${saleId}`, { method: 'PUT', headers: auth, body: JSON.stringify({ title: 'Edited' }) });
+  assert.equal(response.status, 200);
+  assert.equal(rental.title, 'Edited');
+  assert.equal(rental.pricePerWeek, 50000);
+  assert.equal(rental.pricePerMonth, 190000);
+  assert.equal(rental.driverPricePerDay, 2000);
+  assert.equal(rental.extraKmPrice, 75);
+  assert.deepEqual(rental.photos, photos);
+});
+
+test('rental editing rejects malformed retained photos instead of deleting stored photos', async t => {
+  authenticate(t, 'owner');
+  t.mock.method(Vehicle, 'findById', async () => ({ owner: userId, mobileNumber: '0770000000', photos: [{ url: 'own', public_id: 'own' }] }));
+  for (const existingPhotos of ['bad JSON', '{}', '[{"url":"foreign","public_id":"foreign"}]']) {
+    const response = await fetch(base + `/api/vehicles/${saleId}`, { method: 'PUT', headers: auth, body: JSON.stringify({ existingPhotos }) });
+    assert.equal(response.status, 400);
+  }
+});
+
+test('rental photo deletion waits until the listing save succeeds', async t => {
+  authenticate(t, 'owner');
+  const order = [];
+  t.mock.method(imageStorage.default.uploader, 'destroy', async id => { order.push('delete:' + id); });
+  const rental = { owner: userId, mobileNumber: '0770000000', photos: [{ url: 'own', public_id: 'own' }], save: async () => { order.push('save'); } };
+  t.mock.method(Vehicle, 'findById', async () => rental);
+  const response = await fetch(base + `/api/vehicles/${saleId}`, { method: 'PUT', headers: auth, body: JSON.stringify({ existingPhotos: '[]' }) });
+  assert.equal(response.status, 200);
+  assert.deepEqual(order, ['save', 'delete:own']);
+});
+
+test('rental ownership blocks unrelated edits/uploads, status changes and deletion', async t => {
+  authenticate(t);
+  t.mock.method(Vehicle, 'findById', async () => ({ owner: otherId }));
+  const upload = t.mock.method(imageStorage.vehicleStorage, '_handleFile', () => { throw Error('Must not upload'); });
+  const form = new FormData(); form.append('photos', new Blob(['test'], { type: 'image/png' }), 'test.png');
+  assert.equal((await fetch(base + `/api/vehicles/${saleId}`, { method: 'PUT', headers: { Authorization: `Bearer ${token}` }, body: form })).status, 403);
+  assert.equal(upload.mock.callCount(), 0);
+  assert.equal((await fetch(base + `/api/vehicles/${saleId}/status`, { method: 'PATCH', headers: auth })).status, 403);
+  assert.equal((await fetch(base + `/api/vehicles/${saleId}`, { method: 'DELETE', headers: auth })).status, 403);
+});
+
+test('rental owner can toggle visibility and delete with cancellation of associated active requests', async t => {
+  authenticate(t, 'owner');
+  const rental = { _id: saleId, owner: userId, isActive: true, save: async function () { return this; }, deleteOne: async () => {} };
+  t.mock.method(Vehicle, 'findById', async () => rental);
+  const cancellations = t.mock.method(Booking, 'updateMany', async (filter, update) => {
+    assert.equal(filter.vehicle.toString(), saleId.toString());
+    assert.deepEqual(filter.status.$in, ['PENDING', 'CONFIRMED']);
+    assert.equal(update.$set.status, 'CANCELLED');
+  });
+  assert.equal((await fetch(base + `/api/vehicles/${saleId}/status`, { method: 'PATCH', headers: auth })).status, 200);
+  assert.equal(rental.isActive, false);
+  assert.equal((await fetch(base + `/api/vehicles/${saleId}`, { method: 'DELETE', headers: auth })).status, 200);
+  assert.equal(cancellations.mock.callCount(), 1);
+});
+
+test('rental search rejects invalid pagination, dates, prices and location before database access', async () => {
+  for (const filter of ['page=0', 'limit=10000', 'minPrice=bad', 'minPrice=20&maxPrice=10', 'startDate=2027-02-02&endDate=2027-01-01', 'lat=91&lng=80&radius=50', 'lat=7']) {
+    assert.equal((await fetch(base + '/api/vehicles?' + filter)).status, 400, filter);
+  }
+});
+
+test('date/driver rental filters exclude reserved and blackout vehicles', async t => {
+  t.mock.method(User, 'find', () => ({ distinct: async () => [userId] }));
+  t.mock.method(Staff, 'find', () => ({ distinct: async () => [] }));
+  t.mock.method(Booking, 'find', () => ({ distinct: async () => [saleId] }));
+  t.mock.method(Blackout, 'find', () => ({ distinct: async () => [otherId] }));
+  t.mock.method(Vehicle, 'aggregate', async pipeline => {
+    const filter = pipeline[0].$match;
+    assert.deepEqual(filter.driverOption.$in, ['with-driver', 'both']);
+    assert.equal(filter._id.$nin.length, 2);
+    return [];
+  });
+  t.mock.method(Vehicle, 'countDocuments', async () => 0);
+  assert.equal((await fetch(base + '/api/vehicles?startDate=2027-01-01&endDate=2027-01-02&driverOption=with-driver')).status, 200);
+});
+
+test('rental contact inquiries only increment active public listings and record both analytics collections', async t => {
+  t.mock.method(Vehicle, 'findOneAndUpdate', async (filter, update) => {
+    assert.equal(filter._id, saleId.toString());
+    assert.equal(filter.status, 'active'); assert.equal(filter.isActive, true);
+    assert.deepEqual(update.$inc, { whatsappClicks: 1 });
+    return { _id: saleId, owner: userId, whatsappClicks: 1 };
+  });
+  const clicks = t.mock.method(ContactClick, 'create', async () => ({ createdAt: new Date() }));
+  const events = t.mock.method(ContactEvent, 'create', async () => ({}));
+  const response = await fetch(base + `/api/vehicles/vehicle--${saleId}/contact-click`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'whatsapp' }) });
+  assert.equal(response.status, 200);
+  assert.equal(clicks.mock.callCount(), 1); assert.equal(events.mock.callCount(), 1);
+});
+
+test('blocked/deleted accounts cannot change rentals', async t => {
+  for (const status of ['blocked', 'deleted']) {
+    const userMock = t.mock.method(User, 'findById', () => query({ ...user, status }));
+    assert.equal((await fetch(base + `/api/vehicles/${saleId}`, { method: 'DELETE', headers: auth })).status, 403);
+    userMock.mock.restore();
+  }
 });

@@ -6,6 +6,7 @@ import { Users, CheckCircle, Phone, Shield, Gauge, MapPin, Flag, ChevronLeft, Ch
 import { useAuth } from '../context/AuthContext';
 import { useIsMobile } from '../hooks/useIsMobile';
 import SEO from '../components/SEO';
+import { getContactLinks } from "../utils/contactLinks.mjs";
 import './VehicleDetail.css';
 
 // WhatsApp SVG logo component
@@ -76,36 +77,20 @@ export default function VehicleDetail() {
 
   // Remove availability & reviews fetch
 
-  // Auto-complete pending booking moved to Auth.tsx and VerifyUser.tsx
 
-  const handleContactClick = async (type: 'call' | 'whatsapp') => {
-    // Track click asynchronously (no login required)
-    try {
-      await vehicleApi.trackContactClick(id!, type);
-      setVehicle(prev => prev ? {
-        ...prev,
-        callClicks: type === 'call' ? (prev.callClicks || 0) + 1 : prev.callClicks,
-        whatsappClicks: type === 'whatsapp' ? (prev.whatsappClicks || 0) + 1 : prev.whatsappClicks,
-      } : prev);
-    } catch (err) {
-      console.error('Failed to track contact click', err);
+  const handleContactClick = (type: "call" | "whatsapp") => {
+    const ownerObj = typeof vehicle?.owner === "object" ? vehicle.owner : null;
+    const links = getContactLinks(vehicle?.mobileNumber || ownerObj?.phone);
+    if (!links) { message.error("Contact number not available"); return; }
+    // Open contact immediately; analytics must never block a buyer/renter action.
+    if (type === "call") window.location.href = links.call;
+    else {
+      const text = encodeURIComponent("Hi, I am interested in your " + vehicle?.make + " " + vehicle?.model + " listed on Rentify.");
+      window.open(links.whatsapp + "?text=" + text, "_blank", "noopener,noreferrer");
     }
-    
-    // Proceed with action
-    const ownerObj = typeof vehicle?.owner === 'object' ? vehicle?.owner as any : null;
-    const phone = vehicle?.mobileNumber || ownerObj?.phone || '';
-    if (!phone) {
-      message.error('Contact number not available');
-      return;
-    }
-
-    if (type === 'call') {
-      window.location.href = `tel:${phone}`;
-    } else {
-      const cleanPhone = phone.replace(/[^0-9]/g, '').replace(/^0/, '94');
-      const text = encodeURIComponent(`Hi, I'm interested in your ${vehicle?.make} ${vehicle?.model} listed on Rentify.`);
-      window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank');
-    }
+    void vehicleApi.trackContactClick(id!, type).then(() => {
+      setVehicle(previous => previous ? { ...previous, callClicks: type === "call" ? (previous.callClicks || 0) + 1 : previous.callClicks, whatsappClicks: type === "whatsapp" ? (previous.whatsappClicks || 0) + 1 : previous.whatsappClicks } : previous);
+    }).catch(error => console.error("Failed to record contact inquiry", error));
   };
 
   const handleReportSubmit = async () => {
