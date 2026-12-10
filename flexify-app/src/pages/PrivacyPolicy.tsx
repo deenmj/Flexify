@@ -64,7 +64,7 @@ export default function PrivacyPolicy() {
         <section id="communications">
           <h2>4. Communications and Inquiries</h2>
           <p>Call and WhatsApp links connect you to an owner or seller through your phone or the external service. Rentify records rental contact-button activity, but does not record your call audio or the content of your external WhatsApp conversation. Those conversations are handled by the participants and their communication providers.</p>
-          <p>Feedback and listing reports submitted to Rentify are stored for moderation and support. Information you send to a published support email or phone is handled to respond to your request. Account confirmation, password reset and other service notifications use the email service described below. Optional staff notification-email settings apply where that feature is available.</p>
+          <p>Feedback and listing reports submitted to Rentify are stored for moderation and support. The Contact form sends your name, email, subject and message to the configured support inbox through Brevo, with your email as the reply address. Information you send to a published support email or phone is handled to respond to your request. Account confirmation, password reset and other service notifications use the email service described below. Optional staff notification-email settings apply where that feature is available.</p>
         </section>
 
         <section id="cookies">

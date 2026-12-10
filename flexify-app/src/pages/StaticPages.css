@@ -282,6 +282,8 @@ details[open] > .faq-question .faq-arrow { transform: rotate(180deg); }
 }
 
 /* Contact */
+.marketplace-page .contact-info p { overflow-wrap: anywhere; }
+
 .contact-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

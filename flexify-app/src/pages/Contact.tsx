@@ -3,21 +3,21 @@ import { Mail, Phone, MapPin, Send, ArrowLeft, Clock, Edit, CheckCircle } from '
 import { Link } from 'react-router-dom';
 import { Modal, message, Spin } from 'antd';
 import { useAuth } from '../context/AuthContext';
-import { settingsApi } from '../api';
+import { settingsApi, contactApi } from '../api';
 import SEO from '../components/SEO';
 import './StaticPages.css';
 
 export default function Contact() {
   const { user } = useAuth();
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [successMsg, setSuccessMsg] = useState('');
+  const [sendError, setSendError] = useState('');
+  const [sending, setSending] = useState(false);
+  const [detailsError, setDetailsError] = useState('');
   
   // Dynamic Settings
   const [contactDetails, setContactDetails] = useState({
-    email: 'support@rentify.lk',
-    phone: '+1 (555) 123-4567',
-    address: 'Colombo, Sri Lanka',
-    workingHours: 'Mon-Sat: 9:00 AM - 6:00 PM'
+    email: '', phone: '', address: '', workingHours: ''
   });
   const [loading, setLoading] = useState(true);
   
@@ -38,18 +38,22 @@ export default function Contact() {
         setEditForm(data);
       }
     } catch (err) {
-      console.error("Failed to fetch contact details", err);
+      setDetailsError("Contact details could not be loaded. Please try again later.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    message.success('Message sent! We will get back to you soon.');
-    setSuccessMsg('Message sent! We will get back to you soon.');
-    setForm({ name: '', email: '', message: '' });
-    setTimeout(() => setSuccessMsg(''), 5000);
+    if (sending) return;
+    setSending(true); setSuccessMsg(''); setSendError('');
+    try {
+      const result = await contactApi.send(form);
+      setSuccessMsg(result.message);
+      setForm({name:'', email:'', subject:'', message:''});
+    } catch (err: any) {setSendError(err.message || 'Your message could not be sent. Please try again.');}
+    finally {setSending(false);}
   };
 
   const handleAdminSave = async () => {
@@ -67,34 +71,12 @@ export default function Contact() {
   };
 
   return (
-    <div className="static-page">
+    <div className="static-page marketplace-page">
       <SEO 
-        title="Contact Rentify — Vehicle Rental Support Sri Lanka"
-        description="Need help with vehicle rental? Contact Rentify support — based in Kandy, Sri Lanka. Get assistance with bookings, listings & account issues. Mon-Sat 9AM-6PM."
-        keywords="contact Rentify, Rentify support Sri Lanka, vehicle rental help, car rental customer service Kandy, Rentify phone number"
+        title="Contact Rentify — Rental & Vehicle Sale Support"
+        description="Contact Rentify about rentals, vehicle sales, your account, privacy or listing concerns. Send a message or use the support details published by the team."
         canonical="/contact"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "ContactPage",
-          "name": "Contact Rentify Support",
-          "description": "Get in touch with Rentify's customer support team for vehicle rental assistance",
-          "url": "https://rentify.lk/contact",
-          "mainEntity": {
-            "@type": "LocalBusiness",
-            "name": "Rentify",
-            "url": "https://rentify.lk",
-            "email": contactDetails.email,
-            "telephone": contactDetails.phone,
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Kandy",
-              "addressCountry": "LK",
-              "streetAddress": contactDetails.address
-            },
-            "openingHours": "Mo-Sa 09:00-18:00",
-            "areaServed": "Sri Lanka"
-          }
-        }}
+        jsonLd={{'@context':'https://schema.org','@type':'ContactPage',name:'Contact Rentify',url:'https://rentify.lk/contact'}}
       />
       <section className="static-hero section-padding">
         <div className="container" style={{ textAlign: 'left' }}>
@@ -105,7 +87,7 @@ export default function Contact() {
           <h1 style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
             Contact & Support
           </h1>
-          <p>We're here to help you with anything you need</p>
+          <p>Questions about listings, your account or the marketplace?</p>
         </div>
       </section>
       <section className="static-content container section-padding">
@@ -123,65 +105,73 @@ export default function Contact() {
                 </button>
               )}
             </div>
-            <p>We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>
+            <p>Include the listing URL or account email relevant to your question. Do not send passwords, sign-in codes or unnecessary personal documents.</p>
             
+            {detailsError && <p role="alert">{detailsError}</p>}
             {loading ? (
               <div style={{ padding: '2rem', textAlign: 'center' }}><Spin /></div>
             ) : (
               <div className="contact-details" style={{ marginTop: '2rem' }}>
-                <div className="contact-detail-item">
+                {!detailsError && !Object.values(contactDetails).some(Boolean) && <p>Support contact details have not been published yet. Please check back later.</p>}
+                {contactDetails.email && (<div className="contact-detail-item">
                   <Mail size={20} className="contact-detail-icon" />
                   <div>
                     <h4>Email</h4>
                     <p>{contactDetails.email}</p>
                   </div>
-                </div>
-                <div className="contact-detail-item">
+                </div>)}
+                {contactDetails.phone && (<div className="contact-detail-item">
                   <Phone size={20} className="contact-detail-icon" />
                   <div>
                     <h4>Phone</h4>
                     <p>{contactDetails.phone}</p>
                   </div>
-                </div>
-                <div className="contact-detail-item">
+                </div>)}
+                {contactDetails.address && (<div className="contact-detail-item">
                   <MapPin size={20} className="contact-detail-icon" />
                   <div>
                     <h4>Location</h4>
                     <p>{contactDetails.address}</p>
                   </div>
-                </div>
-                <div className="contact-detail-item">
+                </div>)}
+                {contactDetails.workingHours && (<div className="contact-detail-item">
                   <Clock size={20} className="contact-detail-icon" />
                   <div>
                     <h4>Working Hours</h4>
                     <p>{contactDetails.workingHours}</p>
                   </div>
-                </div>
+                </div>)}
               </div>
             )}
           </div>
           
-          <form className="contact-form card" onSubmit={handleSubmit}>
+          <form className="contact-form card" onSubmit={handleSubmit} aria-busy={sending}>
+            <h2>Send a Message</h2>
+            {sendError && <p role="alert">{sendError}</p>}
             {successMsg && (
-              <div style={{ padding: '12px', background: '#dcfce7', color: '#166534', borderRadius: '8px', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div role="status" style={{ padding: '12px', background: '#dcfce7', color: '#166534', borderRadius: '8px', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <CheckCircle size={18} /> {successMsg}
               </div>
             )}
             <div className="input-group">
-              <label>Your Name</label>
-              <input type="text" className="input-field" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+              <label htmlFor="contact-name">Your Name</label>
+              <input id="contact-name" maxLength={100} autoComplete="name" disabled={sending} type="text" className="input-field" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
             </div>
             <div className="input-group">
-              <label>Your Email</label>
-              <input type="email" className="input-field" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+              <label htmlFor="contact-email">Your Email</label>
+              <input id="contact-email" maxLength={254} autoComplete="email" disabled={sending} type="email" className="input-field" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+            </div>
+            <div className="input-group"><label htmlFor="contact-subject">Subject</label>
+              <input id="contact-subject" type="text" className="input-field" required maxLength={160} disabled={sending} value={form.subject} onChange={e=>setForm({...form,subject:e.target.value})}/>
             </div>
             <div className="input-group">
-              <label>Message</label>
-              <textarea className="input-field" rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required />
+              <label htmlFor="contact-message">Message</label>
+              <textarea id="contact-message" disabled={sending} minLength={10} maxLength={5000} className="input-field" rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required />
             </div>
-            <button type="submit" className="btn btn-primary btn-full" style={{ display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'center' }}>
-              <Send size={16} /> Send Message
+            <button type="submit" disabled={sending} className="btn btn-primary btn-full" style={{ display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'center' }}>
+              <Send size={16} /> {sending ? 'Sending…' : 'Send Message'}
             </button>
+            <p>We use these details to respond to your request. Read the <Link to="/privacy-policy">Privacy Policy</Link>.</p>
           </form>
         </div>
       </section>

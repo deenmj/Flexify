@@ -5,6 +5,7 @@ dns.setServers(["8.8.8.8", "8.8.4.4"]);
 dns.setDefaultResultOrder("ipv4first");
 
 import express from "express";
+import contactRoutes from "./routes/contactRoutes.js";
 import path from "path";
 import cors from "cors";
 import compression from "compression";
@@ -184,6 +185,7 @@ app.use("/api/reviews", reviewRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/settings", settingsRoutes);
 app.use("/api/feedback", feedbackRoutes);
+app.use("/api/contact", contactRoutes);
 app.use("/api", sitemapRoutes);
 app.use("/api/superadmin", superAdminRoutes);
 

@@ -753,6 +753,11 @@ export interface MaintenanceData {
   progressStatus?: string;
 }
 
+export const contactApi = {
+  send: (data: {name:string; email:string; subject:string; message:string}) =>
+    apiFetch<{message:string}>('/contact', {method:'POST', body:JSON.stringify(data)}),
+};
+
 export const settingsApi = {
   getContactDetails: () => apiFetch<{ email: string; phone: string; address: string; workingHours: string; }>('/settings/contact'),
   updateContactDetails: (data: { email: string; phone: string; address: string; workingHours: string; }) => 
