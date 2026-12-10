@@ -71,11 +71,11 @@ export default function Home() {
     <div className="home-page">
       <SEO
         title="Rent Cars, Bikes & Vans in Sri Lanka | Rentify"
-        description="Sri Lanka's trusted vehicle rental marketplace. Rent cars, SUVs, bikes & vans from verified owners in Colombo, Kandy, Galle & 25 districts. Self-drive or with driver — book now!"
+        description="Sri Lanka's trusted vehicle rental marketplace. Rent cars, SUVs, bikes & vans from vehicle owners in Colombo, Kandy, Galle & 25 districts. Self-drive or with driver — book now!"
         keywords="rent a car Sri Lanka, car rental Colombo, bike rental Sri Lanka, self drive vehicles Sri Lanka, rent van Kandy, vehicle hire Galle, SUV rental island wide, Rentify Sri Lanka, peer to peer car rental, cheap car rent Colombo"
         canonical="/"
         ogTitle="Rent Cars, Bikes & Vans in Sri Lanka — Rentify.lk"
-        ogDescription="Find & book verified rental vehicles across Sri Lanka. Cars, bikes, SUVs & vans from LKR 3,000/day. Island-wide self-drive & with-driver options."
+        ogDescription="Find & book rental vehicles across Sri Lanka. Cars, bikes, SUVs & vans from LKR 3,000/day. Island-wide self-drive & with-driver options."
         jsonLd={[
           {
             "@context": "https://schema.org",
@@ -99,7 +99,7 @@ export default function Home() {
             "name": "Rentify",
             "url": "https://rentify.lk",
             "logo": "https://rentify.lk/logo.png",
-            "description": "Peer-to-peer vehicle rental marketplace in Sri Lanka with verified owners and island-wide coverage.",
+            "description": "Peer-to-peer vehicle rental marketplace in Sri Lanka with vehicle owners and island-wide coverage.",
             "foundingDate": "2025",
             "areaServed": {
               "@type": "Country",
@@ -168,8 +168,8 @@ export default function Home() {
             </div>
             <div className="hero-stat-divider" />
             <div className="hero-stat">
-              <span className="hero-stat-number">{stats?.totalVerifiedOwners || 0}</span>
-              <span className="hero-stat-label">Verified Owners</span>
+              <span className="hero-stat-number">{stats?.totalOwners || 0}</span>
+              <span className="hero-stat-label">Vehicle Owners</span>
             </div>
             <div className="hero-stat-divider" />
             <div className="hero-stat">
@@ -327,7 +327,7 @@ export default function Home() {
                   <Shield size={40} strokeWidth={1.5} />
                 </div>
                 <h3>Trusted Hosts</h3>
-                <p>Rent from verified hosts with a proven track record and quality vehicles.</p>
+                <p>Rent from vehicle owners with a proven track record and quality vehicles.</p>
               </div>
             </Col>
             <Col xs={8} md={8} lg={8}>

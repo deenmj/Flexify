@@ -60,9 +60,6 @@ export default function Notifications() {
           case 'booking_update':
             navigate(`/dashboard?tab=bookings&highlight=${relatedId}`);
             break;
-          case 'kyc':
-            navigate('/profile');
-            break;
           default:
             break;
         }
@@ -86,8 +83,6 @@ export default function Notifications() {
       case 'booking_request':
       case 'booking_update':
         return <Calendar size={20} className="icon-calendar" />;
-      case 'kyc':
-        return <Shield size={20} className="icon-kyc" />;
       default:
         return <Info size={20} className="icon-system" />;
     }

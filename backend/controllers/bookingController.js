@@ -8,8 +8,7 @@ import { sendBookingUpdateEmail, sendNewBookingEmail } from "../utils/notifier.j
 import { createNotification } from "./notificationController.js";
 
 /**
- * Create booking — users who have uploaded KYC documents can book
- * (No staff approval needed — documents are reviewed post-submission)
+ * Create a booking request for an authenticated user.
  */
 export const createBooking = async (req, res) => {
   try {
@@ -144,7 +143,6 @@ export const createBooking = async (req, res) => {
 
 /**
  * Accept booking — owner of that vehicle or subadmin/superadmin
- * (No KYC requirement for owners to accept their own bookings)
  */
 export const acceptBooking = async (req, res) => {
   try {
@@ -164,7 +162,7 @@ export const acceptBooking = async (req, res) => {
       return res.status(400).json({ message: "This booking request has expired because the start date has already passed." });
     }
 
-    // Authorization: vehicle owner (no KYC needed) or subadmin/superadmin
+    // Authorization: vehicle owner or subadmin/superadmin
     const isOwner = booking.owner._id.toString() === req.user._id.toString();
     const isAdmin = req.user.role === "subadmin" || req.user.role === "superadmin";
 

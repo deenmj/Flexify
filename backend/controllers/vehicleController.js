@@ -16,8 +16,7 @@ import ContactClick from "../models/ContactClick.js";
 
 /**
  * Owner creates a vehicle listing.
- * - Verified owner: status = "active" (no approval needed)
- * - Unverified owner: status = "pending" (needs subadmin approval)
+ * Vehicle moderation is managed separately from account authentication.
  */
 export const createVehicle = async (req, res) => {
   try {
@@ -42,11 +41,9 @@ export const createVehicle = async (req, res) => {
 
       await User.findByIdAndUpdate(owner._id, {
         role: "owner",
-        ownerType: "UNVERIFIED",
         subscription: initialSub
       });
       owner.role = "owner";
-      owner.ownerType = "UNVERIFIED";
       owner.subscription = initialSub;
     }
 
@@ -581,7 +578,6 @@ export const listVehicles = async (req, res) => {
             name: "$ownerInfo.name",
             email: "$ownerInfo.email",
             profilePic: "$ownerInfo.profilePic",
-            ownerType: "$ownerInfo.ownerType",
             
           },
           title: 1,
@@ -666,7 +662,7 @@ export const listVehicles = async (req, res) => {
 export const getVehicleById = async (req, res) => {
   try {
     let vehicle = await Vehicle.findById(req.params.id)
-      .populate("owner", "name email profilePic ownerType phone");
+      .populate("owner", "name email profilePic phone");
     if (!vehicle) return res.status(404).json({ message: "Vehicle not found" });
 
     // Self-healing migration for orphaned staff vehicles
@@ -677,7 +673,7 @@ export const getVehicleById = async (req, res) => {
         if (staffMember) {
           vehicle.ownerModel = 'Staff';
           await vehicle.save();
-          await vehicle.populate("owner", "name email profilePic ownerType phone");
+          await vehicle.populate("owner", "name email profilePic phone");
         }
       }
     }
@@ -875,10 +871,10 @@ export const getModels = async (req, res) => {
  */
 export const getPublicStats = async (req, res) => {
   try {
-    const [totalActiveVehicles, totalVerifiedOwners, totalVerifiedUsers, districtsResult] = await Promise.all([
+    const [totalActiveVehicles, totalOwners, totalUsers, districtsResult] = await Promise.all([
       Vehicle.countDocuments({ status: "active", isActive: true }),
-      User.countDocuments({ role: "owner", ownerType: "VERIFIED" }),
-      User.countDocuments({ isKycVerified: true }),
+      User.countDocuments({ role: "owner", status: "active" }),
+      User.countDocuments({ status: "active" }),
       Vehicle.aggregate([
         { $match: { status: "active", isActive: true } },
         { $group: { _id: "$district" } } // Group by district is faster and more accurate than address
@@ -896,8 +892,8 @@ export const getPublicStats = async (req, res) => {
 
     res.json({
       totalActiveVehicles,
-      totalVerifiedOwners,
-      totalVerifiedUsers,
+      totalOwners,
+      totalUsers,
       totalDistricts,
       averageRating
     });

@@ -17,7 +17,7 @@ export default function About() {
     <div className="static-page">
       <SEO 
         title="About Rentify — Sri Lanka's Trusted Vehicle Rental Platform"
-        description="Rentify connects vehicle owners with renters across Sri Lanka. Verified owners, secure bookings, island-wide coverage in all 25 districts. Learn about our mission to redefine mobility."
+        description="Rentify connects vehicle owners with renters across Sri Lanka. Rental and sales listings with direct contact. Learn about our mission to redefine mobility."
         keywords="about Rentify, vehicle rental Sri Lanka, peer to peer car rental, trusted vehicle platform, Rentify Sri Lanka mission"
         canonical="/about"
         jsonLd={{
@@ -30,7 +30,7 @@ export default function About() {
             "@type": "Organization",
             "name": "Rentify",
             "url": "https://rentify.lk",
-            "description": "Sri Lanka's premier peer-to-peer vehicle sharing marketplace with verified owners and island-wide coverage.",
+            "description": "Sri Lanka's premier peer-to-peer vehicle sharing marketplace for vehicle owners, renters, buyers and sellers.",
             "foundingDate": "2025",
             "areaServed": "Sri Lanka"
           }
@@ -74,8 +74,8 @@ export default function About() {
             <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Active Vehicles</p>
           </div>
           <div className="card" style={{ padding: '2rem', background: 'var(--bg-primary)', border: '1px solid var(--border-color-light)', borderRadius: '16px' }}>
-            <h2 style={{ fontSize: '2.5rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '0.5rem' }}>{stats?.totalVerifiedUsers || 0}</h2>
-            <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Verified Users</p>
+            <h2 style={{ fontSize: '2.5rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '0.5rem' }}>{stats?.totalUsers || 0}</h2>
+            <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Registered Users</p>
           </div>
           <div className="card" style={{ padding: '2rem', background: 'var(--bg-primary)', border: '1px solid var(--border-color-light)', borderRadius: '16px' }}>
             <h2 style={{ fontSize: '2.5rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '0.5rem' }}>{stats?.totalDistricts || 0}</h2>

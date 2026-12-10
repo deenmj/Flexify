@@ -9,15 +9,6 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-export const kycStorage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
-    folder: 'flexify/kyc',
-    allowed_formats: ['jpg', 'png', 'jpeg', 'webp'],
-    transformation: [{ width: 1600, height: 1600, crop: 'limit', quality: 'auto', fetch_format: 'auto' }],
-  },
-});
-
 export const profileStorage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: {

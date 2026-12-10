@@ -1,7 +1,6 @@
 // backend/scripts/compressExistingImages.js
 import mongoose from "mongoose";
 import dotenv from "dotenv";
-import User from "../models/User.js";
 import Vehicle from "../models/Vehicle.js";
 import cloudinary from "../utils/cloudinary.js"; // Import configured Cloudinary SDK
 
@@ -35,13 +34,6 @@ function generateOptimizedUrl(url, targetWidth = 1280) {
   
   if (uploadRegex.test(url)) return url.replace(uploadRegex, replacement);
   return url.replace('/upload/', `/upload/q_auto,f_auto,w_${targetWidth},c_limit/`);
-}
-
-// Helper to extract Cloudinary public_id from a raw URL (needed for KYC docs)
-function extractPublicId(url) {
-  // Matches everything after /upload/ (and optional /v12345/) up to the final file extension
-  const match = url.match(/\/upload\/(?:(?:q_[^/]+|f_[^/]+|w_[^/]+|c_[^/]+)[/,])*?(?:v\d+\/)?(.+?)\.[a-zA-Z0-9]+$/);
-  return match ? match[1] : null;
 }
 
 // Helper to format bytes to KB
@@ -89,7 +81,6 @@ async function run() {
     console.log("✅ Database Connected.\n");
 
     let totalStorageSaved = 0;
-    let kycOptimizedCount = 0;
     let vehiclePhotosOptimizedCount = 0;
 
     // --- 1. Optimize Vehicle Photos ---
@@ -126,53 +117,9 @@ async function run() {
       }
     }
 
-    // --- 2. Optimize User KYC Documents ---
-    console.log("\n--- 👤 Optimizing User KYC Documents ---");
-    const users = await User.find({
-      $or: [
-        { "documents.nicFront": { $regex: "res.cloudinary.com" } },
-        { "documents.nicBack": { $regex: "res.cloudinary.com" } },
-        { "documents.license": { $regex: "res.cloudinary.com" } },
-        { "documents.selfie": { $regex: "res.cloudinary.com" } }
-      ]
-    });
-
-    for (const user of users) {
-      let userModified = false;
-      const docs = ['nicFront', 'nicBack', 'license', 'selfie'];
-      
-      for (const field of docs) {
-        if (user.documents && user.documents[field] && !user.documents[field].includes('q_auto')) {
-          const originalUrl = user.documents[field];
-          const publicId = extractPublicId(originalUrl);
-          
-          if (publicId) {
-            process.stdout.write(`Compressing KYC ${field} (${publicId})... `);
-            const result = await physicallyCompressCloudinaryImage(originalUrl, publicId, 1600);
-            
-            if (!result.skipped) {
-              console.log(`✅ [${formatKB(result.originalBytes)} ➡️  ${formatKB(result.newBytes)}] Saved ${result.savingsPercent}%`);
-              totalStorageSaved += (result.originalBytes - result.newBytes);
-              user.documents[field] = result.updatedUrl;
-              userModified = true;
-              kycOptimizedCount++;
-            } else {
-              console.log(`⏭️  Skipped`);
-            }
-          }
-        }
-      }
-
-      if (userModified) {
-        user.markModified('documents');
-        await user.save();
-      }
-    }
-
     console.log("\n=================================================");
     console.log("🎉 SUCCESS: Physical Cloudinary Storage Optimized");
     console.log(`   - Vehicle photos permanently shrunk: ${vehiclePhotosOptimizedCount}`);
-    console.log(`   - KYC images permanently shrunk: ${kycOptimizedCount}`);
     console.log(`   - Total Storage Space Freed: ${formatKB(totalStorageSaved)}`);
     console.log("=================================================");
 

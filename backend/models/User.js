@@ -1,15 +1,7 @@
 // backend/models/User.js
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-
-const documentsSchema = new mongoose.Schema({
-  idNumber: { type: String, default: "" },
-  phone: { type: String, default: "" },
-  address: { type: String, default: "" },
-  license: { type: String, default: "" },
-  selfie: { type: String, default: "" },
-  kycConsentGiven: { type: Boolean, default: false },
-}, { _id: false });
+import { accountTransform } from "../utils/publicAccount.js";
 
 const subscriptionSchema = new mongoose.Schema({
   tier: { type: String, enum: ['FREE', 'STANDARD', 'PRO'], default: 'FREE' },
@@ -49,13 +41,6 @@ const userSchema = new mongoose.Schema(
       default: "user",
     },
 
-    // Owner sub-type (only relevant when role === "owner")
-    ownerType: {
-      type: String,
-      enum: ["VERIFIED", "UNVERIFIED"],
-      default: null,
-    },
-
     // Account status
     status: {
       type: String,
@@ -87,10 +72,6 @@ const userSchema = new mongoose.Schema(
       enum: ["none", "pending", "approved", "rejected"],
       default: "none",
     },
-    salesVerificationStatus: {
-      type: String,
-      default: "none"
-    },
 
     // Wishlists
     rentWishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: "Vehicle" }],
@@ -105,8 +86,8 @@ userSchema.virtual('vehicles', {
   foreignField: 'owner'
 });
 
-userSchema.set('toObject', { virtuals: true });
-userSchema.set('toJSON', { virtuals: true });
+userSchema.set('toObject', { virtuals: true, transform: accountTransform });
+userSchema.set('toJSON', { virtuals: true, transform: accountTransform });
 
 // Hash password before save
 userSchema.pre("save", async function (next) {
