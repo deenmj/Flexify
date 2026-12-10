@@ -35,6 +35,7 @@ const StaffDashboard = lazy(() => import('./pages/StaffDashboard'));
 const SuperAdminDashboard = lazy(() => import('./pages/SuperAdminDashboard'));
 const About = lazy(() => import('./pages/About'));
 const FAQ = lazy(() => import('./pages/FAQ'));
+const HowItWorks = lazy(() => import('./pages/HowItWorks'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Help = lazy(() => import('./pages/Help'));
 
@@ -159,6 +160,7 @@ export default function App() {
               <Route path="/buy/:id" element={<AppLayout><VehicleSaleDetails /></AppLayout>} />
               <Route path="/vehicles/:id" element={<AppLayout><VehicleDetail /></AppLayout>} />
               <Route path="/about" element={<AppLayout><About /></AppLayout>} />
+              <Route path="/how-it-works" element={<AppLayout><HowItWorks /></AppLayout>} />
               <Route path="/faq" element={<AppLayout><FAQ /></AppLayout>} />
               <Route path="/contact" element={<AppLayout><Contact /></AppLayout>} />
               <Route path="/help" element={<AppLayout><Help /></AppLayout>} />
@@ -167,11 +169,11 @@ export default function App() {
               {/* Protected pages */}
               <Route path="/profile" element={<AppLayout><ProtectedRoute><Profile /></ProtectedRoute></AppLayout>} />
               
-              <Route path="/list-vehicle" element={<AppLayout><ProtectedRoute roles={['owner', 'user', 'staff', 'admin']}><ListVehicle /></ProtectedRoute></AppLayout>} />
-              <Route path="/dashboard" element={<AppLayout><ProtectedRoute roles={['owner', 'user', 'staff', 'admin']}><Dashboard /></ProtectedRoute></AppLayout>} />
+              <Route path="/list-vehicle" element={<AppLayout><ProtectedRoute roles={['owner', 'user', 'staff', 'subadmin', 'admin', 'superadmin']}><ListVehicle /></ProtectedRoute></AppLayout>} />
+              <Route path="/dashboard" element={<AppLayout><ProtectedRoute roles={['owner', 'user', 'staff', 'subadmin', 'admin', 'superadmin']}><Dashboard /></ProtectedRoute></AppLayout>} />
               <Route path="/notifications" element={<AppLayout><ProtectedRoute><Notifications /></ProtectedRoute></AppLayout>} />
-              <Route path="/dashboard/vehicle/:id" element={<AppLayout><ProtectedRoute roles={['owner', 'user', 'staff', 'admin']}><ManageVehicle /></ProtectedRoute></AppLayout>} />
-              <Route path="/vehicles/edit/:id" element={<AppLayout><ProtectedRoute roles={['owner', 'user', 'staff', 'admin']}><EditVehicle /></ProtectedRoute></AppLayout>} />
+              <Route path="/dashboard/vehicle/:id" element={<AppLayout><ProtectedRoute roles={['owner', 'user', 'staff', 'subadmin', 'admin', 'superadmin']}><ManageVehicle /></ProtectedRoute></AppLayout>} />
+              <Route path="/vehicles/edit/:id" element={<AppLayout><ProtectedRoute roles={['owner', 'user', 'staff', 'subadmin', 'admin', 'superadmin']}><EditVehicle /></ProtectedRoute></AppLayout>} />
 
               {/* Admin dashboards */}
               <Route path="/ceo-master-portal" element={<NoNavbarLayout><ProtectedRoute roles={['superadmin']} requireCeo={true}><SuperAdminDashboard /></ProtectedRoute></NoNavbarLayout>} />

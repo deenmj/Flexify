@@ -27,6 +27,7 @@ export default function Footer() {
       content: (
         <ul className="footer-links">
           <li><Link to="/help">Help Center</Link></li>
+          <li><Link to="/how-it-works">How It Works</Link></li>
           <li><Link to="/faq">FAQ</Link></li>
           <li><Link to="/contact">Contact Us</Link></li>
         </ul>
