@@ -3,7 +3,7 @@ import { Row, Col, Typography, Spin, Result, Button, message, Input, Select, Dra
 import { useNavigate } from 'react-router-dom';
 import { salesApi, userApi, getImageUrl } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { Heart, Share2, Activity, Fuel, Filter, MapPin } from 'lucide-react';
+import { Heart, Share2, Activity, Fuel, SlidersHorizontal, Search, MapPin } from 'lucide-react';
 import '../components/VehicleCard.css';
 import SEO from '../components/SEO';
 import {Link} from 'react-router-dom';
@@ -161,22 +161,26 @@ export default function VehicleSalesGallery() {
           <p className="explore-subtitle">Browse seller listings, compare vehicle details and contact sellers directly.</p>
 
           <div className="explore-controls-container">
-            <div className="explore-search-row">
-              <div className="explore-search">
-                <div className="explore-search-inner">
-                  <Input 
-                    variant="borderless"
-                    placeholder="Search for a vehicle by make, model, or title..." 
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    style={{ flex: 1, padding: 0 }}
-                  />
-                  <button type="button" className="filter-toggle-btn" onClick={() => setFilterDrawerOpen(true)}>
-                    <Filter size={14} />
-                    Filters
-                  </button>
-                </div>
+            <div className="sales-search-row">
+              <div className="sales-search-pill">
+                <Search size={16} className="sales-search-icon" />
+                <Input
+                  variant="borderless"
+                  placeholder="Search make, model, or title..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="sales-search-input"
+                />
               </div>
+              <button
+                type="button"
+                className="sales-filter-pill-btn"
+                onClick={() => setFilterDrawerOpen(true)}
+                aria-label="Open filters"
+              >
+                <SlidersHorizontal size={15} />
+                <span>Filters</span>
+              </button>
             </div>
           </div>
         </div>
