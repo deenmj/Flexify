@@ -622,7 +622,7 @@ export default function EditVehicle() {
                       >
                         💍 {form.weddingHiresSpecial ? 'Yes, Available for Weddings' : 'Not for Weddings'}
                       </button>
-                      <span className="km-limit-hint" style={{ margin: 0 }}>Select if this vehicle is available for premium wedding hires.</span>
+                      <span className="km-limit-hint" style={{ margin: 0 }}>Select if this vehicle is available for wedding hires.</span>
                     </div>
                   </div>
                 )}

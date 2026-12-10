@@ -14,8 +14,10 @@ export default function Footer() {
       content: (
         <ul className="footer-links">
           <li><Link to="/">Home</Link></li>
-          <li><Link to="/explore">Explore</Link></li>
-          <li><Link to="/list-vehicle">List your Vehicle</Link></li>
+          <li><Link to="/explore">Rent a Vehicle</Link></li>
+          <li><Link to="/buy">Buy a Vehicle</Link></li>
+          <li><Link to="/list-vehicle">List for Rent</Link></li>
+          <li><Link to="/dashboard?tab=sales&openAdd=true">List for Sale</Link></li>
           <li><Link to="/about">About Us</Link></li>
         </ul>
       )
@@ -49,7 +51,7 @@ export default function Footer() {
           <div className="footer-brand">
             <h2 className="footer-logo" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><RentifyLogo style={{ height: "48px" }} /> Rentify</h2>
             <p className="footer-desc">
-              A free Sri Lankan marketplace for vehicle rentals and vehicle sales.
+              A free Sri Lankan vehicle marketplace where people can rent vehicles and buy or sell vehicles.
             </p>
             <div className="footer-socials">
               <a href="#" aria-label="Facebook" className="social-icon"><Facebook size={16} /></a>

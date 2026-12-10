@@ -70,12 +70,12 @@ export default function Home() {
   return (
     <div className="home-page">
       <SEO
-        title="Rent Cars, Bikes & Vans in Sri Lanka | Rentify"
-        description="Sri Lanka's trusted vehicle rental marketplace. Rent cars, SUVs, bikes & vans from vehicle owners in Colombo, Kandy, Galle & 25 districts. Self-drive or with driver — book now!"
+        title="Rent, Buy & Sell Vehicles in Sri Lanka | Rentify"
+        description="Rentify is a free Sri Lankan vehicle marketplace where people can rent vehicles and buy or sell vehicles. Browse listings and contact owners or sellers directly."
         keywords="rent a car Sri Lanka, car rental Colombo, bike rental Sri Lanka, self drive vehicles Sri Lanka, rent van Kandy, vehicle hire Galle, SUV rental island wide, Rentify Sri Lanka, peer to peer car rental, cheap car rent Colombo"
         canonical="/"
-        ogTitle="Rent Cars, Bikes & Vans in Sri Lanka — Rentify.lk"
-        ogDescription="Find & book rental vehicles across Sri Lanka. Cars, bikes, SUVs & vans from LKR 3,000/day. Island-wide self-drive & with-driver options."
+        ogTitle="Rent, Buy & Sell Vehicles in Sri Lanka — Rentify"
+        ogDescription="Browse rental and sale listings in Sri Lanka, list your vehicle for free, and arrange rentals or purchases directly with the owner or seller."
         jsonLd={[
           {
             "@context": "https://schema.org",
@@ -83,7 +83,7 @@ export default function Home() {
             "name": "Rentify",
             "alternateName": "Rentify Sri Lanka",
             "url": "https://rentify.lk",
-            "description": "Sri Lanka's #1 peer-to-peer vehicle rental marketplace",
+            "description": "A free Sri Lankan vehicle marketplace where people can rent vehicles and buy or sell vehicles.",
             "potentialAction": {
               "@type": "SearchAction",
               "target": {
@@ -99,8 +99,7 @@ export default function Home() {
             "name": "Rentify",
             "url": "https://rentify.lk",
             "logo": "https://rentify.lk/logo.png",
-            "description": "Peer-to-peer vehicle rental marketplace in Sri Lanka with vehicle owners and island-wide coverage.",
-            "foundingDate": "2025",
+            "description": "A free Sri Lankan marketplace connecting rental owners, renters, vehicle buyers and sellers.",
             "areaServed": {
               "@type": "Country",
               "name": "Sri Lanka"
@@ -109,8 +108,7 @@ export default function Home() {
             "contactPoint": {
               "@type": "ContactPoint",
               "contactType": "customer support",
-              "url": "https://rentify.lk/contact",
-              "availableLanguage": ["English", "Sinhala", "Tamil"]
+              "url": "https://rentify.lk/contact"
             }
           }
         ]}
@@ -124,14 +122,14 @@ export default function Home() {
         </div>
         <div className="hero-content container">
           <div className="hero-badge animate-fade-in">
-            <Star size={14} /> Trusted Peer-to-Peer Rental
+            <Star size={14} /> Free Sri Lankan Vehicle Marketplace
           </div>
           <h1 className="hero-title animate-fade-in-up">
-            Rent Your Perfect <br />
-            <span className="hero-highlight">Ride in Sri Lanka</span>
+            Rent, Buy or Sell <br />
+            <span className="hero-highlight">Vehicles in Sri Lanka</span>
           </h1>
           <p className="hero-subtitle animate-fade-in-up">
-            Explore rental listings across Sri Lanka and contact the owner directly.
+            Rentify is a free Sri Lankan vehicle marketplace where people can rent vehicles and buy or sell vehicles. Browse listings and contact owners or sellers directly.
           </p>
           <div className="hero-search animate-fade-in-up">
             <div className="hero-search-inner">
@@ -143,7 +141,7 @@ export default function Home() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="hero-search-input"
               />
-              <Link to={`/explore${searchQuery ? `?q=${searchQuery}` : ''}`} className="btn btn-primary hero-search-btn">
+              <Link to={`/explore${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ''}`} className="btn btn-primary hero-search-btn">
                 Search
               </Link>
             </div>
@@ -164,7 +162,7 @@ export default function Home() {
           <div className="hero-stats animate-fade-in-up">
             <div className="hero-stat">
               <span className="hero-stat-number">{stats?.totalActiveVehicles || 0}</span>
-              <span className="hero-stat-label">Vehicles</span>
+              <span className="hero-stat-label">Rental Listings</span>
             </div>
             <div className="hero-stat-divider" />
             <div className="hero-stat">
@@ -204,7 +202,7 @@ export default function Home() {
           <div className="section-header">
             <div>
               <h2 className="section-title">Featured Rentals</h2>
-              <p className="section-subtitle">Handpicked rides for every journey</p>
+              <p className="section-subtitle">Browse rental listings and compare owner-set rates</p>
               {userFeaturedCount > 0 && (
                 <div style={{ marginTop: '0.5rem', display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--bg-secondary)', padding: '4px 12px', borderRadius: '100px', fontSize: '0.85rem', color: 'var(--primary-color)', border: '1px solid var(--border-color)' }}>
                   <Star size={14} fill="currentColor" /> {userFeaturedCount} of your vehicles are featured here!
@@ -242,7 +240,7 @@ export default function Home() {
           <div className="section-header">
             <div>
               <h2 className="section-title">Vehicles for Sale</h2>
-              <p className="section-subtitle">Browse quality vehicles available to buy</p>
+              <p className="section-subtitle">Compare seller-provided details and asking prices</p>
             </div>
             <div className="scroll-controls featured-scroll-controls">
               <button className="scroll-btn" onClick={() => scroll(salesScrollRef, 'left')} aria-label="Previous"><ChevronLeft size={20} /></button>
@@ -318,7 +316,7 @@ export default function Home() {
         <div className="container">
           <div className="section-header text-center block">
             <h2 className="section-title">Your Journey, Your Way</h2>
-            <p className="section-subtitle">We make vehicle renting seamless and personalized</p>
+            <p className="section-subtitle">Rental listings and vehicle sales, with direct contact</p>
           </div>
           <Row gutter={isMobile ? [12, 16] : [32, 32]} className="features-row stagger-children">
             <Col xs={8} md={8} lg={8}>
@@ -326,8 +324,8 @@ export default function Home() {
                 <div className="feature-icon-wrap">
                   <Shield size={40} strokeWidth={1.5} />
                 </div>
-                <h3>Trusted Hosts</h3>
-                <p>Rent from vehicle owners with a proven track record and quality vehicles.</p>
+                <h3>Direct Contact</h3>
+                <p>Contact owners and sellers to ask questions, confirm details and agree arrangements.</p>
               </div>
             </Col>
             <Col xs={8} md={8} lg={8}>
@@ -336,7 +334,7 @@ export default function Home() {
                   <Clock size={40} strokeWidth={1.5} />
                 </div>
                 <h3>Flexible Rentals</h3>
-                <p>Daily, weekly, or monthly — choose the rental period that fits your schedule.</p>
+                <p>Compare the rental periods and rates offered in each listing, then confirm availability with the owner.</p>
               </div>
             </Col>
             <Col xs={8} md={8} lg={8}>
@@ -344,8 +342,8 @@ export default function Home() {
                 <div className="feature-icon-wrap">
                   <Users size={40} strokeWidth={1.5} />
                 </div>
-                <h3>Community Driven</h3>
-                <p>Join a community of car enthusiasts and travelers worldwide.</p>
+                <h3>Buy & Sell</h3>
+                <p>Browse sale vehicles or publish your own sale listing for free.</p>
               </div>
             </Col>
           </Row>
@@ -357,10 +355,11 @@ export default function Home() {
         <div className="container">
           <div className="cta-card">
             <h2>Ready to List Your Vehicle?</h2>
-            <p>Earn money by renting out your car. Quick setup, full control.</p>
-            <Link to="/list-vehicle" className="btn btn-primary btn-lg">
-              Get Started <ArrowRight size={18} />
-            </Link>
+            <p>Create an account, add accurate details and photos, and receive rental inquiries or buyer interest.</p>
+            <div className="hero-cta-buttons">
+              <Link to="/list-vehicle" className="btn btn-primary btn-lg">List for Rent <ArrowRight size={18} /></Link>
+              <Link to="/dashboard?tab=sales&openAdd=true" className="btn btn-primary btn-lg">List for Sale <ArrowRight size={18} /></Link>
+            </div>
           </div>
         </div>
       </section>
