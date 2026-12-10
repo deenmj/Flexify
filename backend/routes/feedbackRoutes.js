@@ -1,6 +1,6 @@
 import express from "express";
 import Feedback from "../models/Feedback.js";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, requireStaff } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -24,20 +24,18 @@ router.post("/", async (req, res) => {
 });
 
 // Admin view (protected)
-router.get("/", protect, async (req, res) => {
-  if (req.user.role !== "superadmin" && req.user.role !== "subadmin") {
-    return res.status(403).json({ message: "Not authorized" });
+router.get("/", protect, requireStaff, async (req, res) => {
+  try {
+    const feedbacks = await Feedback.find().populate("user", "name email").sort({ createdAt: -1 });
+    res.json(feedbacks);
+  } catch {
+    res.status(500).json({ message: "Could not load feedback" });
   }
-  const feedbacks = await Feedback.find().populate("user", "name email").sort({ createdAt: -1 });
-  res.json(feedbacks);
 });
 
 // Admin delete
-router.delete("/:id", protect, async (req, res) => {
+router.delete("/:id", protect, requireStaff, async (req, res) => {
   try {
-    if (req.user.role !== "superadmin" && req.user.role !== "subadmin") {
-      return res.status(403).json({ message: "Not authorized" });
-    }
     const feedback = await Feedback.findByIdAndDelete(req.params.id);
     if (!feedback) {
       return res.status(404).json({ message: "Feedback not found" });

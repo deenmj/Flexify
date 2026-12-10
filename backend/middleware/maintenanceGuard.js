@@ -54,7 +54,7 @@ export const maintenanceGuard = async (req, res, next) => {
           if (!user) user = await Staff.findById(decoded.id).select('-password');
         }
 
-        if (user && (user.role === 'staff' || user.role === 'admin' || user.role === 'superadmin')) {
+        if (user && !['blocked', 'deleted'].includes(user.status) && ['staff', 'subadmin', 'admin', 'superadmin'].includes(user.role)) {
           // User is staff/admin, allow them through
           return next();
         }

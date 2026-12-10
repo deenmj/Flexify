@@ -21,6 +21,13 @@ import Booking from '../models/booking.js';
 import Blackout from '../models/Blackout.js';
 import ContactClick from '../models/ContactClick.js';
 import ContactEvent from '../models/ContactEvent.js';
+import Feedback from '../models/Feedback.js';
+import AuditLog from '../models/AuditLog.js';
+import Settings from '../models/Settings.js';
+import feedbackRoutes from '../routes/feedbackRoutes.js';
+import settingsRoutes from '../routes/settingsRoutes.js';
+import { maintenanceGuard } from '../middleware/maintenanceGuard.js';
+import { logAdminAction } from '../utils/auditLogger.js';
 
 // Route tests use model doubles. Never import server.js or connect to a database.
 process.env.JWT_SECRET = 'isolated-marketplace-test-secret';
@@ -42,6 +49,9 @@ before(async () => {
   app.use('/api/sales', salesRoutes);
   app.use('/api/vehicles', vehicleRoutes);
   app.use('/api/superadmin', superAdminRoutes);
+  app.use('/api/feedback', feedbackRoutes);
+  app.use('/api/settings', settingsRoutes);
+  app.get('/maintenance-probe', maintenanceGuard, (_req, res) => res.sendStatus(200));
   app.use((_req, res) => res.sendStatus(404));
   server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
@@ -397,4 +407,147 @@ test('blocked/deleted accounts cannot change rentals', async t => {
     assert.equal((await fetch(base + `/api/vehicles/${saleId}`, { method: 'DELETE', headers: auth })).status, 403);
     userMock.mock.restore();
   }
+});
+
+test('admin overview handles an empty marketplace without crashing', async t => {
+  authenticate(t, 'admin');
+  t.mock.method(Booking, 'aggregate', async () => []);
+  t.mock.method(Vehicle, 'aggregate', async () => []);
+  t.mock.method(User, 'countDocuments', async () => 0);
+  const response = await fetch(base + '/api/admin/stats', { headers: auth });
+  assert.equal(response.status, 200);
+  const stats = await response.json();
+  assert.equal(stats.bookings.total, 0);
+  assert.equal(stats.totalVehicles, 0);
+  assert.equal(stats.successRate, 0);
+});
+
+test('regular users cannot use admin user, rental or booking management', async t => {
+  authenticate(t);
+  for (const path of ['/users', '/vehicles', '/bookings', '/audit-logs', '/stats']) {
+    assert.equal((await fetch(base + '/api/admin' + path, { headers: auth })).status, 403, path);
+  }
+  assert.equal((await fetch(base + '/api/admin/bookings/' + saleId + '/cancel', { method: 'PATCH', headers: auth, body: '{}' })).status, 403);
+});
+
+test('admin booking history and cancellation remain available with persisted reason and audit', async t => {
+  authenticate(t, 'admin');
+  const booking = { _id: saleId, status: 'CONFIRMED', save: async function () { return this; } };
+  t.mock.method(Booking, 'find', () => ({ populate() { return this; }, sort: async () => [booking] }));
+  t.mock.method(Booking, 'findById', async () => booking);
+  const logs = [];
+  t.mock.method(AuditLog.prototype, 'save', async function () { await this.validate(); logs.push(this.toObject()); return this; });
+  const history = await fetch(base + '/api/admin/bookings', { headers: auth });
+  assert.equal(history.status, 200);
+  assert.equal((await history.json()).length, 1);
+  const response = await fetch(base + '/api/admin/bookings/' + saleId + '/cancel', { method: 'PATCH', headers: auth, body: JSON.stringify({ reason: 'Owner requested cancellation' }) });
+  assert.equal(response.status, 200);
+  assert.equal(booking.status, 'CANCELLED');
+  assert.equal(booking.cancellationReason, 'Owner requested cancellation');
+  assert.equal(logs[0].action, 'booking_cancel');
+  assert.equal(logs[0].resourceType, 'booking');
+  assert.equal(logs[0].resourceId.toString(), saleId.toString());
+  assert.equal(logs[0].targetUser, undefined);
+  assert.equal((await fetch(base + '/api/admin/bookings/' + saleId + '/cancel', { method: 'PATCH', headers: auth, body: '{}' })).status, 400);
+});
+
+test('existing sales access switch is mounted for staff and denied to ordinary users', async t => {
+  const target = { ...user, _id: otherId, hasSalesAccess: false, save: async function () { return this; } };
+  const actor = t.mock.method(User, 'findById', id => query(String(id) === String(otherId) ? target : { ...user, role: 'staff' }));
+  t.mock.method(Staff, 'findOne', () => query(null));
+  const response = await fetch(base + '/api/subadmin/user/' + otherId + '/toggle-sales-access', { method: 'PUT', headers: auth });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).user.hasSalesAccess, true);
+  actor.mock.restore();
+  authenticate(t);
+  assert.equal((await fetch(base + '/api/subadmin/user/' + otherId + '/toggle-sales-access', { method: 'PUT', headers: auth })).status, 403);
+});
+
+test('feedback moderation admits current staff roles while keeping ordinary users out', async t => {
+  t.mock.method(Staff, 'findOne', () => query(null));
+  t.mock.method(Feedback, 'find', () => ({ populate() { return this; }, sort: async () => [{ _id: saleId, message: 'Test feedback' }] }));
+  t.mock.method(Feedback, 'findByIdAndDelete', async () => ({ _id: saleId }));
+  for (const role of ['user', 'staff', 'subadmin', 'admin', 'superadmin']) {
+    const actor = t.mock.method(User, 'findById', () => query({ ...user, role }));
+    for (const [method, suffix] of [['GET', ''], ['DELETE', '/' + saleId]]) {
+      assert.equal((await fetch(base + '/api/feedback' + suffix, { method, headers: auth })).status, role === 'user' ? 403 : 200, role + ' ' + method);
+    }
+    actor.mock.restore();
+  }
+});
+
+test('admin cannot edit or block higher privilege accounts', async t => {
+  authenticate(t, 'admin');
+  t.mock.method(Staff, 'findById', () => query({ ...user, _id: otherId, role: 'superadmin' }));
+  for (const [method, suffix, body] of [['PUT', '', { name: 'Changed' }], ['PATCH', '/status', { status: 'blocked' }], ['PATCH', '/role', { role: 'user' }]]) {
+    assert.equal((await fetch(base + '/api/admin/users/' + otherId + suffix, { method, headers: auth, body: JSON.stringify(body) })).status, 403);
+  }
+});
+
+test('admin profile and role management remain functional and audited for regular accounts', async t => {
+  const target = { ...user, _id: otherId, save: async function () { return this; } };
+  t.mock.method(User, 'findById', id => query(String(id) === String(otherId) ? target : { ...user, role: 'admin' }));
+  t.mock.method(Staff, 'findById', () => query(null));
+  t.mock.method(Staff, 'findOne', () => query(null));
+  const logs = [];
+  t.mock.method(AuditLog.prototype, 'save', async function () { await this.validate(); logs.push(this.action); return this; });
+  const profile = await fetch(base + '/api/admin/users/' + otherId, { method: 'PUT', headers: auth, body: JSON.stringify({ name: 'Updated Seller', phone: '0770000001' }) });
+  assert.equal(profile.status, 200); assert.equal(target.name, 'Updated Seller');
+  const role = await fetch(base + '/api/admin/users/' + otherId + '/role', { method: 'PATCH', headers: auth, body: JSON.stringify({ role: 'owner' }) });
+  assert.equal(role.status, 200); assert.equal(target.role, 'owner');
+  assert.deepEqual(logs, ['user_info_update', 'role_change']);
+});
+
+test('superadmin contact and founder management persists while admin mutations stay restricted', async t => {
+  const actor = t.mock.method(User, 'findById', () => query({ ...user, role: 'superadmin' }));
+  t.mock.method(Staff, 'findOne', () => query(null));
+  const stored = {};
+  t.mock.method(Settings, 'findOne', async ({ key }) => stored[key] || null);
+  t.mock.method(Settings, 'create', async data => { stored[data.key] = data; return data; });
+  const contact = { email: 'contact@example.test', phone: '0770000000', address: 'Test address', workingHours: 'Weekdays' };
+  assert.equal((await fetch(base + '/api/settings/contact', { method: 'PUT', headers: auth, body: JSON.stringify(contact) })).status, 200);
+  const founders = [{ name: 'Founder', role: 'Founder', description: 'Team member', image: '' }];
+  assert.equal((await fetch(base + '/api/settings/founders', { method: 'PUT', headers: auth, body: JSON.stringify({ founders: JSON.stringify(founders) }) })).status, 200);
+  assert.deepEqual(await (await fetch(base + '/api/settings/contact')).json(), contact);
+  assert.deepEqual(await (await fetch(base + '/api/settings/founders')).json(), founders);
+  actor.mock.restore();
+  t.mock.method(User, 'findById', () => query({ ...user, role: 'admin' }));
+  for (const path of ['contact', 'founders']) {
+    assert.equal((await fetch(base + '/api/settings/' + path, { method: 'PUT', headers: auth, body: '{}' })).status, 403);
+  }
+});
+
+test('real maintenance settings persist and dormant fake settings endpoint returns 404', async t => {
+  authenticate(t, 'superadmin');
+  const setting = { value: false, save: async function () { return this; } };
+  t.mock.method(Settings, 'findOne', async () => setting);
+  const response = await fetch(base + '/api/settings/maintenance', { method: 'PUT', headers: auth, body: JSON.stringify({ isMaintenanceMode: true, maintenanceTitle: 'Test upgrade' }) });
+  assert.equal(response.status, 200);
+  assert.equal(setting.value.isMaintenanceMode, true);
+  assert.equal(setting.value.maintenanceTitle, 'Test upgrade');
+  assert.equal((await fetch(base + '/api/superadmin/settings', { method: 'PATCH', headers: auth, body: '{}' })).status, 404);
+});
+
+test('maintenance allows active moderators but blocks suspended staff', async t => {
+  t.mock.method(Settings, 'findOne', async () => ({ value: { isMaintenanceMode: true } }));
+  for (const [role, status, expected] of [['subadmin', 'active', 200], ['staff', 'active', 200], ['admin', 'blocked', 503], ['superadmin', 'deleted', 503], ['user', 'active', 503]]) {
+    const actor = t.mock.method(User, 'findById', () => query({ ...user, role, status }));
+    const staff = t.mock.method(Staff, 'findOne', () => query(null));
+    assert.equal((await fetch(base + '/maintenance-probe', { headers: auth })).status, expected, role + '/' + status);
+    actor.mock.restore(); staff.mock.restore();
+  }
+});
+
+test('audit records support staff collections and all retained administrative actions', async t => {
+  const records = [];
+  t.mock.method(AuditLog.prototype, 'save', async function () { await this.validate(); records.push(this.toObject()); return this; });
+  const actor = new Staff({ _id: userId, name: 'Admin', email: 'staff@example.test', role: 'admin' });
+  for (const action of ['user_info_update', 'user_status_change', 'role_change', 'vehicle_create_for_user', 'vehicle_delete', 'booking_cancel']) {
+    await logAdminAction({ user: actor, headers: {}, ip: '127.0.0.1' }, action, otherId, {}, 'Staff');
+  }
+  assert.equal(records.length, 6);
+  assert.equal(records[0].performedByModel, 'Staff');
+  assert.equal(records[0].targetUserModel, 'Staff');
+  assert.equal(records[4].resourceType, 'vehicle');
+  assert.equal(records[4].targetUser, undefined);
 });

@@ -23,6 +23,7 @@ router.use(protect);
 router.use(requireStaff);
 
 router.get("/stats", getSubadminStats);
+router.put("/user/:id/toggle-sales-access", toggleSalesAccess);
 
 router.get("/pending-vehicles", getPendingVehicles);
 router.patch("/approve-vehicle/:id", approveVehicle);

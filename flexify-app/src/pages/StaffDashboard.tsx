@@ -301,6 +301,20 @@ export default function StaffDashboard() {
     }
   };
 
+  const handleDeleteFeedback = async (id: string) => {
+    if (!window.confirm("Delete this feedback?")) return;
+    setActionLoading(id);
+    try {
+      await feedbackApi.delete(id);
+      setFeedbacks(prev => prev.filter(item => item._id !== id));
+      message.success("Feedback deleted");
+    } catch (err: any) {
+      message.error(err.message || "Failed to delete feedback");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const handleDeleteMake = async (id: string) => {
     if (!window.confirm("Delete this make suggestion?")) return;
     setActionLoading(id);
