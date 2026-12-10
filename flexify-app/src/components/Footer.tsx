@@ -38,7 +38,7 @@ export default function Footer() {
       content: (
         <ul className="footer-links">
           <li><Link to="/privacy-policy">Privacy Policy</Link></li>
-          <li><Link to="#">Terms of Service</Link></li>
+          <li><Link to="/terms-and-conditions">Terms and Conditions</Link></li>
           <li><Link to="/privacy-policy#cookies">Cookies & Browser Storage</Link></li>
         </ul>
       )

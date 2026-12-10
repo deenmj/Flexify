@@ -40,6 +40,7 @@ const Contact = lazy(() => import('./pages/Contact'));
 const Help = lazy(() => import('./pages/Help'));
 
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions'));
 const Notifications = lazy(() => import('./pages/Notifications'));
 const EditVehicle = lazy(() => import('./pages/EditVehicle'));
 const ManageVehicle = lazy(() => import('./pages/ManageVehicle'));
@@ -164,6 +165,7 @@ export default function App() {
               <Route path="/faq" element={<AppLayout><FAQ /></AppLayout>} />
               <Route path="/contact" element={<AppLayout><Contact /></AppLayout>} />
               <Route path="/help" element={<AppLayout><Help /></AppLayout>} />
+              <Route path="/terms-and-conditions" element={<AppLayout><TermsAndConditions /></AppLayout>} />
               <Route path="/privacy-policy" element={<AppLayout><PrivacyPolicy /></AppLayout>} />
               <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
 
