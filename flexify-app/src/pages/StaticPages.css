@@ -27,6 +27,13 @@
   outline-offset: 4px;
 }
 .marketplace-page .static-content ol { list-style: decimal; padding-left: 1.5rem; }
+.journey-links { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0 2rem; }
+.journey-card { scroll-margin-top: 6rem; }
+.journey-card h2 { align-items: flex-start; }
+.journey-card ol { margin-bottom: 1.5rem; }
+.journey-card li h3 { margin-bottom: 0.25rem; }
+.journey-card li p { margin-bottom: 1rem; }
+@media (max-width: 768px) { .marketplace-page .about-values { grid-template-columns: 1fr; } }
 .marketplace-page .founders-container { flex-wrap: wrap; }
 .marketplace-page .founder-description-wrapper { grid-template-rows: 1fr; }
 .marketplace-page .founder-description { padding-top: 0.75rem; }
