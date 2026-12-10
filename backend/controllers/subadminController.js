@@ -117,8 +117,6 @@ export const rejectVehicle = async (req, res) => {
  */
 export const getSubadminStats = async (req, res) => {
     try {
-        const todayStart = new Date();
-        todayStart.setHours(0, 0, 0, 0);
 
         const pendingVehicles = await Vehicle.countDocuments({ status: "pending" });
         const pendingMakes = await VehicleMake.countDocuments({ approved: false });

@@ -331,11 +331,9 @@ export interface ContactAnalyticsResponse {
 }
 
 export interface SubadminStats {
-  pendingUsers: number;
   pendingVehicles: number;
   pendingMakes: number;
   pendingModels: number;
-  approvedToday: number;
   totalVehicles: number;
 }
 
