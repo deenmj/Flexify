@@ -1,4 +1,6 @@
 import { Helmet } from 'react-helmet-async';
+import {useLocation} from 'react-router-dom';
+import {isPrivatePath,serializeJsonLd} from '../utils/seoPolicy.mjs';
 
 interface SEOProps {
   title: string;
@@ -15,7 +17,7 @@ interface SEOProps {
 }
 
 const SITE_NAME = 'Rentify';
-const DEFAULT_OG_IMAGE = 'https://rentify.lk/og-image.png';
+const DEFAULT_OG_IMAGE = 'https://rentify.lk/favicon.png';
 const BASE_URL = 'https://rentify.lk';
 
 export default function SEO({
@@ -31,6 +33,8 @@ export default function SEO({
   noindex = false,
   jsonLd,
 }: SEOProps) {
+  const {pathname}=useLocation();
+  const blocked=noindex||isPrivatePath(pathname);
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   const resolvedOgImage = ogImage || DEFAULT_OG_IMAGE;
   const resolvedOgUrl = ogUrl || (canonical ? `${BASE_URL}${canonical}` : BASE_URL);
@@ -49,8 +53,8 @@ export default function SEO({
       <meta name="description" content={description} />
       {keywords && <meta name="keywords" content={keywords} />}
       {canonical && <link rel="canonical" href={`${BASE_URL}${canonical}`} />}
-      {noindex && <meta name="robots" content="noindex, nofollow" />}
-      {!noindex && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />}
+      {blocked && <meta name="robots" content="noindex, nofollow" />}
+      {!blocked && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />}
 
       {/* Geo Targeting — Sri Lanka */}
       <meta name="geo.region" content="LK" />
@@ -64,8 +68,6 @@ export default function SEO({
       <meta property="og:title" content={ogTitle || fullTitle} />
       <meta property="og:description" content={ogDescription || description} />
       <meta property="og:image" content={resolvedOgImage} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:locale" content="en_LK" />
 
@@ -79,7 +81,7 @@ export default function SEO({
       {/* JSON-LD Structured Data */}
       {jsonLdScripts.map((ld, idx) => (
         <script key={idx} type="application/ld+json">
-          {JSON.stringify(ld)}
+          {serializeJsonLd(ld)}
         </script>
       ))}
     </Helmet>

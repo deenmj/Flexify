@@ -61,18 +61,13 @@ export default function VehicleDetail() {
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   useEffect(() => {
-    if (!id) return;
-    const fetchVehicle = async () => {
-      try {
-        const data = await vehicleApi.getById(id);
-        setVehicle(data);
-      } catch (err: any) {
-        setError(err.message || 'Failed to load vehicle');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchVehicle();
+    let current=true;
+    setVehicle(null); setError(''); setLoading(true);
+    if (!id) {setLoading(false); return;}
+    vehicleApi.getById(id).then(data=>{if(current)setVehicle(data);})
+      .catch((err:any)=>{if(current)setError(err.message || 'Vehicle details could not be loaded');})
+      .finally(()=>{if(current)setLoading(false);});
+    return ()=>{current=false;};
   }, [id]);
 
   // Remove availability & reviews fetch
@@ -143,6 +138,7 @@ export default function VehicleDetail() {
   if (loading) {
     return (
       <div className="vehicle-detail-page">
+        <SEO title="Rental Vehicle Details | Rentify" description="Loading the vehicle listing details."/>
         <div className="container" style={{ position: 'relative', paddingTop: isMobile ? '0.75rem' : '1.5rem', paddingBottom: isMobile ? '0.5rem' : '3rem' }}>
           <Row gutter={[24, 24]}>
             <Col xs={24} lg={16}>
@@ -203,7 +199,9 @@ export default function VehicleDetail() {
   if (error || !vehicle) {
     return (
       <div className="container" style={{ padding: '4rem 2rem', textAlign: 'center' }}>
-        <h2>Vehicle not found</h2>
+        <p><Link to="/guides/first-time-car-rental-checklist">Rental checklist</Link> · <Link to="/explore">Compare rental listings</Link></p>
+        <SEO title="Rental Vehicle Unavailable | Rentify" description="This listing is unavailable. Browse current listings on Rentify." noindex/>
+        <h1>Vehicle not found</h1>
         <p>{error}</p>
         <button className="btn btn-primary" onClick={() => navigate('/explore', { replace: true })} style={{ marginTop: '1rem' }}>
           Back to Explore
@@ -219,30 +217,32 @@ export default function VehicleDetail() {
   });
   const displayImages = (validPhotos && validPhotos.length > 0) ? validPhotos : [null];
   const owner = typeof vehicle.owner === 'object' ? vehicle.owner : null;
+  const rentalLocation=vehicle.city || vehicle.district || 'Sri Lanka';
   const isBike = vehicle.serviceType?.[0]?.toLowerCase() === 'bike' || vehicle.serviceType?.[0]?.toLowerCase() === 'scooter';
   const isDriverOnly = !isBike && vehicle.driverOption === 'with-driver';
   const effectivePricePerDay = isDriverOnly
     ? (vehicle.pricePerDay || 0) + (vehicle.driverPricePerDay || 0)
-    : vehicle.pricePerDay;
+    : (vehicle.pricePerDay || 0);
 
 
 
   return (
     <div className="vehicle-detail-page">
       <SEO
-        title={`${vehicle.title} for Rent in ${vehicle.city || vehicle.district} | Rentify`}
-        description={`Rent ${vehicle.make} ${vehicle.model}${vehicle.year ? ` (${vehicle.year})` : ''} in ${vehicle.city || ''}, ${vehicle.district} from LKR ${effectivePricePerDay.toLocaleString()}/day. ${vehicle.transmission}, ${vehicle.seats} seats${vehicle.driverOption === 'both' ? ', self-drive or with driver' : ''}. Contact the owner on Rentify.lk!`}
-        keywords={`rent ${vehicle.make} ${vehicle.model} Sri Lanka, ${vehicle.make} rental ${vehicle.district}, ${(vehicle as any).vehicleType || 'car'} hire ${vehicle.city || vehicle.district}, self drive ${vehicle.district}`}
+        title={`${vehicle.title} for Rent in ${rentalLocation} | Rentify`}
+        description={vehicle.title+" for rent in "+rentalLocation+". Owner-set daily rate LKR "+effectivePricePerDay.toLocaleString()+". View the vehicle details and contact the owner to confirm availability and terms."}
+        keywords={`rent ${vehicle.make} ${vehicle.model} Sri Lanka, ${vehicle.make} rental ${vehicle.district}, ${(vehicle as any).vehicleType || 'car'} hire ${rentalLocation}, self drive ${vehicle.district}`}
         ogImage={getImageUrl(displayImages[0])}
         ogType="product"
-        ogTitle={`Rent ${vehicle.make} ${vehicle.model} in ${vehicle.city || vehicle.district} — LKR ${effectivePricePerDay.toLocaleString()}/day`}
+        noindex={vehicle.status !== "active" || !vehicle.isActive}
+        ogTitle={`Rent ${vehicle.make} ${vehicle.model} in ${rentalLocation} — LKR ${effectivePricePerDay.toLocaleString()}/day`}
         ogDescription={`${vehicle.transmission} · ${vehicle.seats} seats · ${vehicle.driverOption === 'both' ? 'Self-drive & with driver' : vehicle.driverOption === 'with-driver' ? 'With driver' : 'Self drive'}. Listed on Rentify.lk`}
         canonical={`/vehicles/${getVehicleSlug(vehicle)}`}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "Product",
           "name": vehicle.title,
-          "description": vehicle.description || `Rent ${vehicle.make} ${vehicle.model} in ${vehicle.city || vehicle.district}, Sri Lanka. ${vehicle.transmission}, ${vehicle.seats} seats.`,
+          "description": vehicle.description || `Rent ${vehicle.make} ${vehicle.model} in ${rentalLocation}, Sri Lanka. ${vehicle.transmission}, ${vehicle.seats} seats.`,
           "image": displayImages.map(img => getImageUrl(img)),
           "brand": {
             "@type": "Brand",
@@ -250,7 +250,6 @@ export default function VehicleDetail() {
           },
           "model": vehicle.model,
           "vehicleModelDate": vehicle.year?.toString(),
-          "numberOfForwardGears": vehicle.transmission === 'Automatic' ? undefined : undefined,
           "vehicleTransmission": vehicle.transmission === 'Automatic' ? 'https://schema.org/AutomaticTransmission' : 'https://schema.org/ManualTransmission',
           "seatingCapacity": vehicle.seats,
           "fuelType": vehicle.fuelType,
@@ -258,7 +257,6 @@ export default function VehicleDetail() {
             "@type": "Offer",
             "priceCurrency": "LKR",
             "price": effectivePricePerDay,
-            "priceValidUntil": new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
             "itemCondition": "https://schema.org/UsedCondition",
             "availability": vehicle.isActive ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
             "url": `https://rentify.lk/vehicles/${getVehicleSlug(vehicle)}`,
@@ -266,19 +264,11 @@ export default function VehicleDetail() {
               "@type": "Person",
               "name": owner.name
             } : undefined
-          },
-          ...(vehicle.reviewCount ? {
-            "aggregateRating": {
-              "@type": "AggregateRating",
-              "ratingValue": vehicle.averageRating,
-              "reviewCount": vehicle.reviewCount,
-              "bestRating": "5",
-              "worstRating": "1"
-            }
-          } : {})
+          }
         }}
       />
       <div className="container" style={{ position: 'relative', paddingTop: isMobile ? '0.75rem' : '1.5rem', paddingBottom: '3rem' }}>
+        <p><Link to="/guides/first-time-car-rental-checklist">First-time rental checklist</Link> · <Link to="/explore">Browse other rentals</Link></p>
 
         <Row gutter={[24, 24]}>
           {/* LEFT COLUMN: Main Content */}
@@ -422,16 +412,16 @@ export default function VehicleDetail() {
 
               {vehicle.description && (
                 <>
-                  <h3 className="section-title-minor" style={{ marginTop: '2rem' }}>Description</h3>
+                  <h2 className="section-title-minor" style={{ marginTop: '2rem' }}>Description</h2>
                   <p className="detail-desc" style={{ marginTop: '0.75rem', fontSize: '1rem', lineHeight: '1.6', color: 'var(--text-secondary)' }}>
                     {vehicle.description}
                   </p>
                 </>
               )}
 
-              <h3 className="section-title-minor" style={{ marginTop: '2.5rem', fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text-primary)', borderLeft: '4px solid var(--primary-color)', paddingLeft: '12px' }}>
+              <h2 className="section-title-minor" style={{ marginTop: '2.5rem', fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text-primary)', borderLeft: '4px solid var(--primary-color)', paddingLeft: '12px' }}>
                 Technical Specifications
-              </h3>
+              </h2>
               
               {!isBike && (
                 <div style={{ marginBottom: '1.25rem', padding: '1rem', borderRadius: '12px', background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
@@ -547,7 +537,7 @@ export default function VehicleDetail() {
 
                 return (
                   <div className="detail-features-section" style={{ marginTop: '2.5rem' }}>
-                    <h3 className="section-title-minor">Features & Amenities</h3>
+                    <h2 className="section-title-minor">Features & Amenities</h2>
                     <div className="detail-features-grid" style={{ marginTop: '1.25rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '16px' }}>
                       {safeFeatures.map((f, idx) => {
                         const featureMap: Record<string, { label: string; icon: string }> = {
@@ -724,7 +714,7 @@ export default function VehicleDetail() {
               </div>
 
               <Card className="owner-panel" bordered={false} bodyStyle={{ padding: '1.25rem' }} style={{ marginTop: '1rem', borderRadius: '12px', border: '1px solid var(--border-color-light)' }}>
-                <h3 style={{ marginBottom: '1.25rem', fontSize: '1rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Hosted By</h3>
+                <h2 style={{ marginBottom: '1.25rem', fontSize: '1rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Hosted By</h2>
                 {owner ? (
                   <>
                     <div className="owner-profile-preview">

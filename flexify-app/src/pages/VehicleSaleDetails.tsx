@@ -52,18 +52,13 @@ export default function VehicleSaleDetails() {
   }, [user?.saleWishlist, vehicle]);
 
   useEffect(() => {
-    const fetchVehicleDetails = async () => {
-      try {
-        if (!id) return;
-        const data = await salesApi.getSaleById(id);
-        setVehicle(data);
-      } catch (err: any) {
-        setError(err.message || 'Failed to load vehicle details');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchVehicleDetails();
+    let current=true;
+    setVehicle(null); setError(''); setLoading(true);
+    if (!id) {setLoading(false); return;}
+    salesApi.getSaleById(id).then(data=>{if(current)setVehicle(data);})
+      .catch((err:any)=>{if(current)setError(err.message || 'Vehicle details could not be loaded');})
+      .finally(()=>{if(current)setLoading(false);});
+    return ()=>{current=false;};
   }, [id]);
 
   const handleContactStaff = () => {
@@ -131,6 +126,7 @@ export default function VehicleSaleDetails() {
   if (loading) {
     return (
       <div className="vehicle-detail-page">
+        <SEO title="Sale Vehicle Details | Rentify" description="Loading the vehicle listing details."/>
         <div className="container" style={{ position: 'relative', paddingTop: isMobile ? '0.75rem' : '1.5rem', paddingBottom: isMobile ? '0.5rem' : '3rem' }}>
           <Row gutter={[24, 24]}>
             <Col xs={24} lg={16}>
@@ -166,7 +162,8 @@ export default function VehicleSaleDetails() {
   if (error || !vehicle) {
     return (
       <div className="container" style={{ padding: '4rem 2rem', textAlign: 'center' }}>
-        <h2>Vehicle not found</h2>
+        <SEO title="Sale Vehicle Unavailable | Rentify" description="This listing is unavailable. Browse current listings on Rentify." noindex/>
+        <h1>Vehicle not found</h1>
         <p>{error || 'This vehicle might have been removed or sold.'}</p>
         <button className="btn btn-primary" onClick={() => navigate('/buy')} style={{ marginTop: '1rem' }}>
           Back to Marketplace
@@ -183,7 +180,11 @@ export default function VehicleSaleDetails() {
       <SEO
         title={`${vehicle.year} ${vehicle.make} ${vehicle.model} for Sale | Rentify`}
         description={`Buy ${vehicle.make} ${vehicle.model} (${vehicle.year}). ${vehicle.condition} condition, ${vehicle.transmission}. Price: Rs. ${vehicle.askingPrice?.toLocaleString()}. Find your next vehicle on Rentify.`}
+        ogImage={getImageUrl(displayImages[0])}
+        ogType="product"
+        noindex={vehicle.status === "Sold Out"}
         canonical={`/buy/${vehicle._id}`}
+        jsonLd={{"@context":"https://schema.org","@type":"Product",name:vehicle.title || (vehicle.make+" "+vehicle.model),description:vehicle.description,image:displayImages.map((image:any)=>getImageUrl(image)),brand:{"@type":"Brand",name:vehicle.make},offers:{"@type":"Offer",priceCurrency:"LKR",price:vehicle.askingPrice,availability:vehicle.status==="Sold Out"?"https://schema.org/OutOfStock":"https://schema.org/InStock",url:"https://rentify.lk/buy/"+vehicle._id}}}
       />
       
       <div className="container" style={{ position: 'relative', paddingTop: isMobile ? '0.75rem' : '1.5rem', paddingBottom: '3rem' }}>
@@ -329,16 +330,16 @@ export default function VehicleSaleDetails() {
 
               {vehicle.description && (
                 <>
-                  <h3 className="section-title-minor" style={{ marginTop: '2rem' }}>Vehicle Description</h3>
+                  <h2 className="section-title-minor" style={{ marginTop: '2rem' }}>Vehicle Description</h2>
                   <p className="detail-desc" style={{ marginTop: '0.75rem', fontSize: '1rem', lineHeight: '1.6', color: 'var(--text-secondary)' }}>
                     {vehicle.description}
                   </p>
                 </>
               )}
 
-              <h3 className="section-title-minor" style={{ marginTop: '2.5rem', fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text-primary)', borderLeft: '4px solid var(--primary-color)', paddingLeft: '12px' }}>
+              <h2 className="section-title-minor" style={{ marginTop: '2.5rem', fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text-primary)', borderLeft: '4px solid var(--primary-color)', paddingLeft: '12px' }}>
                 Technical Specifications
-              </h3>
+              </h2>
               
               <div className="detail-specs-grid" style={{ marginTop: '1.25rem' }}>
                 <div className="spec-item">
@@ -412,7 +413,7 @@ export default function VehicleSaleDetails() {
               </div>
 
               <Card className="owner-panel" bordered={false} bodyStyle={{ padding: '1.25rem' }} style={{ marginTop: '1rem', borderRadius: '12px', border: '1px solid var(--border-color-light)' }}>
-                <h3 style={{ marginBottom: '1.25rem', fontSize: '1rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Listed By</h3>
+                <h2 style={{ marginBottom: '1.25rem', fontSize: '1rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Listed By</h2>
                 <div className="owner-profile-preview">
                   <Badge
                     count={<CheckCircle size={14} style={{ color: '#10b981', background: '#fff', borderRadius: '50%' }} />}
@@ -491,7 +492,7 @@ export default function VehicleSaleDetails() {
         bodyStyle={{ padding: '32px 24px' }}
       >
         <div style={{ textAlign: 'center' }}>
-          <Typography.Title level={4} style={{ marginBottom: '8px', fontWeight: 900 }}>Interested in this {vehicle.make}?</Typography.Title>
+          <Typography.Title level={2} style={{ marginBottom: '8px', fontWeight: 900 }}>Interested in this {vehicle.make}?</Typography.Title>
           <Typography.Text type="secondary" style={{ display: 'block', marginBottom: '32px' }}>
             Get in touch with the seller to learn more or schedule a viewing.
           </Typography.Text>

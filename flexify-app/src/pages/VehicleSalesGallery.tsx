@@ -5,6 +5,8 @@ import { salesApi, userApi, getImageUrl } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { Heart, Share2, Activity, Settings, Calendar, Fuel, Filter, MapPin } from 'lucide-react';
 import '../components/VehicleCard.css';
+import SEO from '../components/SEO';
+import {Link} from 'react-router-dom';
 import './Explore.css';
 
 const { Title, Text } = Typography;
@@ -31,6 +33,7 @@ export default function VehicleSalesGallery() {
   useEffect(() => {
     const fetchSales = async () => {
       setLoading(true);
+      setError('');
       try {
         const data = await salesApi.getActiveSales({
           search: searchTerm,
@@ -129,10 +132,12 @@ export default function VehicleSalesGallery() {
     }
   };
 
+  const pageSEO=<SEO title="Buy Vehicles in Sri Lanka — Sale Listings | Rentify" description="Browse vehicles for sale in Sri Lanka, compare seller-provided details and asking prices, and contact sellers directly." canonical="/buy" noindex={!!error}/>;
+
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-        <Spin size="large" tip="Loading Marketplace..." />
+        {pageSEO}<h1>Vehicle Sales Marketplace</h1><Spin size="large" tip="Loading Marketplace..." />
       </div>
     );
   }
@@ -140,13 +145,14 @@ export default function VehicleSalesGallery() {
   if (error) {
     return (
       <div style={{ minHeight: '60vh', padding: '60px 20px' }}>
-        <Result status="error" title="Failed to load marketplace" subTitle={error} />
+        {pageSEO}<h1>Vehicle Sales Marketplace</h1><Result status="error" title="Failed to load marketplace" subTitle={error}/><Link to="/guides">Read buying and selling guides</Link>
       </div>
     );
   }
 
   return (
     <div className="explore-page">
+      {pageSEO}
       <section className="explore-header section-padding">
         <div className="container" style={{ position: 'relative' }}>
           <div className="explore-title-container">
@@ -306,6 +312,8 @@ export default function VehicleSalesGallery() {
 
       <section className="explore-results section-padding">
         <div className="container">
+          <h2>Sale Listings</h2>
+          <p>New to buying? Read our <Link to="/guides/checks-before-buying-a-used-vehicle">used-vehicle checklist</Link>.</p>
           {sales.length === 0 ? (
             <div className="explore-empty">
               <h3>No vehicles found</h3>

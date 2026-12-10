@@ -73,7 +73,7 @@ export default function Home() {
         title="Rent, Buy & Sell Vehicles in Sri Lanka | Rentify"
         description="Rentify is a free Sri Lankan vehicle marketplace where people can rent vehicles and buy or sell vehicles. Browse listings and contact owners or sellers directly."
         keywords="rent a car Sri Lanka, car rental Colombo, bike rental Sri Lanka, self drive vehicles Sri Lanka, rent van Kandy, vehicle hire Galle, SUV rental island wide, Rentify Sri Lanka, peer to peer car rental, cheap car rent Colombo"
-        canonical="/"
+        canonical="/home"
         ogTitle="Rent, Buy & Sell Vehicles in Sri Lanka — Rentify"
         ogDescription="Browse rental and sale listings in Sri Lanka, list your vehicle for free, and arrange rentals or purchases directly with the owner or seller."
         jsonLd={[
@@ -98,7 +98,7 @@ export default function Home() {
             "@type": "Organization",
             "name": "Rentify",
             "url": "https://rentify.lk",
-            "logo": "https://rentify.lk/logo.png",
+            "logo": "https://rentify.lk/favicon.png",
             "description": "A free Sri Lankan marketplace connecting rental owners, renters, vehicle buyers and sellers.",
             "areaServed": {
               "@type": "Country",

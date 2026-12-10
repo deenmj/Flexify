@@ -19,9 +19,14 @@ Updated: 2026-12-10.
 | 13 — How It Works | Complete | phase-13.md; PR #87 |
 | 14 — FAQ | Complete | phase-14.md; PR #88 |
 | 15 — Privacy | Complete | phase-15.md; data-flow review and browser checks |
-| 16–29 | Pending | Original phase ordering in phase-01-audit.md |
+| 16 — Terms | Complete | phase-16.md; PR #90 |
+| 17 — Contact | Complete | phase-17.md; PR #91; API/Brevo/browser fixture checks |
+| 18 — Social settings | Complete | phase-18.md; PR #92; role/persistence/footer checks |
+| 19 — Guides | Complete | phase-19.md; PR #93; nine article routes |
+| 20 — SEO | Complete | phase-20.md; public/private metadata and API header checks |
+| 21–29 | Pending | Original phase ordering in phase-01-audit.md |
 
-Current verification: 45 isolated API/model/helper tests pass; 65 backend JavaScript
+Current verification: 56 isolated API/model/helper tests pass; 73 backend JavaScript
 files pass syntax checks; frontend production build passes; changed diff has no
 whitespace errors. The large vendor-chunk warning remains. Existing baseline
 TypeScript failures are not claimed fixed.
@@ -40,8 +45,7 @@ Phases 6–10 remove obsolete gateway configuration/receipt storage, correct sta
 payment copy, repair sale/rental editing and contacts, and restore admin booking,
 sales-access and feedback flows. Existing dashboard layouts remain. Contact and
 founder editing stays with Super Admin; Admin retains read access and maintenance
-management. Social settings remain Phase 18 work; no working social editor is
-claimed. Full phase evidence is in the corresponding phase documents.
+management. The social settings editor was subsequently completed in Phase 18. Full phase evidence is in the corresponding phase documents.
 
 Phases 11–15 update factual public copy and About, publish four user journeys,
 replace FAQ with 16 matching disclosure/schema answers, and publish an actual
@@ -51,4 +55,15 @@ rendering at 390 px and desktop 1280 px, FAQ mouse/keyboard interaction, privacy
 canonical/redirect and cross-page/direct/reloaded fragment navigation. API-backed
 founders/statistics, authenticated CRUD, uploads and email were not exercised in
 that browser run; no production service/data writes were made. Contact form,
-terms, social links and broader SEO remain their dedicated later phases.
+terms, social links and SEO were subsequently completed in Phases 16–20.
+
+Phases 16–20 publish dated Terms, connect the validated Contact form to Brevo,
+add Super Admin social settings, publish nine useful guide articles and repair
+public metadata/private noindex behavior. Local fixture browser tests verify form
+failure/success, social save/reload/footer/clear, all article routes, representative
+listing metadata, missing listings and mobile information pages. Tests never send
+real email or change production settings. Live email needs a real configured
+support inbox and Brevo sender/key. SEO remains JavaScript-rendered, with generic
+HTML fallback metadata; HTTP status/prerendering and production crawler behavior
+are not certified. Sitemap/robots are Phases 21–22; broader security/live tests,
+environment review and final deployment verification remain later phases.
