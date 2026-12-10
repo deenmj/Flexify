@@ -7,9 +7,10 @@ import { useLocation } from 'react-router-dom';
  * ensuring new pages always open at the top.
  */
 export default function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
+    if (hash) return;
     // Override smooth scrolling to ensure instant jump to top
     document.documentElement.style.scrollBehavior = 'auto';
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -18,7 +19,7 @@ export default function ScrollToTop() {
     setTimeout(() => {
       document.documentElement.style.scrollBehavior = '';
     }, 0);
-  }, [pathname]);
+  }, [pathname, hash]);
 
   return null;
 }

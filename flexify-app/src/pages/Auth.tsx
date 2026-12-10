@@ -354,7 +354,7 @@ export default function Auth() {
             </button>
             {mode === 'signup' && (
               <p className="auth-legal-notice">
-                By creating an account, you agree to our <a href="/privacy">Privacy Policy</a> and <a href="/privacy">Terms of Service</a>.
+                Read our <a href="/privacy-policy">Privacy Policy</a> to understand how Rentify uses your information.
               </p>
             )}
           </form>

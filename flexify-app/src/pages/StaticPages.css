@@ -27,6 +27,12 @@
   outline-offset: 4px;
 }
 .marketplace-page .static-content ol { list-style: decimal; padding-left: 1.5rem; }
+.marketplace-page .policy-content { max-width: 900px; overflow-wrap: anywhere; }
+.policy-content section { margin-top: 2.5rem; scroll-margin-top: 6rem; }
+.policy-content h2 { display: block; }
+.policy-contents { border: 1px solid #cbd5e1; border-radius: 12px; padding: 1.5rem; }
+.policy-contents ul { columns: 2; column-gap: 2rem; }
+@media (max-width: 768px) { .policy-contents ul { columns: 1; } }
 .journey-links { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0 2rem; }
 .journey-card { scroll-margin-top: 6rem; }
 .journey-card h2 { align-items: flex-start; }

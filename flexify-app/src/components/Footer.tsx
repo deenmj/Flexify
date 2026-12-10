@@ -37,9 +37,9 @@ export default function Footer() {
       title: "Legal",
       content: (
         <ul className="footer-links">
-          <li><Link to="/privacy">Privacy Policy</Link></li>
+          <li><Link to="/privacy-policy">Privacy Policy</Link></li>
           <li><Link to="#">Terms of Service</Link></li>
-          <li><Link to="#">Cookie Policy</Link></li>
+          <li><Link to="/privacy-policy#cookies">Cookies & Browser Storage</Link></li>
         </ul>
       )
     }

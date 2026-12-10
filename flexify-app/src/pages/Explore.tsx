@@ -3,7 +3,7 @@ import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { Row, Col, DatePicker, Dropdown, Select } from 'antd';
 const { RangePicker } = DatePicker;
-import { Search, SlidersHorizontal, Locate, ChevronDown, X, Plus, Car, Tag, Lock } from 'lucide-react';
+import { Search, SlidersHorizontal, Locate, ChevronDown, X, Plus, Car, Tag } from 'lucide-react';
 import { vehicleApi, type Vehicle } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -105,7 +105,6 @@ export default function Explore() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const isMobile = useIsMobile();
-  const isAdminRole = user?.role === 'admin' || user?.role === 'superadmin' || user?.role === 'staff';
 
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -316,7 +315,7 @@ export default function Explore() {
                 { key: 'sale', label: (
                   <Link to="/dashboard?tab=sales&openAdd=true" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', background: '#eff6ff', color: '#2563eb', borderRadius: '10px' }}>
-                      {user?.hasSalesAccess === true || isAdminRole ? <Tag size={18} /> : <Lock size={18} />}
+                      <Tag size={18} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontWeight: 600, fontSize: '15px', color: '#1e293b', lineHeight: 1.2 }}>List for Sale</span>

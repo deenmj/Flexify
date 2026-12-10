@@ -164,7 +164,8 @@ export default function App() {
               <Route path="/faq" element={<AppLayout><FAQ /></AppLayout>} />
               <Route path="/contact" element={<AppLayout><Contact /></AppLayout>} />
               <Route path="/help" element={<AppLayout><Help /></AppLayout>} />
-              <Route path="/privacy" element={<AppLayout><PrivacyPolicy /></AppLayout>} />
+              <Route path="/privacy-policy" element={<AppLayout><PrivacyPolicy /></AppLayout>} />
+              <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
 
               {/* Protected pages */}
               <Route path="/profile" element={<AppLayout><ProtectedRoute><Profile /></ProtectedRoute></AppLayout>} />
