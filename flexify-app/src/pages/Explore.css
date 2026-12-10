@@ -823,10 +823,25 @@
     font-size: 0.78rem !important;
   }
   .sales-filter-pill-btn {
+    width: 38px;
     height: 38px;
-    padding: 0 0.8rem;
-    font-size: 0.76rem;
-    gap: 0.3rem;
+    padding: 0;
+    border-radius: 50%;
+    gap: 0;
+  }
+  .sales-filter-pill-btn span {
+    display: none;
+  }
+  .filter-toggle-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    justify-content: center;
+    gap: 0;
+  }
+  .filter-toggle-btn span {
+    display: none;
   }
 }
 

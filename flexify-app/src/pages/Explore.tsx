@@ -409,9 +409,9 @@ export default function Explore() {
                       disabledDate={(current) => current && current < dayjs().startOf('day')}
                     />
                   </div>
-                  <button type="button" className="filter-toggle-btn" onClick={() => setShowFilters(!showFilters)}>
-                    <SlidersHorizontal size={14} />
-                    Filters
+                  <button type="button" className="filter-toggle-btn" onClick={() => setShowFilters(!showFilters)} aria-label="Filters">
+                    <SlidersHorizontal size={15} />
+                    <span>Filters</span>
                   </button>
                   <button type="submit" className="btn btn-primary search-row-btn d-none-mobile">Search</button>
                 </div>
