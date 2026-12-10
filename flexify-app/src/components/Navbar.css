@@ -436,8 +436,8 @@
 .mobile-menu {
   position: fixed;
   top: 0;
-  left: 0;
-  right: auto;
+  right: 0;
+  left: auto;
   width: 300px;
   height: 100vh;
   background: var(--bg-primary);
@@ -445,12 +445,12 @@
   overflow-y: auto;
 }
 
-.animate-slide-in-left {
-  animation: slideInLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+.animate-slide-in-right {
+  animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes slideInLeft {
-  from { transform: translateX(-100%); }
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
   to { transform: translateX(0); }
 }
 
@@ -623,10 +623,8 @@
   }
 }
 
-.menu-btn-left {
-  padding-left: 0;
-  padding-right: 0.25rem;
-  margin-left: -0.25rem;
+.menu-btn-right {
+  padding: 0.25rem;
   color: var(--text-primary);
 }
 

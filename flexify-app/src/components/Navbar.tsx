@@ -113,11 +113,6 @@ export default function Navbar() {
       <nav className={`navbar ${scrolled ? 'navbar-scrolled' : ''}`}>
         <div className="navbar-inner container">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {/* Hamburger menu — moved to left for mobile */}
-            <button className="mobile-menu-btn menu-btn-left" onClick={() => setMobileOpen(true)}>
-              <Menu size={24} strokeWidth={2.5} />
-            </button>
-
             <Link to={isAdminRole ? getDashboardLink()! : '/home'} className="navbar-logo" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', height: '100%', gap: '8px' }}>
               <RentifyLogo className="logo-img" />
               <span className="logo-text">Rentify</span>
@@ -350,6 +345,11 @@ export default function Navbar() {
                 Sign In
               </Link>
             )}
+
+            {/* Hamburger menu on right side for mobile */}
+            <button className="mobile-menu-btn menu-btn-right" onClick={() => setMobileOpen(true)} aria-label="Open menu">
+              <Menu size={22} strokeWidth={2.4} />
+            </button>
           </div>
         </div>
       </nav>
@@ -357,7 +357,7 @@ export default function Navbar() {
       {/* Mobile Menu */}
       {mobileOpen && (
         <div className="mobile-overlay" onClick={() => setMobileOpen(false)}>
-          <div className="mobile-menu animate-slide-in-left" onClick={(e) => e.stopPropagation()}>
+          <div className="mobile-menu animate-slide-in-right" onClick={(e) => e.stopPropagation()}>
             <div className="mobile-menu-header">
               <span className="logo-text">Menu</span>
               <button onClick={() => setMobileOpen(false)}><X size={24} /></button>
