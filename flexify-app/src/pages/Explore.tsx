@@ -460,7 +460,7 @@ export default function Explore() {
         </div>
       </section>
 
-      {showFilters && (
+      {showFilters && !isMobile && (
         <div className="filters-panel animate-fade-in-down">
           <div className="container">
             <div className="filters-section-title">
@@ -547,56 +547,25 @@ export default function Explore() {
                   {filters.province && SRI_LANKA_LOCATIONS[filters.province as keyof typeof SRI_LANKA_LOCATIONS].map(d => <option key={d} value={d}>{d}</option>)}
                 </select>
               </div>
-              {isMobile ? (
-                <>
-                  <div className="input-group">
-                    <label>Start Date</label>
-                    <input
-                      type="date"
-                      className="input-field"
-                      value={filters.startDate ? dayjs(filters.startDate).format('YYYY-MM-DD') : ''}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setFilters({ ...filters, startDate: val ? new Date(val).toISOString() : '' });
-                      }}
-                      min={dayjs().format('YYYY-MM-DD')}
-                    />
-                  </div>
-                  <div className="input-group">
-                    <label>End Date</label>
-                    <input
-                      type="date"
-                      className="input-field"
-                      value={filters.endDate ? dayjs(filters.endDate).format('YYYY-MM-DD') : ''}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setFilters({ ...filters, endDate: val ? new Date(val).toISOString() : '' });
-                      }}
-                      min={filters.startDate ? dayjs(filters.startDate).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD')}
-                    />
-                  </div>
-                </>
-              ) : (
-                <div className="input-group">
-                  <label>Travel Dates</label>
-                  <RangePicker
-                    style={{ width: '100%', height: '42px', borderRadius: '8px' }}
-                    value={filters.startDate && filters.endDate ? [dayjs(filters.startDate), dayjs(filters.endDate)] : null}
-                    onChange={(dates) => {
-                      if (dates) {
-                        setFilters({
-                          ...filters,
-                          startDate: dates[0]?.toISOString() || '',
-                          endDate: dates[1]?.toISOString() || ''
-                        });
-                      } else {
-                        setFilters({ ...filters, startDate: '', endDate: '' });
-                      }
-                    }}
-                    disabledDate={(current) => current && current < dayjs().startOf('day')}
-                  />
-                </div>
-              )}
+              <div className="input-group">
+                <label>Travel Dates</label>
+                <RangePicker
+                  style={{ width: '100%', height: '42px', borderRadius: '8px' }}
+                  value={filters.startDate && filters.endDate ? [dayjs(filters.startDate), dayjs(filters.endDate)] : null}
+                  onChange={(dates) => {
+                    if (dates) {
+                      setFilters({
+                        ...filters,
+                        startDate: dates[0]?.toISOString() || '',
+                        endDate: dates[1]?.toISOString() || ''
+                      });
+                    } else {
+                      setFilters({ ...filters, startDate: '', endDate: '' });
+                    }
+                  }}
+                  disabledDate={(current) => current && current < dayjs().startOf('day')}
+                />
+              </div>
             </div>
 
             <div className="desktop-filters-actions">
@@ -604,14 +573,150 @@ export default function Explore() {
               <button className="btn btn-primary btn-sm" onClick={() => fetchVehicles()}>Apply Filters</button>
             </div>
           </div>
-
-          {isMobile && (
-            <div className="mobile-filters-actions-bar">
-              <button className="btn btn-secondary btn-sm" onClick={clearFilters} style={{ flex: 1 }}>Clear</button>
-              <button className="btn btn-primary btn-sm" onClick={() => { fetchVehicles(); setShowFilters(false); }} style={{ flex: 2 }}>Apply</button>
-            </div>
-          )}
         </div>
+      )}
+
+      {isMobile && (
+        <Modal
+          title="Filter Vehicles"
+          open={showFilters}
+          onCancel={() => setShowFilters(false)}
+          centered
+          width="92vw"
+          style={{ maxWidth: 440 }}
+          styles={{ body: { maxHeight: '65vh', overflowY: 'auto', paddingTop: 12 } }}
+          footer={
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={clearFilters}
+                style={{ flex: 1, justifyContent: 'center' }}
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => { fetchVehicles(); setShowFilters(false); }}
+                style={{ flex: 2, justifyContent: 'center' }}
+              >
+                Apply Filters
+              </button>
+            </div>
+          }
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="input-group">
+              <label>Transmission</label>
+              <select
+                className="input-field"
+                value={filters.transmission}
+                onChange={(e) => setFilters({ ...filters, transmission: e.target.value })}
+              >
+                <option value="">All</option>
+                <option value="Automatic">Automatic</option>
+                <option value="Manual">Manual</option>
+              </select>
+            </div>
+            <div className="input-group">
+              <label>Vehicle Type(s)</label>
+              <Select
+                mode="multiple"
+                allowClear
+                placeholder="Select Types"
+                style={{ width: '100%' }}
+                value={filters.vehicleType ? filters.vehicleType.split(',').filter(Boolean) : []}
+                onChange={(values: string[]) => setFilters({ ...filters, vehicleType: values.join(',') })}
+                options={[
+                  { value: 'Car', label: 'Car' },
+                  { value: 'SUV', label: 'SUV' },
+                  { value: 'Van', label: 'Van' },
+                  { value: 'Bike', label: 'Bike' },
+                  { value: 'Truck', label: 'Truck' },
+                ]}
+              />
+            </div>
+            <div className="input-group">
+              <label>Driver Option</label>
+              <select
+                className="input-field"
+                value={filters.driverOption}
+                onChange={(e) => setFilters({ ...filters, driverOption: e.target.value })}
+              >
+                <option value="">Any</option>
+                <option value="self-drive">Self Drive</option>
+                <option value="with-driver">With Driver</option>
+              </select>
+            </div>
+            <div className="input-group">
+              <label>Wedding Special</label>
+              <select
+                className="input-field"
+                value={filters.weddingHiresSpecial}
+                onChange={(e) => setFilters({ ...filters, weddingHiresSpecial: e.target.value })}
+              >
+                <option value="">Any</option>
+                <option value="true">💍 Wedding Special Only</option>
+              </select>
+            </div>
+            <div className="input-group">
+              <label>Province</label>
+              <select
+                className="input-field"
+                value={filters.province}
+                onChange={(e) => {
+                  setFilters({ ...filters, province: e.target.value, district: '', lat: '', lng: '' });
+                }}
+              >
+                <option value="">Anywhere</option>
+                {Object.keys(SRI_LANKA_LOCATIONS).map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </div>
+            <div className="input-group">
+              <label>District</label>
+              <select
+                className="input-field"
+                value={filters.district}
+                onChange={(e) => {
+                  setFilters({ ...filters, district: e.target.value, lat: '', lng: '' });
+                }}
+                disabled={!filters.province}
+              >
+                <option value="">Any District</option>
+                {filters.province && SRI_LANKA_LOCATIONS[filters.province as keyof typeof SRI_LANKA_LOCATIONS].map(d => <option key={d} value={d}>{d}</option>)}
+              </select>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="input-group">
+                <label>Start Date</label>
+                <input
+                  type="date"
+                  className="input-field"
+                  value={filters.startDate ? dayjs(filters.startDate).format('YYYY-MM-DD') : ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setFilters({ ...filters, startDate: val ? new Date(val).toISOString() : '' });
+                  }}
+                  min={dayjs().format('YYYY-MM-DD')}
+                />
+              </div>
+              <div className="input-group">
+                <label>End Date</label>
+                <input
+                  type="date"
+                  className="input-field"
+                  value={filters.endDate ? dayjs(filters.endDate).format('YYYY-MM-DD') : ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setFilters({ ...filters, endDate: val ? new Date(val).toISOString() : '' });
+                  }}
+                  min={filters.startDate ? dayjs(filters.startDate).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD')}
+                />
+              </div>
+            </div>
+          </div>
+        </Modal>
       )}
 
       <section className="explore-results section-padding">
