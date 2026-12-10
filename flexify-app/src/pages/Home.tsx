@@ -114,6 +114,7 @@ export default function Home() {
         ]}
       />
 
+      <div className="home-top-stack">
       {/* Hero Section */}
       <section className="hero-section">
         <div className="hero-bg">
@@ -195,6 +196,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </div>
 
       {/* Featured Rental Vehicles */}
       <section className="vehicles-section section-padding">
