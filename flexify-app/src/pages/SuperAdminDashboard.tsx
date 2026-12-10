@@ -945,16 +945,16 @@ export default function SuperAdminDashboard() {
                         onFinish={handleSiteSettingsUpdate}
                       >
                         <Form.Item name="email" label="Support Email" rules={[{ required: true, type: 'email' }]}>
-                          <Input size="large" placeholder="support@rentify.lk" prefix={<MessageSquare size={16} style={{ color: '#94a3b8' }} />} />
+                          <Input size="large" placeholder="Published support email" prefix={<MessageSquare size={16} style={{ color: '#94a3b8' }} />} />
                         </Form.Item>
-                        <Form.Item name="phone" label="Support Phone Number" rules={[{ required: true }]}>
-                          <Input size="large" placeholder="+94 11 234 5678" />
+                        <Form.Item name="phone" label="Support Phone Number">
+                          <Input size="large" placeholder="Leave blank if unavailable" />
                         </Form.Item>
-                        <Form.Item name="address" label="Office Address" rules={[{ required: true }]}>
-                          <Input size="large" placeholder="Colombo 03, Sri Lanka" prefix={<MapPin size={16} style={{ color: '#94a3b8' }} />} />
+                        <Form.Item name="address" label="Office Address">
+                          <Input size="large" placeholder="Leave blank if unavailable" prefix={<MapPin size={16} style={{ color: '#94a3b8' }} />} />
                         </Form.Item>
-                        <Form.Item name="workingHours" label="Working Hours" rules={[{ required: true }]}>
-                          <Input size="large" placeholder="Mon-Sat: 9:00 AM - 6:00 PM" />
+                        <Form.Item name="workingHours" label="Working Hours">
+                          <Input size="large" placeholder="Leave blank if unavailable" />
                         </Form.Item>
                         <Button type="primary" htmlType="submit" size="large" loading={siteSettingsLoading} block>
                           Save Site Settings

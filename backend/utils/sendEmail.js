@@ -1,8 +1,8 @@
 // No external npm SDK needed — we use native fetch for zero-dependency speed
 
-const sendEmail = async ({ to, subject, html }) => {
-  if (!process.env.BREVO_API_KEY) {
-    console.error("[EMAIL FATAL] Missing BREVO_API_KEY. Emails will not send.");
+const sendEmail = async ({ to, subject, html, replyTo }) => {
+  if (!process.env.BREVO_API_KEY || !process.env.BREVO_SENDER_EMAIL) {
+    console.error("[EMAIL FATAL] Missing Brevo API key or sender email. Emails will not send.");
     return null;
   }
 
@@ -16,14 +16,16 @@ const sendEmail = async ({ to, subject, html }) => {
         "api-key": process.env.BREVO_API_KEY,
         "content-type": "application/json"
       },
+      signal: AbortSignal.timeout(10000),
       body: JSON.stringify({
         sender: {
           name: process.env.BREVO_SENDER_NAME || "Rentify",
-          email: process.env.BREVO_SENDER_EMAIL || "noreply@rentify.lk" // Must be verified in Brevo
+          email: process.env.BREVO_SENDER_EMAIL // Must be verified in Brevo
         },
         to: [{ email: to }],
         subject: subject,
-        htmlContent: html
+        htmlContent: html,
+        ...(replyTo ? {replyTo} : {})
       })
     });
 
