@@ -77,7 +77,7 @@ const faqs = [
   {
     "q": "How does Rentify use my information?",
     "a": "The Privacy Policy explains account and listing information, public contact details, rental contact-click analytics, browser storage and the services used by the marketplace.",
-    "link": "/privacy",
+    "link": "/privacy-policy",
     "label": "Read the Privacy Policy"
   }
 ];

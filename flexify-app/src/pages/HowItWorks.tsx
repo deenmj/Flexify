@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Car, Key, ShoppingCart, Tag } from 'lucide-react';
 import SEO from '../components/SEO';
+import { useSectionAnchor } from '../hooks/useSectionAnchor';
 import './StaticPages.css';
 
 const journeys = [
@@ -46,6 +47,7 @@ const journeys = [
 ];
 
 export default function HowItWorks() {
+  useSectionAnchor();
   return (
     <div className="static-page marketplace-page">
       <SEO title="How Rentify Works — Rent, List, Buy & Sell"

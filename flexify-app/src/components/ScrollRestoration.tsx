@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
 export default function ScrollRestoration() {
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const navigationType = useNavigationType();
   const cacheKey = `scroll_${pathname}${search}`;
 
@@ -24,6 +24,8 @@ export default function ScrollRestoration() {
   }, [cacheKey]);
 
   useEffect(() => {
+    // Section links take precedence over a saved position for the same page.
+    if (hash) return;
     // When the user goes BACK or FORWARD (POP navigation type)
     if (navigationType === 'POP') {
       const savedScrollY = sessionStorage.getItem(cacheKey);
@@ -41,7 +43,7 @@ export default function ScrollRestoration() {
       // For any new pages (PUSH or REPLACE), jump to the top immediately
       window.scrollTo(0, 0);
     }
-  }, [pathname, search, navigationType, cacheKey]);
+  }, [pathname, search, hash, navigationType, cacheKey]);
 
   return null;
 }
