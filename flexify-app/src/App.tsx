@@ -37,9 +37,6 @@ const About = lazy(() => import('./pages/About'));
 const FAQ = lazy(() => import('./pages/FAQ'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Help = lazy(() => import('./pages/Help'));
-const HowItWorks = lazy(() => import('./pages/HowItWorks'));
-const Guides = lazy(() => import('./pages/Guides'));
-const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions'));
 
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const Notifications = lazy(() => import('./pages/Notifications'));
@@ -164,11 +161,8 @@ export default function App() {
               <Route path="/about" element={<AppLayout><About /></AppLayout>} />
               <Route path="/faq" element={<AppLayout><FAQ /></AppLayout>} />
               <Route path="/contact" element={<AppLayout><Contact /></AppLayout>} />
-              <Route path="/how-it-works" element={<AppLayout><HowItWorks /></AppLayout>} />
-              <Route path="/guides" element={<AppLayout><Guides /></AppLayout>} />
               <Route path="/help" element={<AppLayout><Help /></AppLayout>} />
               <Route path="/privacy" element={<AppLayout><PrivacyPolicy /></AppLayout>} />
-              <Route path="/terms-and-conditions" element={<AppLayout><TermsAndConditions /></AppLayout>} />
 
               {/* Protected pages */}
               <Route path="/profile" element={<AppLayout><ProtectedRoute><Profile /></ProtectedRoute></AppLayout>} />

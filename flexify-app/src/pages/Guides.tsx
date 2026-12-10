@@ -1,13 +1,38 @@
-import SEO from '../components/SEO';
+import React from 'react';
+import { Link } from 'react-router-dom';
+
 const guides = [
-  ['Things to Check Before Renting a Car in Sri Lanka', 'Confirm the owner’s contact details, rental dates, pickup location, fuel policy, insurance arrangements, and the condition of the vehicle before you agree.'],
-  ['Car Rental Checklist for First-Time Renters', 'Bring the documents the owner requests, photograph the vehicle at handover, save contact details, and confirm return time and fuel expectations in writing.'],
-  ['What to Check Before Renting a Vehicle', 'Check tyres, lights, brakes, visible damage, mileage, fuel level, and emergency equipment. Ask the owner about operating features you do not know.'],
-  ['Car vs Van Rental for a Family Trip', 'Choose a car for smaller groups and easier parking. A van can be better when you need more seats or luggage space; compare comfort, route, and running costs.'],
-  ['How to Choose a Rental Vehicle for a Long-Distance Trip', 'Match the vehicle to passenger count, luggage, road conditions, fuel use, and the distance you plan to travel. Build time for breaks and handover checks.'],
-  ['Questions to Ask a Vehicle Owner Before Renting', 'Ask about availability, pickup, fuel, mileage limits, damage handling, required documents, driver options, and what happens if plans change.'],
-  ['Things to Check Before Buying a Used Vehicle', 'Inspect service history, registration details, tyres, brakes, engine condition, bodywork, and mileage. Consider an independent inspection before completing a purchase.'],
-  ['How to Create a Good Vehicle Sale Listing', 'Use clear photos, an accurate title, honest condition notes, key specifications, location, asking price, and a contact method you check regularly.'],
-  ['Questions to Ask Before Buying a Used Vehicle', 'Ask about ownership history, maintenance, accident repairs, current faults, documents, reason for selling, and whether you can inspect or test the vehicle.'],
+  { id: 1, title: 'Things to Check Before Renting a Car in Sri Lanka', excerpt: 'Essential tips for renting a vehicle in Sri Lanka, from insurance to road rules.' },
+  { id: 2, title: 'How to Choose the Right Vehicle for Your Trip', excerpt: 'A guide to matching your travel itinerary with the perfect vehicle type.' },
+  { id: 3, title: 'Understanding Vehicle Insurance Options', excerpt: 'Decoding rental insurance policies and what they actually cover.' },
+  { id: 4, title: 'Top 10 Road Trip Destinations in Sri Lanka', excerpt: 'Discover the most scenic routes and must-visit spots across the island.' },
+  { id: 5, title: 'Tips for Selling Your Vehicle Fast', excerpt: 'Expert advice on listing, pricing, and negotiating your vehicle sale.' },
+  { id: 6, title: 'What to Look for When Buying a Used Car', excerpt: 'A comprehensive checklist for inspecting and test-driving a used vehicle.' },
+  { id: 7, title: 'Navigating Traffic and Parking in Colombo', excerpt: 'A practical guide to driving and finding parking in the capital city.' },
+  { id: 8, title: 'Fuel Economy Tips for Long Drives', excerpt: 'How to maximize your mileage and save money on fuel during road trips.' },
+  { id: 9, title: 'Essential Items to Pack in Your Rental Car', excerpt: 'A checklist of must-have items for a comfortable and safe journey.' },
 ];
-export default function Guides() { return <main className="container" style={{ padding: '3rem 1rem' }}><SEO title="Vehicle Rental and Buying Guides" description="Original guides for renting, buying, and selling vehicles in Sri Lanka." canonical="/guides" /><h1>Vehicle Guides</h1><p>Practical guidance for renters, owners, buyers, and sellers.</p><div style={{ display: 'grid', gap: 16, marginTop: 28 }}>{guides.map(([title, text]) => <article className="card" key={title} style={{ padding: 20 }}><h2>{title}</h2><p>{text}</p></article>)}</div></main>; }
+
+export default function Guides() {
+  return (
+    <div className="bg-white py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">Guides & Resources</h2>
+          <p className="mt-4 text-xl text-gray-500">Helpful articles for renters, buyers, and sellers on Rentify.</p>
+        </div>
+        <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {guides.map((guide) => (
+            <div key={guide.id} className="border rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+              <div className="p-6">
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">{guide.title}</h3>
+                <p className="text-gray-600 mb-4">{guide.excerpt}</p>
+                <Link to="#" className="text-blue-600 hover:text-blue-800 font-medium">Read more →</Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

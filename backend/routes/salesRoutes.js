@@ -1,5 +1,5 @@
 import express from "express";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, requireStaff, requireSalesVerified } from "../middleware/authMiddleware.js";
 import VehicleSale from "../models/VehicleSale.js";
 import { upload } from "../utils/upload.js";
 
@@ -8,7 +8,7 @@ const router = express.Router();
 /**
  * @route   POST /api/sales/vehicles
  * @desc    Create a new vehicle listing for sale
- * @access  Private (any signed-in user)
+ * @access  Private (Staff/Admin/Superadmin only)
  */
 router.post("/vehicles", protect, upload.array("images", 10), async (req, res) => {
   try {
@@ -24,6 +24,7 @@ router.post("/vehicles", protect, upload.array("images", 10), async (req, res) =
       condition,
       category,
       askingPrice,
+      commissionRate,
       isNegotiable,
       title,
       description,
@@ -94,6 +95,7 @@ router.post("/vehicles", protect, upload.array("images", 10), async (req, res) =
       condition,
       category: category ? (Array.isArray(category) ? category : JSON.parse(category)) : [],
       askingPrice,
+      commissionRate: commissionRate ? Number(commissionRate) : 0,
       isNegotiable: isNegotiable === 'true' || isNegotiable === true,
       title,
       description,
@@ -147,7 +149,7 @@ router.post("/vehicles", protect, upload.array("images", 10), async (req, res) =
 /**
  * @route   PUT /api/sales/vehicles/:id
  * @desc    Update an existing vehicle listing for sale
- * @access  Private (listing owner or staff)
+ * @access  Private (Staff/Admin/Superadmin only)
  */
 router.put("/vehicles/:id", protect, upload.array("images", 10), async (req, res) => {
   try {
@@ -165,7 +167,7 @@ router.put("/vehicles/:id", protect, upload.array("images", 10), async (req, res
 
     const {
       make, model, year, registrationNumber, vin, mileage, fuelType, transmission,
-      condition, category, askingPrice, isNegotiable, title, description,
+      condition, category, askingPrice, commissionRate, isNegotiable, title, description,
       seoTags, contactNumber, contactPreference, listingType, sellerDisplayName,
       originalOwnerDetails: ownerDetailsStr, status,
       existingImages: existingImagesStr
@@ -200,6 +202,7 @@ router.put("/vehicles/:id", protect, upload.array("images", 10), async (req, res
     if (condition) sale.condition = condition;
     if (category) sale.category = Array.isArray(category) ? category : JSON.parse(category);
     if (askingPrice !== undefined) sale.askingPrice = askingPrice;
+    if (commissionRate !== undefined) sale.commissionRate = Number(commissionRate);
     if (isNegotiable !== undefined) sale.isNegotiable = isNegotiable === 'true' || isNegotiable === true;
     if (title) sale.title = title;
     if (description) sale.description = description;
@@ -237,7 +240,7 @@ router.put("/vehicles/:id", protect, upload.array("images", 10), async (req, res
 /**
  * @route   GET /api/sales/staff/vehicles
  * @desc    Get all active vehicle sales with full details for staff
- * @access  Private (listing owner or staff)
+ * @access  Private (Staff/Admin/Superadmin only)
  */
 router.get("/staff/vehicles", protect, async (req, res) => {
   try {
@@ -378,9 +381,11 @@ router.put("/vehicles/:id/status", protect, async (req, res) => {
 
     sale.status = status;
     
-    // Store the agreed sale price when the seller marks the listing sold.
+    // Handle final sale negotiation
     if (status === 'Sold Out' && finalNegotiatedPrice) {
       sale.finalNegotiatedPrice = finalNegotiatedPrice;
+      const profit = finalNegotiatedPrice * ((sale.commissionRate || 0) / 100);
+      sale.profitEarned = profit;
     }
 
     const updatedSale = await sale.save();
@@ -394,7 +399,7 @@ router.put("/vehicles/:id/status", protect, async (req, res) => {
 /**
  * @route   DELETE /api/sales/vehicles/:id
  * @desc    Delete a vehicle sale listing
- * @access  Private (listing owner or staff)
+ * @access  Private (Staff/Admin/Superadmin only)
  */
 router.delete("/vehicles/:id", protect, async (req, res) => {
   try {

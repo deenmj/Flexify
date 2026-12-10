@@ -1,3 +1,4 @@
+import { Facebook, Instagram, Youtube, Twitter } from 'lucide-react';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { Collapse } from 'antd';
 import { Link } from 'react-router-dom'; // Assuming Link is from react-router-dom
@@ -16,8 +17,6 @@ export default function Footer() {
           <li><Link to="/explore">Explore</Link></li>
           <li><Link to="/list-vehicle">List your Vehicle</Link></li>
           <li><Link to="/about">About Us</Link></li>
-          <li><Link to="/how-it-works">How It Works</Link></li>
-          <li><Link to="/guides">Guides</Link></li>
         </ul>
       )
     },
@@ -36,7 +35,8 @@ export default function Footer() {
       content: (
         <ul className="footer-links">
           <li><Link to="/privacy">Privacy Policy</Link></li>
-          <li><Link to="/terms-and-conditions">Terms & Conditions</Link></li>
+          <li><Link to="#">Terms of Service</Link></li>
+          <li><Link to="#">Cookie Policy</Link></li>
         </ul>
       )
     }
@@ -49,9 +49,13 @@ export default function Footer() {
           <div className="footer-brand">
             <h2 className="footer-logo" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><RentifyLogo style={{ height: "48px" }} /> Rentify</h2>
             <p className="footer-desc">
-              A free Sri Lankan marketplace where people can rent vehicles and buy or sell vehicles.
+              Your trusted platform for renting, selling, and discovering vehicles worldwide. Premium car rental experience.
             </p>
             <div className="footer-socials">
+              <a href="#" aria-label="Facebook" className="social-icon"><Facebook size={16} /></a>
+              <a href="#" aria-label="Instagram" className="social-icon"><Instagram size={16} /></a>
+              <a href="#" aria-label="YouTube" className="social-icon"><Youtube size={16} /></a>
+              <a href="#" aria-label="Twitter" className="social-icon"><Twitter size={16} /></a>
             </div>
           </div>
 

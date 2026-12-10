@@ -17,7 +17,7 @@ const notificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ["booking_request", "booking_update", "system"],
+      enum: ["booking_request", "booking_update", "subscription", "kyc", "system"],
       default: "system",
     },
     relatedId: {

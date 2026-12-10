@@ -2,6 +2,10 @@
 import express from "express";
 import { protect, requireStaff } from "../middleware/authMiddleware.js";
 import {
+    getPendingUsers,
+    getUserKycDetails,
+    approveUserKyc,
+    rejectUserKyc,
     getPendingVehicles,
     approveVehicle,
     rejectVehicle,
@@ -11,7 +15,8 @@ import {
     approveMake,
     approveModel,
     deleteMake,
-    deleteModel
+    deleteModel,
+    toggleSalesAccess
 } from "../controllers/subadminController.js";
 import { getAllReviews, updateReviewStatus } from "../controllers/reviewController.js";
 

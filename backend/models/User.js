@@ -2,6 +2,24 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
+const documentsSchema = new mongoose.Schema({
+  idNumber: { type: String, default: "" },
+  phone: { type: String, default: "" },
+  address: { type: String, default: "" },
+  license: { type: String, default: "" },
+  selfie: { type: String, default: "" },
+  kycConsentGiven: { type: Boolean, default: false },
+}, { _id: false });
+
+const subscriptionSchema = new mongoose.Schema({
+  tier: { type: String, enum: ['FREE', 'STANDARD', 'PRO'], default: 'FREE' },
+  status: { type: String, enum: ['free', 'active', 'expired'], default: 'free' },
+  startDate: { type: Date, default: Date.now },
+  endDate: { type: Date, default: null },
+  gracePeriodEnd: { type: Date, default: null },
+  notifiedGraceEnd: { type: Boolean, default: false },
+}, { _id: false });
+
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
@@ -31,6 +49,13 @@ const userSchema = new mongoose.Schema(
       default: "user",
     },
 
+    // Owner sub-type (only relevant when role === "owner")
+    ownerType: {
+      type: String,
+      enum: ["VERIFIED", "UNVERIFIED"],
+      default: null,
+    },
+
     // Account status
     status: {
       type: String,
@@ -54,6 +79,18 @@ const userSchema = new mongoose.Schema(
     profilePic: { type: String, default: "" },
     notificationEmail: { type: String, default: "" },
     isNotificationEmailActive: { type: Boolean, default: false },
+
+    // Sales Access
+    hasSalesAccess: { type: Boolean, default: false },
+    salesRequestStatus: {
+      type: String,
+      enum: ["none", "pending", "approved", "rejected"],
+      default: "none",
+    },
+    salesVerificationStatus: {
+      type: String,
+      default: "none"
+    },
 
     // Wishlists
     rentWishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: "Vehicle" }],

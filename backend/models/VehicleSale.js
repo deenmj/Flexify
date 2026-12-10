@@ -14,8 +14,9 @@ const vehicleSaleSchema = new mongoose.Schema(
     condition: { type: String, enum: ["New", "Used", "Reconditioned"], required: true },
     category: { type: [String], default: [] },
 
-    // Sale details
+    // Financials
     askingPrice: { type: Number, required: true },
+    commissionRate: { type: Number, default: 0 },
     isNegotiable: { type: Boolean, default: false },
     finalNegotiatedPrice: { type: Number },
 

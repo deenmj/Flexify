@@ -11,6 +11,7 @@ import VehicleModel from "../models/VehicleModel.js";
 import ContactEvent from "../models/ContactEvent.js";
 import cloudinary from "../utils/cloudinary.js";
 import { logAdminAction } from "../utils/auditLogger.js";
+import { sendKycResetEmail } from "../utils/notifier.js";
 import ContactClick from "../models/ContactClick.js";
 
 
@@ -108,6 +109,8 @@ export const getAdminStats = async (req, res) => {
 
     // 4. General Stats (always unfiltered for context)
     const totalUsers = await User.countDocuments();
+    const pendingKyc = 0;
+
     const totalPlatformRevenue = 0;
 
     // Format response
@@ -130,6 +133,7 @@ export const getAdminStats = async (req, res) => {
 
     res.json({
       totalUsers,
+      pendingKyc,
       totalVehicles,
       activeVehicles,
       pendingVehicles,
@@ -504,7 +508,7 @@ export const getAllUsers = async (req, res) => {
  */
 export const updateUserRole = async (req, res) => {
   try {
-    const { role } = req.body;
+    const { role, ownerType } = req.body;
     let user = await Staff.findById(req.params.id);
     if (!user) user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: "User not found" });
@@ -532,12 +536,34 @@ export const updateUserRole = async (req, res) => {
     const oldRole = user.role;
     user.role = role;
 
+    // Set ownerType if promoting to owner
+    if (role === "owner") {
+      user.ownerType = ownerType === "VERIFIED" ? "VERIFIED" : "UNVERIFIED";
+    } else {
+      user.ownerType = null;
+    }
+
+    // Staff and Admins are auto KYC verified + free PRO subscription
+    if (role === "staff" || role === "admin") {
+      user.isKycVerified = true;
+      user.verificationStatus = "approved";
+      // Grant free PRO subscription (unlimited vehicle listings, no expiry)
+      user.subscription = {
+        tier: "PRO",
+        status: "active",
+        startDate: new Date(),
+        endDate: null, // Never expires for staff
+        gracePeriodEnd: null,
+      };
+    }
+
     await user.save();
 
     // AUDIT LOG
     logAdminAction(req, "role_change", user._id, {
       oldRole,
-      newRole: role
+      newRole: role,
+      ownerType: user.ownerType
     });
 
     res.json({ message: `User role updated to ${role}`, user });
@@ -621,12 +647,65 @@ export const updateUserStatus = async (req, res) => {
 };
 
 /**
+ * Get user KYC documents (superadmin)
+ */
+export const getUserKyc = async (req, res) => {
+  try {
+    let user = await Staff.findById(req.params.id)
+      .select("-password")
+      .populate("vehicles");
+      
+    if (!user) {
+      user = await User.findById(req.params.id)
+        .select("-password")
+        .populate("vehicles");
+    }
+    
+    if (!user) return res.status(404).json({ message: "User not found" });
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+/**
+ * Delete user KYC documents (superadmin)
+ */
+export const deleteUserKyc = async (req, res) => {
+  try {
+    let user = await Staff.findById(req.params.id);
+    if (!user) user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    user.documents = { idNumber: "", license: "", selfie: "", address: "" };
+    user.verificationStatus = "not_submitted";
+    user.isKycVerified = false;
+    
+    // Demote to UNVERIFIED if owner
+    if (user.role === "owner" && user.ownerType === "VERIFIED") {
+      user.ownerType = "UNVERIFIED";
+    }
+
+    await user.save();
+    
+    // FIRE-AND-FORGET: Log action and send notification email to user
+    const reason = req.body.reason || "Admin enforced verification data reset";
+    logAdminAction(req, "kyc_delete", user._id, { reason });
+    sendKycResetEmail(user, reason).catch(err => console.error("KYC reset email failed:", err.message));
+    
+    res.json({ message: "User KYC data cleared", user });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+/**
  * Get ALL vehicles (superadmin)
  */
 export const getAllVehicles = async (req, res) => {
   try {
     let vehicles = await Vehicle.find()
-      .populate("owner", "name email role profilePic")
+      .populate("owner", "name email role ownerType profilePic")
       .sort({ createdAt: -1 });
 
     let healed = false;
@@ -646,7 +725,7 @@ export const getAllVehicles = async (req, res) => {
 
     if (healed) {
       vehicles = await Vehicle.find()
-        .populate("owner", "name email role profilePic")
+        .populate("owner", "name email role ownerType profilePic")
         .sort({ createdAt: -1 });
     }
 
@@ -749,6 +828,46 @@ export const getAuditLogs = async (req, res) => {
 };
 
 /**
+ * Update user subscription (superadmin manual update)
+ */
+export const updateUserSubscription = async (req, res) => {
+  try {
+    const { tier, status, endDate } = req.body;
+    let user = await Staff.findById(req.params.id);
+    if (!user) user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    const oldSub = { ...user.subscription };
+    
+    if (tier) user.subscription.tier = tier;
+    if (status) user.subscription.status = status;
+    if (endDate !== undefined) user.subscription.endDate = endDate;
+    
+    // Auto-update status to active if an end date in the future is set manually
+    if (endDate && new Date(endDate) > new Date() && user.subscription.status === 'expired') {
+      user.subscription.status = 'active';
+    }
+    
+    await user.save();
+
+    // AUDIT LOG
+    logAdminAction(req, "subscription_update", user._id, {
+      oldSubscription: oldSub,
+      newSubscription: {
+        tier: user.subscription.tier,
+        status: user.subscription.status,
+        endDate: user.subscription.endDate
+      }
+    });
+
+    res.json({ message: "User subscription updated", user });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+
+/**
  * Get all vehicles belonging to a specific user (admin)
  */
 export const getUserVehicles = async (req, res) => {
@@ -764,7 +883,7 @@ export const getUserVehicles = async (req, res) => {
 
 /**
  * Admin: Create a vehicle on behalf of a specific user account
- * Publishes a vehicle on behalf of a user; listings are free and immediately active.
+ * Bypasses all subscription limits, vehicle is immediately active.
  */
 export const createVehicleForUser = async (req, res) => {
   try {
@@ -789,7 +908,11 @@ export const createVehicleForUser = async (req, res) => {
 
     // If the target is a plain user, promote to owner role automatically
     if (targetUser.role === "user") {
-      await User.findByIdAndUpdate(targetUserId, { role: "owner" });
+      await User.findByIdAndUpdate(targetUserId, {
+        role: "owner",
+        ownerType: "UNVERIFIED",
+        subscription: { tier: 'FREE', status: 'free', startDate: new Date(), endDate: null }
+      });
     }
 
     const photos = [];

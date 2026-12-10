@@ -332,7 +332,7 @@ export default function ListVehicle() {
     <div className="list-vehicle-page">
       <SEO 
         title="List Your Vehicle for Rent in Sri Lanka | Earn with Rentify"
-        description="List your car, SUV, van, or bike for rent on Rentify.lk. Add details and photos, then manage inquiries directly."
+        description="Turn your car, SUV, van or bike into an earning asset on Rentify.lk. Reach thousands of renters across Sri Lanka. Free listing, verified users, full control."
         keywords="list vehicle for rent Sri Lanka, rent out my car Colombo, earn from car rental Sri Lanka, peer to peer vehicle sharing"
         canonical="/list-vehicle"
         jsonLd={{

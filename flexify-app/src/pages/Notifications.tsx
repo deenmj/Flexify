@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { notificationApi, type NotificationItem } from '../api';
 import { useSocket } from '../context/SocketContext';
 import { List, Typography, Badge, Button, Spin, Card } from 'antd';
-import { Bell, Calendar, Info } from 'lucide-react';
+import { Bell, Calendar, Shield, CreditCard, Info } from 'lucide-react';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import './Notifications.css';
@@ -60,6 +60,9 @@ export default function Notifications() {
           case 'booking_update':
             navigate(`/dashboard?tab=bookings&highlight=${relatedId}`);
             break;
+          case 'kyc':
+            navigate('/profile');
+            break;
           default:
             break;
         }
@@ -83,6 +86,8 @@ export default function Notifications() {
       case 'booking_request':
       case 'booking_update':
         return <Calendar size={20} className="icon-calendar" />;
+      case 'kyc':
+        return <Shield size={20} className="icon-kyc" />;
       default:
         return <Info size={20} className="icon-system" />;
     }

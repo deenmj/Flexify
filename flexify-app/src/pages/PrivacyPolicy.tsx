@@ -1,3 +1,83 @@
+import { ArrowLeft, Shield, Lock, FileText, Info } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
 import './StaticPages.css';
-export default function PrivacyPolicy() { return <div className="static-page"><SEO title="Privacy Policy" description="How Rentify collects and uses marketplace information." canonical="/privacy" /><section className="static-content container"><h1>Privacy Policy</h1><p>Last updated: December 10, 2026</p><h2>Information we collect</h2><p>We collect account information such as name, email, phone number, profile details, listing details, listing images, contact inquiries, and service activity needed to operate Rentify.</p><h2>How information is used</h2><p>We use information to provide accounts, publish rental and sale listings, enable communications, improve the service, prevent misuse, and respond to support requests.</p><h2>Listings and communications</h2><p>Information included in a public listing may be visible to visitors. Contact arrangements are made directly between users.</p><h2>Cookies and third parties</h2><p>Rentify may use essential browser storage and providers for hosting, image storage, email, authentication, analytics, and security. Advertising services are not claimed as active unless separately configured.</p><h2>Retention, security, and rights</h2><p>We retain information while an account or listing is active and as reasonably necessary for legal, security, and support. You may request access, correction, or deletion through the Contact page.</p><h2>Children, changes, and contact</h2><p>Rentify is not intended for children. We may update this policy and revise this date. For privacy questions, use the Contact page.</p></section></div>; }
+
+export default function PrivacyPolicy() {
+  const navigate = useNavigate();
+
+  return (
+    <div className="static-page">
+      <SEO 
+        title="Privacy Policy & Terms of Service | Rentify Sri Lanka"
+        description="Read the privacy policy, terms of service, and cookie policy for Rentify. Learn how we protect your data and secure vehicle rentals in Sri Lanka."
+        keywords="Rentify privacy policy, terms of service Sri Lanka, Rentify terms, data protection vehicle rental, cookie policy"
+        canonical="/privacy"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "name": "Privacy Policy & Terms of Service",
+          "description": "Privacy policy and terms of service for Rentify Sri Lanka"
+        }}
+      />
+      <div className="container" style={{ maxWidth: '900px', padding: '4rem 1rem' }}>
+        <button className="back-link" onClick={() => navigate(-1)}>
+          <ArrowLeft size={18} /> Back
+        </button>
+
+        <header className="static-header">
+          <div className="icon-wrapper">
+            <Shield size={32} />
+          </div>
+          <h1>Legal Center</h1>
+          <p>Last Updated: March 2026</p>
+        </header>
+
+        <div className="static-content card">
+          <section>
+            <h2><Lock size={20} /> Privacy Policy</h2>
+            <p>
+              At Rentify, we take your privacy seriously. This Privacy Policy explains how we collect, use, and protect your personal information.
+            </p>
+            <h3>1. Information We Collect</h3>
+            <ul>
+              <li><strong>Account Data:</strong> Name, email, phone number, and password when you register.</li>
+              <li><strong>Verification Data:</strong> NIC, driving license, and selfies for identity verification (KYC).</li>
+              <li><strong>Usage Data:</strong> Information about how you interact with our platform, including search queries and bookings.</li>
+            </ul>
+            <h3>2. How We Use Data</h3>
+            <p>
+              We use your data to provide vehicle rental services, process payments via PayHere, and maintain platform security. For KYC verification, we strictly follow the Sri Lanka Personal Data Protection Act.
+            </p>
+          </section>
+
+          <hr />
+
+          <section>
+            <h2><FileText size={20} /> Terms of Service</h2>
+            <p>
+              By using Rentify, you agree to comply with our platform rules and local laws of Sri Lanka.
+            </p>
+            <h3>1. User Eligibility</h3>
+            <p>
+              You must be at least 18 years old and possess a valid driving license to rent vehicles on Rentify. Owners must provide accurate vehicle descriptions and maintain insurance.
+            </p>
+            <h3>2. Bookings & Payments</h3>
+            <p>
+              All payments are processed securely. Owners are responsible for maintaining accurate blackout dates for their vehicles.
+            </p>
+          </section>
+
+          <hr />
+
+          <section>
+            <h2><Info size={20} /> Cookie Policy</h2>
+            <p>
+              We use essential cookies to keep you logged in and functional cookies to improve your experience. We do not use intrusive tracking cookies.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

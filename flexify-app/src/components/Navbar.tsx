@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Menu, X, ChevronDown, Bell, User, LogOut, LayoutDashboard, Car, Search, Shield, Info, HelpCircle, Phone, Compass, Home, CalendarCheck, Tag, Plus } from 'lucide-react';
+import { Menu, X, ChevronDown, Bell, User, LogOut, LayoutDashboard, Car, Search, Shield, Info, HelpCircle, Phone, Compass, Home, CalendarCheck, Tag, Plus, Lock } from 'lucide-react';
 import { Badge, Tooltip, Modal, Dropdown } from 'antd';
 import { useSocket } from '../context/SocketContext';
-import { notificationApi } from '../api';
+import { notificationApi, userApi } from '../api';
 import './Navbar.css';
 import RentifyLogo from './RentifyLogo';
 
@@ -68,6 +68,8 @@ export default function Navbar() {
     if (user.role === 'superadmin') return { text: 'CEO', color: '#b8860b' };
     if (user.role === 'admin') return { text: 'ADMIN', color: '#7c3aed' };
     if (user.role === 'staff' || user.role === 'subadmin') return { text: 'STAFF', color: '#0d9488' };
+    if (user.role === 'owner' && user.ownerType === 'VERIFIED') return { text: 'PRO', color: '#1890ff' };
+
     return null;
   };
 
@@ -85,6 +87,19 @@ export default function Navbar() {
         navigate('/auth');
       }
     });
+  };
+
+  const handleRequestSalesAccess = async () => {
+    try {
+      const res = await userApi.requestSalesAccess();
+      Modal.success({
+        title: 'Request Sent',
+        content: res.message,
+        onOk: () => window.location.reload()
+      });
+    } catch (err: any) {
+      Modal.error({ title: 'Error', content: err.message || 'Failed to request access' });
+    }
   };
 
   const badge = getRoleBadge();
@@ -131,18 +146,28 @@ export default function Navbar() {
                   label="List Vehicle"
                   icon={Car}
                   items={[
-                    {
+                    { 
                       label: 'List for Rent', 
                       href: '/list-vehicle', 
                       icon: Car, 
                       desc: 'Earn money by renting your vehicle' 
                     },
-                    {
+                    (user?.hasSalesAccess === true || isAdminRole) ? { 
                       label: 'List for Sale', 
                       href: '/dashboard?tab=sales&openAdd=true', 
                       icon: Tag, 
                       desc: 'Sell your vehicle on Rentify' 
-                    }
+                    } : (user?.salesRequestStatus === 'pending' ? {
+                      label: 'Sales Request Pending',
+                      icon: Lock,
+                      desc: 'Awaiting staff review',
+                      onClick: (e: any) => { e.preventDefault(); /* do nothing */ }
+                    } : {
+                      label: 'Request Sales Access',
+                      icon: Lock,
+                      desc: 'Sell your vehicle on Rentify',
+                      onClick: (e: any) => { e.preventDefault(); handleRequestSalesAccess(); }
+                    })
                   ]}
                 />
               )}
@@ -182,7 +207,7 @@ export default function Navbar() {
                     },
                     { type: 'divider' },
                     {
-                      key: 'sale', label: (
+                      key: 'sale', label: (user?.hasSalesAccess === true || isAdminRole) ? (
                         <Link to="/dashboard?tab=sales&openAdd=true" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', background: '#eff6ff', color: '#2563eb', borderRadius: '10px' }}>
                             <Tag size={18} />
@@ -192,7 +217,27 @@ export default function Navbar() {
                             <span style={{ fontSize: '12px', color: '#64748b' }}>Sell on the marketplace</span>
                           </div>
                         </Link>
-                      )
+                      ) : (user?.salesRequestStatus === 'pending' ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px', opacity: 0.6, cursor: 'not-allowed' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', background: '#f1f5f9', color: '#64748b', borderRadius: '10px' }}>
+                            <Lock size={18} />
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column' }}>
+                            <span style={{ fontWeight: 600, fontSize: '15px', color: '#1e293b', lineHeight: 1.2 }}>Sales Request Pending</span>
+                            <span style={{ fontSize: '12px', color: '#64748b' }}>Awaiting staff review</span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div onClick={handleRequestSalesAccess} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px', cursor: 'pointer' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', background: '#f1f5f9', color: '#64748b', borderRadius: '10px' }}>
+                            <Lock size={18} />
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column' }}>
+                            <span style={{ fontWeight: 600, fontSize: '15px', color: '#1e293b', lineHeight: 1.2 }}>Request Sales Access</span>
+                            <span style={{ fontSize: '12px', color: '#64748b' }}>Sell on the marketplace</span>
+                          </div>
+                        </div>
+                      ))
                     }
                   ]
                 }} trigger={['click']} placement="bottomRight" overlayStyle={{ minWidth: '220px', padding: '4px' }}>
@@ -313,7 +358,7 @@ export default function Navbar() {
                       {user.name}
                       {badge && <span style={{ background: badge.color, color: 'white', fontSize: '10px', padding: '2px 6px', borderRadius: '4px', fontWeight: 900 }}>{badge.text}</span>}
                     </p>
-                    <p className="mobile-user-role">{user.role}</p>
+                    <p className="mobile-user-role">{user.role}{user.ownerType ? ` (${user.ownerType})` : ''}</p>
                   </div>
                 </div>
               )}
@@ -327,7 +372,13 @@ export default function Navbar() {
               ) : (
                 <>
                   <Link to="/list-vehicle" className="mobile-link" onClick={() => setMobileOpen(false)}><Car size={18} /> List for Rent</Link>
-                  <Link to="/dashboard?tab=sales&openAdd=true" className="mobile-link" onClick={() => setMobileOpen(false)} style={{ color: '#10b981' }}><Tag size={18} /> List for Sale</Link>
+                  {(user?.hasSalesAccess === true || isAdminRole) ? (
+                    <Link to="/dashboard?tab=sales&openAdd=true" className="mobile-link" onClick={() => setMobileOpen(false)} style={{ color: '#10b981' }}><Tag size={18} /> List for Sale</Link>
+                  ) : (user?.salesRequestStatus === 'pending' ? (
+                    <div className="mobile-link" style={{ color: '#64748b', opacity: 0.7 }}><Lock size={18} /> Sales Request Pending</div>
+                  ) : (
+                    <div className="mobile-link" onClick={() => { handleRequestSalesAccess(); setMobileOpen(false); }} style={{ color: '#64748b', cursor: 'pointer' }}><Lock size={18} /> Request Sales Access</div>
+                  ))}
                 </>
               )}
 

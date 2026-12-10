@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { userApi } from '../api';
 import { Link } from 'react-router-dom';
-import { User, Mail, Shield, Calendar, ArrowLeft, Edit2, Camera, MapPin, Phone, Save, X, LogOut } from 'lucide-react';
+import { User, Mail, Shield, Calendar, ArrowLeft, Edit2, CheckCircle, Camera, MapPin, Phone, Save, X, FileText, Eye, Upload, RefreshCw, LogOut } from 'lucide-react';
 import { getImageUrl } from '../api';
 import imageCompression from 'browser-image-compression';
 import './Profile.css';
@@ -131,12 +131,19 @@ export default function Profile() {
             <div className="hero-text-content">
               <h1 className="profile-hero-name" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 {user.name}
+                {user.isKycVerified && (
+                  <div className="pro-badge animate-pulse" title="Verified User">
+                    <CheckCircle size={20} fill="#7c3aed" color="white" />
+                    <span>VERIFIED</span>
+                  </div>
+                )}
               </h1>
               <p className="profile-hero-email">{user.email}</p>
               <div className="profile-badges">
-                <span className={`badge ${user.role === 'superadmin' ? 'badge-error' : 'badge-primary'}`}>
-                  {user.role === 'owner' ? 'Owner' : user.role === 'subadmin' ? 'Sub Admin' : user.role === 'superadmin' ? 'Super Admin' : 'User'}
+                <span className={`badge ${user.role === 'superadmin' ? 'badge-error' : user.role === 'owner' && user.ownerType === 'VERIFIED' ? 'badge-success' : 'badge-primary'}`}>
+                  {user.role === 'owner' ? (user.ownerType === 'VERIFIED' ? 'Verified Owner' : 'Owner') : user.role === 'subadmin' ? 'Sub Admin' : user.role === 'superadmin' ? 'Super Admin' : 'User'}
                 </span>
+                {user.isKycVerified && <span className="badge badge-success" style={{ background: 'linear-gradient(45deg, #059669, #10b981)', color: 'white', border: 'none' }}>Verified ✓</span>}
               </div>
             </div>
 

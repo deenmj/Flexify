@@ -37,6 +37,8 @@ if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
               email,
               password: "google-oauth",
               role: "user",
+              isKycVerified: false,
+              verificationStatus: "not_submitted",
               status: "active",
               profilePic: profile.photos?.[0]?.value || null,
               provider: "google",

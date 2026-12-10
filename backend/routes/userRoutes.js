@@ -4,7 +4,8 @@ import User from "../models/User.js";
 import Staff from "../models/Staff.js";
 import Vehicle from "../models/Vehicle.js";
 import VehicleSale from "../models/VehicleSale.js";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, requireStaff } from "../middleware/authMiddleware.js";
+import { sendSubadminAlert } from "../utils/notifier.js";
 import { profileStorage } from "../utils/cloudinary.js";
 
 const router = express.Router();
@@ -70,6 +71,15 @@ router.post("/become-owner", protect, async (req, res) => {
     }
 
     user.role = "owner";
+    user.ownerType = "UNVERIFIED";
+    
+    // Initialize permanent FREE plan (2 vehicles, no expiry)
+    user.subscription = {
+      tier: 'FREE',
+      status: 'free',
+      startDate: new Date(),
+      endDate: null
+    };
 
     await user.save();
 
@@ -206,6 +216,101 @@ router.get("/wishlist/rent", protect, async (req, res) => {
     res.json(user.rentWishlist || []);
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+});
+
+/**
+ * Get pending sales verification requests
+ */
+router.get("/pending-sales", protect, requireStaff, async (req, res) => {
+  try {
+    const pendingUsers = await User.find({ salesVerificationStatus: "pending" })
+      .select("name email phone documents salesVerificationStatus createdAt");
+    res.json(pendingUsers);
+  } catch (err) {
+    res.status(500).json({ message: "Error fetching pending sales requests" });
+  }
+});
+
+/**
+ * Approve sales verification request
+ */
+router.put("/:id/approve-sales", protect, requireStaff, async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    user.salesVerificationStatus = "approved";
+    await user.save();
+
+    res.json({ message: "Sales verification approved successfully!", user });
+  } catch (err) {
+    res.status(500).json({ message: "Error approving sales request" });
+  }
+});
+
+/**
+ * User requests sales access manually
+ */
+router.post("/request-sales", protect, async (req, res) => {
+  try {
+    let user = await Staff.findById(req.user._id);
+    if (!user) user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    user.salesRequestStatus = "pending";
+    await user.save();
+    res.json({ message: "Sales access request sent to staff.", user });
+  } catch (err) {
+    res.status(500).json({ message: "Error requesting sales access", error: err.message });
+  }
+});
+
+/**
+ * Admin fetch pending sales access requests
+ */
+router.get("/pending-sales-requests", protect, requireStaff, async (req, res) => {
+  try {
+    const users = await User.find({ 
+      $and: [
+        { role: { $nin: ["admin", "superadmin", "staff", "subadmin"] } },
+        {
+          $or: [
+            { salesRequestStatus: { $in: ["pending", "approved", "rejected"] } },
+            { hasSalesAccess: true }
+          ]
+        }
+      ]
+    })
+      .select("-password")
+      .sort({ updatedAt: -1 });
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ message: "Error fetching pending sales requests", error: err.message });
+  }
+});
+
+/**
+ * Admin approve or reject sales access request
+ */
+router.put("/:id/handle-sales-request", protect, requireStaff, async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    const { approve } = req.body;
+    if (approve === true) {
+      user.hasSalesAccess = true;
+      user.salesRequestStatus = "approved";
+    } else {
+      user.hasSalesAccess = false;
+      user.salesRequestStatus = "rejected";
+    }
+
+    await user.save();
+    res.json({ message: approve ? "Sales access approved" : "Sales access rejected", user });
+  } catch (err) {
+    res.status(500).json({ message: "Error handling sales request", error: err.message });
   }
 });
 

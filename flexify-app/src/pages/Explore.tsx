@@ -267,8 +267,8 @@ export default function Explore() {
         }
         description={
           filters.vehicleType
-            ? `Browse ${filters.vehicleType}s for rent across Sri Lanka. Compare listings and contact owners directly${filters.district ? ` in ${filters.district}` : ''}.`
-            : "Explore rental vehicles across Sri Lanka. Filter by location, price, and vehicle type, then contact an owner to arrange your rental."
+            ? `Browse ${filters.vehicleType}s for rent across Sri Lanka. Verified owners, self-drive & with-driver options${filters.district ? ` in ${filters.district}` : ''}. Compare prices & book instantly on Rentify.lk!`
+            : "Explore 100+ vehicles for rent across Sri Lanka — cars, SUVs, bikes & vans. Filter by location, price & type. Verified owners in Colombo, Kandy, Galle & more. Book today!"
         }
         keywords={`rent ${filters.vehicleType || 'vehicle'} Sri Lanka, car rental Colombo, bike rental Sri Lanka, ${filters.district ? `vehicle hire ${filters.district}, ` : ''}self drive Sri Lanka, rent van Kandy, vehicle rental near me, cheap car rental Sri Lanka`}
         canonical="/explore"
@@ -277,12 +277,12 @@ export default function Explore() {
             ? `Rent ${filters.vehicleType}s in Sri Lanka — Rentify.lk`
             : "Explore Vehicles for Rent in Sri Lanka — Rentify.lk"
         }
-        ogDescription="Browse and compare rental vehicles across Sri Lanka, then contact the owner directly."
+        ogDescription="Browse & compare rental vehicles from verified owners across Sri Lanka. Cars, bikes, vans from LKR 3,000/day. Book instantly!"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
           "name": filters.vehicleType ? `${filters.vehicleType} Rentals in Sri Lanka` : "Vehicle Rentals in Sri Lanka",
-          "description": "Browse rental vehicles and contact owners across Sri Lanka.",
+          "description": "Browse and rent vehicles from verified owners across Sri Lanka",
           "url": "https://rentify.lk/explore",
           "isPartOf": {
             "@type": "WebSite",
@@ -314,9 +314,9 @@ export default function Explore() {
                 ) },
                 { type: 'divider' },
                 { key: 'sale', label: (
-                  <Link to="/dashboard?tab=sales&openAdd=true" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px' }}>
+                  <Link to={user?.hasSalesAccess === true || isAdminRole ? "/dashboard?tab=sales&openAdd=true" : "/verify?type=sales"} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 4px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', background: '#eff6ff', color: '#2563eb', borderRadius: '10px' }}>
-                      <Tag size={18} />
+                      {user?.hasSalesAccess === true || isAdminRole ? <Tag size={18} /> : <Lock size={18} />}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontWeight: 600, fontSize: '15px', color: '#1e293b', lineHeight: 1.2 }}>List for Sale</span>

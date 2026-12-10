@@ -4,7 +4,7 @@ const auditLogSchema = new mongoose.Schema({
   action: {
     type: String,
     required: true,
-    enum: ["role_change", "user_delete", "user_promote"],
+    enum: ["role_change", "user_delete", "user_promote", "kyc_bulk_approve"],
   },
   performedBy: {
     type: mongoose.Schema.Types.ObjectId,
