@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { adminApi, vehicleApi, feedbackApi, settingsApi, getImageUrl, subadminApi, type AdminStats, type InquiryStats, type Vehicle, type User, type Booking, type AuditLog, type Founder, type VehicleMake, type VehicleModel } from '../api';
-import { Users, Car, Calendar, DollarSign, CheckCircle, Eye, LogOut, ArrowLeft, Edit2, Trash2, History, TrendingUp, MapPin, Landmark, ShieldAlert, Ban, FileText, MessageSquare, Menu as MenuIcon, Star, XCircle, Plus, Upload as UploadIcon, Phone } from 'lucide-react';
+import { adminApi, feedbackApi, settingsApi, getImageUrl, subadminApi, type AdminStats, type Vehicle, type User, type Booking, type AuditLog, type Founder } from '../api';
+import { Users, Car, Calendar, Eye, LogOut, ArrowLeft, Edit2, Trash2, History, TrendingUp, MapPin, ShieldAlert, Ban, MessageSquare, Menu as MenuIcon, Star, Plus, Phone } from 'lucide-react';
 import { Tag, Tooltip, Typography, Select, Card, Statistic, Spin, Layout, Menu, Button, Avatar, Space, Dropdown, Form, Input, message, Modal, Row, Col, Divider, Drawer, Grid, Image, Alert, Switch } from 'antd';
 import Table from '../components/ResponsiveTable';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -113,18 +113,6 @@ export default function AdminDashboard() {
     }
   };
 
-
-  const SRI_LANKA_LOCATIONS: Record<string, string[]> = {
-    'Western': ['Colombo', 'Gampaha', 'Kalutara'],
-    'Central': ['Kandy', 'Matale', 'Nuwara Eliya'],
-    'Southern': ['Galle', 'Matara', 'Hambantota'],
-    'Northern': ['Jaffna', 'Kilinochchi', 'Mannar', 'Vavuniya', 'Mullaitivu'],
-    'Eastern': ['Trincomalee', 'Batticaloa', 'Ampara'],
-    'North Western': ['Kurunegala', 'Puttalam'],
-    'North Central': ['Anuradhapura', 'Polonnaruwa'],
-    'Uva': ['Badulla', 'Moneragala'],
-    'Sabaragamuwa': ['Ratnapura', 'Kegalle']
-  };
 
   const fetchStats = useCallback(async () => {
     setStatsLoading(true);
@@ -783,9 +771,11 @@ export default function AdminDashboard() {
                             disabled={!["user", "owner"].includes(u.role)}
                             checked={["user", "owner"].includes(u.role) ? u.hasSalesAccess : true}
                             onChange={async () => {
+                              const targetId = u.id || u._id;
+                              if (!targetId) return;
                               try {
-                                const res = await subadminApi.toggleSalesAccess(u.id || u._id);
-                                setAllUsers(prev => prev.map(user => (user.id || user._id) === (u.id || u._id) ? { ...user, hasSalesAccess: res.user.hasSalesAccess } : user));
+                                const res = await subadminApi.toggleSalesAccess(targetId);
+                                setAllUsers(prev => prev.map(user => (user.id || user._id) === targetId ? { ...user, hasSalesAccess: res.user.hasSalesAccess } : user));
                                 message.success(res.message);
                               } catch (err: any) {
                                 message.error(err.message || 'Failed to toggle sales access');
@@ -1192,7 +1182,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              <Divider orientation="left">Owner Information</Divider>
+              <Divider titlePlacement="left">Owner Information</Divider>
               {owner ? (
                 <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', display: 'flex', gap: '16px' }}>
                   <Avatar src={getImageUrl((owner as any).profilePic)} size={50}>{(owner as any).name?.charAt(0)}</Avatar>
@@ -1205,7 +1195,7 @@ export default function AdminDashboard() {
                 </div>
               ) : <Text type="secondary">Owner info not found</Text>}
 
-              <Divider orientation="left">Booking History ({vehicleBookings.length})</Divider>
+              <Divider titlePlacement="left">Booking History ({vehicleBookings.length})</Divider>
               <div style={{ maxHeight: '200px', overflowY: 'auto' }}>
                 {vehicleBookings.length > 0 ? (
                   <Table 

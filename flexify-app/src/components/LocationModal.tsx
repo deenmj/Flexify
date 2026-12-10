@@ -87,7 +87,7 @@ export default function LocationModal({ isOpen, onClose, onSelect, title }: Loca
   const [isLocating, setIsLocating] = useState(false);
   const [error, setError] = useState('');
   
-  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   // Close on Escape key
   useEffect(() => {

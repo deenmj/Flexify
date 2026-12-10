@@ -1,3 +1,11 @@
+const escapeHtml = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 export default async function handler(req, res) {
   const { slug } = req.query;
   
@@ -16,8 +24,9 @@ export default async function handler(req, res) {
     // Extract ID from slug (e.g. toyota-corolla--65b12c8 -> 65b12c8)
     const id = slug.includes('--') ? slug.split('--').pop() : slug;
     
-    // Fallback to production backend URL if env is missing
-    const backendUrl = process.env.VITE_API_URL || 'https://api.rentify.lk/api';
+    // Fallback to production backend URL if env is missing; normalize optional /api suffix
+    const rawBackendUrl = (process.env.VITE_API_URL || 'https://api.rentify.lk').replace(/\/+$/, '');
+    const backendUrl = rawBackendUrl.endsWith('/api') ? rawBackendUrl : `${rawBackendUrl}/api`;
     
     const [htmlResponse, vehicleResponse] = await Promise.all([
       fetch(`${baseUrl}/`),
@@ -33,10 +42,10 @@ export default async function handler(req, res) {
     if (vehicleResponse.ok) {
       const vehicle = await vehicleResponse.json();
       
-      // Construct dynamic data
-      const title = `${vehicle.make} ${vehicle.model} ${vehicle.year ? `(${vehicle.year}) ` : ''}| Rentify`;
-      const description = `${vehicle.transmission} | ${vehicle.fuelType} | ${vehicle.city || vehicle.district}. Rent from LKR ${vehicle.pricePerDay}/day.`;
-      const url = `${baseUrl}/vehicles/${slug}`;
+      // Construct dynamic data (HTML-escaped before injection)
+      const title = escapeHtml(`${vehicle.make || ''} ${vehicle.model || ''} ${vehicle.year ? `(${vehicle.year}) ` : ''}| Rentify`.trim());
+      const description = escapeHtml(`${vehicle.transmission || ''} | ${vehicle.fuelType || ''} | ${vehicle.city || vehicle.district || ''}. Rent from LKR ${vehicle.pricePerDay || 0}/day.`);
+      const url = escapeHtml(`${baseUrl}/vehicles/${encodeURIComponent(slug)}`);
       
       // Ensure image is absolute
       let imageUrl = 'https://rentify.lk/og-image.png'; // Default fallback
@@ -47,11 +56,12 @@ export default async function handler(req, res) {
           // If it's a relative local path, prepend the backend URL (since uploads live on the backend)
           if (rawUrl.startsWith('/')) {
             imageUrl = `https://api.rentify.lk${rawUrl}`;
-          } else {
-            imageUrl = rawUrl; // Cloudinary or other absolute URL
+          } else if (/^https?:\/\//i.test(rawUrl)) {
+            imageUrl = rawUrl; // Cloudinary or other absolute HTTP(S) URL
           }
         }
       }
+      const safeImageUrl = escapeHtml(imageUrl);
 
       // 3. Inject meta tags into the <head>
       const metaTags = `
@@ -60,13 +70,13 @@ export default async function handler(req, res) {
         <meta property="og:title" content="${title}" />
         <meta property="og:description" content="${description}" />
         <meta property="og:url" content="${url}" />
-        <meta property="og:image" content="${imageUrl}" />
+        <meta property="og:image" content="${safeImageUrl}" />
         
         <!-- Dynamic Twitter Tags -->
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="${title}" />
         <meta name="twitter:description" content="${description}" />
-        <meta name="twitter:image" content="${imageUrl}" />
+        <meta name="twitter:image" content="${safeImageUrl}" />
       `;
 
       // Insert right before </head>

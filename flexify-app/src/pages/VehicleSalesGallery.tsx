@@ -3,13 +3,13 @@ import { Row, Col, Typography, Spin, Result, Button, message, Input, Select, Dra
 import { useNavigate } from 'react-router-dom';
 import { salesApi, userApi, getImageUrl } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { Heart, Share2, Activity, Settings, Calendar, Fuel, Filter, MapPin } from 'lucide-react';
+import { Heart, Share2, Activity, Fuel, Filter, MapPin } from 'lucide-react';
 import '../components/VehicleCard.css';
 import SEO from '../components/SEO';
 import {Link} from 'react-router-dom';
 import './Explore.css';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 export default function VehicleSalesGallery() {
   const [sales, setSales] = useState<any[]>([]);

@@ -256,7 +256,7 @@ const AddVehicleSale: React.FC<Props> = ({ initialData, onSuccess }) => {
         }}
       >
         
-        <Divider orientation="left"><Car size={16} style={{ marginRight: 8, verticalAlign: 'text-bottom' }}/> Vehicle Specs</Divider>
+        <Divider titlePlacement="left"><Car size={16} style={{ marginRight: 8, verticalAlign: 'text-bottom' }}/> Vehicle Specs</Divider>
         <Row gutter={16}>
           <Col span={12} xs={24} md={12}>
             <Form.Item name="make" label="Make" rules={[{ required: true, message: 'Make is required' }]}>
@@ -334,7 +334,7 @@ const AddVehicleSale: React.FC<Props> = ({ initialData, onSuccess }) => {
           </Col>
         </Row>
 
-        <Divider orientation="left"><DollarSign size={16} style={{ marginRight: 8, verticalAlign: 'text-bottom' }}/> Sale Price</Divider>
+        <Divider titlePlacement="left"><DollarSign size={16} style={{ marginRight: 8, verticalAlign: 'text-bottom' }}/> Sale Price</Divider>
         <Row gutter={16}>
           <Col span={8} xs={24} md={8}>
             <Form.Item name="askingPrice" label="Asking Price (LKR)" rules={[{ required: true, message: 'Price required' }]}>
@@ -373,7 +373,7 @@ const AddVehicleSale: React.FC<Props> = ({ initialData, onSuccess }) => {
         {isStaff ? (
           // Staff: internal owner/vehicle source details (never shown publicly)
           <>
-            <Divider orientation="left">
+            <Divider titlePlacement="left">
               <User size={16} style={{ marginRight: 8, verticalAlign: 'text-bottom' }}/>
               Vehicle Source Details
               <Text type="secondary" style={{ fontSize: '0.8rem', marginLeft: '12px' }}>(Internal Use Only – hidden from public. Listing will appear as "Rentify Authorised Seller")</Text>
@@ -399,7 +399,7 @@ const AddVehicleSale: React.FC<Props> = ({ initialData, onSuccess }) => {
         ) : (
           // Regular user: only their display name shown on listing
           <>
-            <Divider orientation="left">
+            <Divider titlePlacement="left">
               <User size={16} style={{ marginRight: 8, verticalAlign: 'text-bottom' }}/>
               Your Seller Profile
             </Divider>
@@ -417,7 +417,7 @@ const AddVehicleSale: React.FC<Props> = ({ initialData, onSuccess }) => {
           </>
         )}
 
-        <Divider orientation="left"><FileText size={16} style={{ marginRight: 8, verticalAlign: 'text-bottom' }}/> Listing Content</Divider>
+        <Divider titlePlacement="left"><FileText size={16} style={{ marginRight: 8, verticalAlign: 'text-bottom' }}/> Listing Content</Divider>
         <Form.Item name="title" label="Listing Title" rules={[{ required: true, message: 'Title is required' }]}>
           <Input placeholder="e.g. Mint Condition Toyota Corolla 2018" />
         </Form.Item>

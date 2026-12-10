@@ -1,13 +1,12 @@
 import { Link } from 'react-router-dom';
 import { type Vehicle, getOptimizedImageUrl, getVehicleSlug, userApi } from '../api';
-import { Users, Star, Zap, Gauge, MapPin, Verified, Share2, Heart, Phone, MessageSquare } from 'lucide-react';
+import { Users, Star, Gauge, MapPin, Share2, Heart, Phone, MessageSquare } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { message } from 'antd';
 import { useState, useEffect } from 'react';
 import './VehicleCard.css';
 
 export default function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
-  const ownerData = typeof vehicle.owner === 'object' ? vehicle.owner : null;
   const isBike = vehicle.serviceType?.[0]?.toLowerCase() === 'bike' || vehicle.serviceType?.[0]?.toLowerCase() === 'scooter';
   const isDriverOnly = !isBike && vehicle.driverOption === 'with-driver';
   const effectivePricePerDay = isDriverOnly

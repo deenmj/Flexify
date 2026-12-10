@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Menu, X, ChevronDown, Bell, User, LogOut, LayoutDashboard, Car, Search, Shield, Info, HelpCircle, Phone, Compass, Home, CalendarCheck, Tag, Plus, Lock } from 'lucide-react';
-import { Badge, Tooltip, Modal, Dropdown } from 'antd';
+import { Menu, X, ChevronDown, Bell, User, LogOut, LayoutDashboard, Car, Search, Shield, Info, HelpCircle, Phone, Compass, Home, Tag, Plus, Lock } from 'lucide-react';
+import { Badge, Modal, Dropdown } from 'antd';
 import { useSocket } from '../context/SocketContext';
 import { notificationApi, userApi } from '../api';
 import './Navbar.css';

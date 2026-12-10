@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { notificationApi, type NotificationItem } from '../api';
 import { useSocket } from '../context/SocketContext';
 import { List, Typography, Badge, Button, Spin, Card } from 'antd';
-import { Bell, Calendar, Shield, CreditCard, Info } from 'lucide-react';
+import { Bell, Calendar, Info } from 'lucide-react';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import './Notifications.css';

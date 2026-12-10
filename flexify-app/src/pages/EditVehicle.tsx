@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence, Reorder } from 'framer-motion';
+import { Reorder } from 'framer-motion';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { vehicleApi, type VehicleMake, type VehicleModel, type Vehicle, getImageUrl } from '../api';
-import { Select as AntSelect, message, Row, Col, Modal, Tag } from 'antd';
-import { Car, MapPin, DollarSign, Settings, Image, ArrowRight, Locate, Save, Trash2, Users, FileText, Zap, Eye, EyeOff, ChevronLeft, ChevronRight, Menu as MenuIcon } from 'lucide-react';
+import { vehicleApi, type VehicleMake, type VehicleModel, getImageUrl } from '../api';
+import { Select as AntSelect, message, Tag } from 'antd';
+import { Car, MapPin, Settings, Image, Locate, Save, Trash2, Menu as MenuIcon } from 'lucide-react';
 import { Spin } from 'antd';
 import LocationModal, { type LocationAddressDetails } from '../components/LocationModal';
 import './ListVehicle.css';
@@ -336,36 +336,6 @@ export default function EditVehicle() {
     setExistingPhotos(prev => prev.filter((_, i) => i !== index));
   };
 
-  const movePhotoLeft = (index: number) => {
-    if (index === 0) return;
-    setExistingPhotos(prev => {
-      const newPhotos = [...prev];
-      [newPhotos[index - 1], newPhotos[index]] = [newPhotos[index], newPhotos[index - 1]];
-      return newPhotos;
-    });
-  };
-
-  const movePhotoRight = (index: number) => {
-    if (index === existingPhotos.length - 1) return;
-    setExistingPhotos(prev => {
-      const newPhotos = [...prev];
-      [newPhotos[index], newPhotos[index + 1]] = [newPhotos[index + 1], newPhotos[index]];
-      return newPhotos;
-    });
-  };
-
-
-  const handleToggleStatus = async () => {
-    if (!id) return;
-    try {
-      await vehicleApi.toggleStatus(id);
-      setForm(prev => ({ ...prev, isActive: !prev.isActive }));
-      message.success(form.isActive ? 'Vehicle is now hidden' : 'Vehicle is now visible');
-    } catch (err: any) {
-      message.error(err.message || 'Failed to update status');
-    }
-  };
-
   const navigateBackToDashboard = () => {
     if (user?.role === 'superadmin') {
       navigate('/ceo-master-portal?tab=vehicles');
@@ -376,26 +346,6 @@ export default function EditVehicle() {
     } else {
       navigate('/dashboard');
     }
-  };
-
-  const handleDeleteVehicle = () => {
-    if (!id) return;
-    Modal.confirm({
-      title: 'Delete Vehicle',
-      content: 'Are you sure you want to delete this vehicle? This action cannot be undone.',
-      okText: 'Delete',
-      okType: 'danger',
-      cancelText: 'Cancel',
-      onOk: async () => {
-        try {
-          await vehicleApi.delete(id);
-          message.success('Vehicle deleted successfully');
-          navigateBackToDashboard();
-        } catch (err: any) {
-          message.error(err.message || 'Failed to delete vehicle');
-        }
-      }
-    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -416,7 +366,7 @@ export default function EditVehicle() {
       Object.entries(form).forEach(([key, value]) => {
         // Skip features here, we'll append it specifically below
         if (key !== 'features') {
-          formData.append(key, value);
+          formData.append(key, String(value ?? ''));
         }
       });
       
@@ -917,7 +867,7 @@ export default function EditVehicle() {
                           <span style={{ fontWeight: 600, fontSize: '0.85rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '160px', color: '#334155' }}>
                             {p.name}
                           </span>
-                          <button type="button" onClick={() => removeNewPhoto(i)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '1.25rem', padding: '0 4px', lineHight: 1 }}>×</button>
+                          <button type="button" onClick={() => removeNewPhoto(i)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '1.25rem', padding: '0 4px', lineHeight: 1 }}>×</button>
                         </div>
                         {((p as any).originalSize && (p as any).compressedSize) ? (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>

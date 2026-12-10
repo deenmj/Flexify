@@ -103,6 +103,7 @@ function RadiusPicker({ value, onChange }: { value: string; onChange: (val: stri
 
 export default function Explore() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const isMobile = useIsMobile();
 
