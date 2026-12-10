@@ -118,7 +118,6 @@ export const requireStaff = (req, res, next) => {
   }
   next();
 };
-
 /**
  * isMasterCEO — specific to Admin@rentify.lk and superadmin
  */
@@ -130,56 +129,3 @@ export const isMasterCEO = (req, res, next) => {
   next();
 };
 
-/**
- * requireVerifiedOwner — owner with ownerType VERIFIED, OR staff/admin/superadmin
- */
-export const requireVerifiedOwner = (req, res, next) => {
-  if (!req.user) return res.status(401).json({ message: "Not authorized" });
-  const isVerifiedOwner = req.user.role === "owner" && req.user.ownerType === "VERIFIED";
-  const isAdmin = req.user.role === "staff" || req.user.role === "admin" || req.user.role === "superadmin";
-  if (!isVerifiedOwner && !isAdmin) {
-    return res.status(403).json({ message: "Verified owner access required" });
-  }
-  next();
-};
-
-/**
- * requireKycVerified — user must have KYC approved
- */
-export const requireKycVerified = (req, res, next) => {
-  if (!req.user) return res.status(401).json({ message: "Not authorized" });
-  if (!req.user.isKycVerified) {
-    return res.status(403).json({
-      message: "KYC verification required. Please submit your documents first.",
-      verificationNeeded: true,
-      verificationStatus: req.user.verificationStatus,
-    });
-  }
-  next();
-};
-
-/**
- * requireRentVerified — user must have rent verification approved
- */
-export const requireRentVerified = (req, res, next) => {
-  if (!req.user) return res.status(401).json({ message: "Not authorized" });
-  const isVerified = req.user.rentVerificationStatus === "approved" || req.user.verificationStatus === "approved";
-  const isAdmin = ["staff", "subadmin", "admin", "superadmin"].includes(req.user.role);
-  if (!isVerified && !isAdmin) {
-    return res.status(403).json({ message: "Rent verification required to publish rentals." });
-  }
-  next();
-};
-
-/**
- * requireSalesVerified — user must have sales verification approved
- */
-export const requireSalesVerified = (req, res, next) => {
-  if (!req.user) return res.status(401).json({ message: "Not authorized" });
-  const hasAccess = req.user.hasSalesAccess === true || req.user.verificationStatus === "approved";
-  const isAdmin = ["staff", "subadmin", "admin", "superadmin"].includes(req.user.role);
-  if (!hasAccess && !isAdmin) {
-    return res.status(403).json({ message: "Sales dashboard access required to publish sales." });
-  }
-  next();
-};

@@ -70,12 +70,12 @@ export default function Home() {
   return (
     <div className="home-page">
       <SEO
-        title="Rent Cars, Bikes & Vans in Sri Lanka | Rentify"
-        description="Sri Lanka's trusted vehicle rental marketplace. Rent cars, SUVs, bikes & vans from verified owners in Colombo, Kandy, Galle & 25 districts. Self-drive or with driver — book now!"
+        title="Free Vehicle Rental and Sales Marketplace | Rentify Sri Lanka"
+        description="Browse rental vehicles or vehicles for sale in Sri Lanka. Rentify helps owners, renters, buyers, and sellers connect directly."
         keywords="rent a car Sri Lanka, car rental Colombo, bike rental Sri Lanka, self drive vehicles Sri Lanka, rent van Kandy, vehicle hire Galle, SUV rental island wide, Rentify Sri Lanka, peer to peer car rental, cheap car rent Colombo"
         canonical="/"
         ogTitle="Rent Cars, Bikes & Vans in Sri Lanka — Rentify.lk"
-        ogDescription="Find & book verified rental vehicles across Sri Lanka. Cars, bikes, SUVs & vans from LKR 3,000/day. Island-wide self-drive & with-driver options."
+        ogDescription="Browse rental vehicles and vehicles for sale in Sri Lanka, then contact owners and sellers directly."
         jsonLd={[
           {
             "@context": "https://schema.org",
@@ -83,7 +83,7 @@ export default function Home() {
             "name": "Rentify",
             "alternateName": "Rentify Sri Lanka",
             "url": "https://rentify.lk",
-            "description": "Sri Lanka's #1 peer-to-peer vehicle rental marketplace",
+            "description": "A Sri Lankan marketplace for vehicle rentals and vehicle sales",
             "potentialAction": {
               "@type": "SearchAction",
               "target": {
@@ -99,7 +99,7 @@ export default function Home() {
             "name": "Rentify",
             "url": "https://rentify.lk",
             "logo": "https://rentify.lk/logo.png",
-            "description": "Peer-to-peer vehicle rental marketplace in Sri Lanka with verified owners and island-wide coverage.",
+            "description": "A Sri Lankan marketplace for vehicle rentals and vehicle sales.",
             "foundingDate": "2025",
             "areaServed": {
               "@type": "Country",
@@ -124,14 +124,14 @@ export default function Home() {
         </div>
         <div className="hero-content container">
           <div className="hero-badge animate-fade-in">
-            <Star size={14} /> Trusted Peer-to-Peer Rental
+            <Star size={14} /> Free vehicle marketplace
           </div>
           <h1 className="hero-title animate-fade-in-up">
-            Rent Your Perfect <br />
-            <span className="hero-highlight">Ride in Sri Lanka</span>
+            Rent, Buy or Sell <br />
+            <span className="hero-highlight">Vehicles in Sri Lanka</span>
           </h1>
           <p className="hero-subtitle animate-fade-in-up">
-            Explore premium vehicles across the island — self-drive, chauffeur, or city tours.
+            Browse listings and contact vehicle owners or sellers directly.
           </p>
           <div className="hero-search animate-fade-in-up">
             <div className="hero-search-inner">
@@ -168,8 +168,8 @@ export default function Home() {
             </div>
             <div className="hero-stat-divider" />
             <div className="hero-stat">
-              <span className="hero-stat-number">{stats?.totalVerifiedOwners || 0}</span>
-              <span className="hero-stat-label">Verified Owners</span>
+              <span className="hero-stat-number">{stats?.totalOwners || 0}</span>
+              <span className="hero-stat-label">Owners</span>
             </div>
             <div className="hero-stat-divider" />
             <div className="hero-stat">
@@ -327,7 +327,7 @@ export default function Home() {
                   <Shield size={40} strokeWidth={1.5} />
                 </div>
                 <h3>Trusted Hosts</h3>
-                <p>Rent from verified hosts with a proven track record and quality vehicles.</p>
+                <p>Review listing details and contact owners directly to arrange a rental.</p>
               </div>
             </Col>
             <Col xs={8} md={8} lg={8}>
@@ -345,7 +345,7 @@ export default function Home() {
                   <Users size={40} strokeWidth={1.5} />
                 </div>
                 <h3>Community Driven</h3>
-                <p>Join a community of car enthusiasts and travelers worldwide.</p>
+                <p>Connect with people who rent, buy, and sell vehicles in Sri Lanka.</p>
               </div>
             </Col>
           </Row>

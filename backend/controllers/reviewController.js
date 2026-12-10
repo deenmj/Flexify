@@ -176,11 +176,11 @@ export const getOwnerReviews = async (req, res) => {
 
 // @desc    Hide/Unhide review (Owner Self-Moderation)
 // @route   PATCH /api/reviews/:id/hide
-// @access  Private (Verified Owner)
+// @access  Private (Owner)
 export const hideReviewByOwner = async (req, res) => {
   try {
-    if (req.user.role !== "owner" || req.user.ownerType !== "VERIFIED") {
-      return res.status(403).json({ message: "Only verified owners can moderate reviews" });
+    if (req.user.role !== "owner") {
+      return res.status(403).json({ message: "Only owners can moderate reviews" });
     }
 
     const review = await Review.findById(req.params.id);

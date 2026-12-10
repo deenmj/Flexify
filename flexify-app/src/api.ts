@@ -69,7 +69,6 @@ export interface User {
   address?: string;
   role: 'user' | 'owner' | 'staff' | 'admin' | 'subadmin' | 'superadmin';
   isStaff?: boolean;
-  ownerType?: 'VERIFIED' | 'UNVERIFIED' | null;
   verified: boolean;
   verified: boolean;
   profilePic: string;
@@ -78,12 +77,6 @@ export interface User {
   provider?: string;
   status?: string;
   createdAt?: string;
-  subscription?: {
-    tier: 'FREE' | 'STANDARD' | 'PRO';
-    status: 'free' | 'active' | 'expired';
-    startDate: string;
-    endDate: string | null;
-  };
   wishlistSales?: string[]; // Deprecated, will be replaced
   rentWishlist?: string[];
   saleWishlist?: string[];
@@ -206,23 +199,12 @@ export interface VehicleModel {
   createdBy?: User | string;
 }
 
-export interface BankDetailsData {
-  _id?: string;
-  bankName: string;
-  accountName: string;
-  accountNumber: string;
-  referenceEmail: string;
-  notes?: string;
-  updatedAt?: string;
-  updatedBy?: string | User;
-}
-
 export interface NotificationItem {
   _id: string;
   user: string;
   title: string;
   message: string;
-  type: 'booking_request' | 'booking_update' | 'subscription' | 'kyc' | 'system';
+  type: 'booking_request' | 'booking_update' | 'system';
   relatedId?: string;
   isRead: boolean;
   createdAt: string;
@@ -236,7 +218,6 @@ export interface AuthResponse {
 
 export interface AdminStats {
   totalUsers: number;
-  pendingKyc: number;
   totalVehicles: number;
   activeVehicles: number;
   pendingVehicles: number;
@@ -361,8 +342,8 @@ export interface SubadminStats {
 
 export interface PublicStats {
   totalActiveVehicles: number;
-  totalVerifiedOwners: number;
-  totalVerifiedUsers: number;
+  totalOwners: number;
+  totalUsers: number;
   totalDistricts: number;
   averageRating: number;
 }
@@ -538,10 +519,10 @@ export const adminApi = {
       body: JSON.stringify(data),
     }),
 
-  updateUserRole: (userId: string, role: string, ownerType?: string) =>
+  updateUserRole: (userId: string, role: string) =>
     apiFetch<{ message: string; user: User }>(`/admin/users/${userId}/role`, {
       method: 'PATCH',
-      body: JSON.stringify({ role, ownerType }),
+      body: JSON.stringify({ role }),
     }),
 
   updateUserStatus: (userId: string, status: string) =>
@@ -565,14 +546,6 @@ export const adminApi = {
   getAuditLogs: (page: number = 1, limit: number = 20) =>
     apiFetch<AuditLogResponse>(`/admin/audit-logs?page=${page}&limit=${limit}`),
 
-  getPendingPayments: () => apiFetch<any[]>('/admin/payments/pending'),
-
-  verifyPayment: (paymentId: string, status: 'approved' | 'rejected', rejectionReason?: string) =>
-    apiFetch<{ message: string }>(`/admin/payments/verify`, {
-      method: 'POST',
-      body: JSON.stringify({ paymentId, status, rejectionReason }),
-    }),
-
   // User vehicle management
   getUserVehicles: (userId: string) =>
     apiFetch<Vehicle[]>(`/admin/users/${userId}/vehicles`),
@@ -593,7 +566,6 @@ export const adminApi = {
 
 
 export const superAdminApi = {
-  getFinancials: () => apiFetch('/superadmin/financials'),
   getStaff: () => apiFetch('/superadmin/staff'),
   updateSettings: (data: any) => apiFetch('/superadmin/settings', { method: 'PATCH', body: JSON.stringify(data) })
 };
@@ -635,27 +607,6 @@ export const salesApi = {
 // =================== SUBADMIN ===================
 export const subadminApi = {
   getStats: () => apiFetch<SubadminStats>('/subadmin/stats'),
-
-  getPendingUsers: () => apiFetch<User[]>('/subadmin/pending-users'),
-
-
-
-  approveUser: (userId: string, type: string = 'rent', grantSalesAccess: boolean = false) =>
-    apiFetch<{ message: string; user: User }>(`/subadmin/approve-user/${userId}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ type, grantSalesAccess }),
-    }),
-
-  toggleSalesAccess: (userId: string) =>
-    apiFetch<{ message: string; user: User }>(`/subadmin/user/${userId}/toggle-sales-access`, {
-      method: 'PUT',
-    }),
-
-  rejectUser: (userId: string, reason: string, comment?: string) =>
-    apiFetch<{ message: string; user: User }>(`/subadmin/reject-user/${userId}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ reason, comment }),
-    }),
 
   getPendingVehicles: () => apiFetch<Vehicle[]>('/subadmin/pending-vehicles'),
 
@@ -750,54 +701,6 @@ export const userApi = {
   getWishlistRent: () =>
     apiFetch<Vehicle[]>('/users/wishlist/rent'),
 
-  requestSalesAccess: () =>
-    apiFetch<{ message: string; user: User }>('/users/request-sales', {
-      method: 'POST',
-    }),
-
-  getPendingSalesRequests: () => apiFetch<User[]>('/users/pending-sales-requests'),
-
-  handleSalesRequest: (userId: string, approve: boolean) =>
-    apiFetch<{ message: string; user: User }>(`/users/${userId}/handle-sales-request`, {
-      method: 'PUT',
-      body: JSON.stringify({ approve }),
-    }),
-};
-
-// =================== OWNER / SUBSCRIPTIONS ===================
-export const ownerApi = {
-  getSubscription: () =>
-    apiFetch<{ subscription: User['subscription'] }>('/auth/me').then(res => res.subscription),
-
-  initiateSubscription: (formData: FormData) =>
-    fetch(`${API_BASE_URL}/owner/subscribe`, {
-      method: 'POST',
-      headers: authHeadersOnly(),
-      body: formData,
-    }).then(async (res) => {
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Subscription failed');
-      return data;
-    }),
-
-  getPayHereParams: (tier: string, duration: string, amount: number) =>
-    apiFetch<any>('/owner/payhere-params', {
-      method: 'POST',
-      body: JSON.stringify({ tier, duration, amount })
-    }),
-
-  getStats: () => apiFetch<any>('/owner/stats')
-};
-
-// =================== BANK DETAILS ===================
-export const bankDetailsApi = {
-  get: () => apiFetch<BankDetailsData>('/bank-details'),
-
-  update: (data: Partial<BankDetailsData>) =>
-    apiFetch<BankDetailsData>('/bank-details', {
-      method: 'PATCH',
-      body: JSON.stringify(data),
-    }),
 };
 
 // =================== NOTIFICATIONS ===================

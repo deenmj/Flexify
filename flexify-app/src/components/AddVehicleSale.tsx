@@ -40,7 +40,6 @@ const AddVehicleSale: React.FC<Props> = ({ initialData, onSuccess }) => {
         condition: initialData.condition,
         category: initialData.category ? (Array.isArray(initialData.category) ? initialData.category : [initialData.category]) : [],
         askingPrice: initialData.askingPrice,
-        commissionRate: initialData.commissionRate,
         isNegotiable: initialData.isNegotiable,
         contactPreference: initialData.contactPreference || 'whatsapp',
         title: initialData.title,
@@ -101,7 +100,6 @@ const AddVehicleSale: React.FC<Props> = ({ initialData, onSuccess }) => {
       formData.append('condition', values.condition);
       if (values.category) formData.append('category', JSON.stringify(values.category));
       formData.append('askingPrice', values.askingPrice);
-      formData.append('commissionRate', values.commissionRate || 0);
       formData.append('isNegotiable', values.isNegotiable || false);
       formData.append('title', values.title);
       formData.append('description', values.description);
@@ -182,7 +180,7 @@ const AddVehicleSale: React.FC<Props> = ({ initialData, onSuccess }) => {
         <Title level={4} style={{ color: '#0f172a', margin: 0 }}>
           {initialData?._id ? 'Edit Vehicle Sale Listing' : initialData ? '📋 Copy as New Listing' : 'List Vehicle for Sale'}
         </Title>
-        <Text type="secondary">Internal Staff Tool - {initialData?._id ? 'Update an existing vehicle in the sales division' : initialData ? 'Pre-filled from existing listing — review and publish as a new entry' : 'Add a new vehicle to the sales division'}</Text>
+        <Text type="secondary">{initialData?._id ? 'Update your sale listing' : initialData ? 'Review and publish this new sale listing' : 'Add a vehicle to the sales marketplace'}</Text>
       </div>
 
       <Form

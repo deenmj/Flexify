@@ -1,34 +1,9 @@
-import React from 'react';
-
-export default function HowItWorks() {
-  return (
-    <div className="bg-white py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">How Rentify Works</h2>
-          <p className="mt-4 text-xl text-gray-500">Your free vehicle marketplace in Sri Lanka.</p>
-        </div>
-        
-        <div className="mt-16 grid gap-10 md:grid-cols-2">
-          <div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">Renting a Vehicle</h3>
-            <ul className="space-y-4 text-gray-600">
-              <li>1. Browse our extensive collection of vehicles available for rent.</li>
-              <li>2. Filter by location, price, and vehicle type.</li>
-              <li>3. Book the vehicle directly and communicate with the owner.</li>
-            </ul>
-          </div>
-          
-          <div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">Buying or Selling</h3>
-            <ul className="space-y-4 text-gray-600">
-              <li>1. Browse vehicle sale listings for free.</li>
-              <li>2. If selling, create an account and list your vehicle at no cost.</li>
-              <li>3. Connect with buyers directly.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+import SEO from '../components/SEO';
+import './StaticPages.css';
+const steps = [
+  ['For renters', ['Search rental vehicles', 'Filter by your needs', 'View listing details', 'Contact the owner', 'Arrange the rental directly']],
+  ['For rental owners', ['Register for an account', 'Add a rental vehicle', 'Add accurate details and photos', 'Publish the listing', 'Receive and respond to inquiries']],
+  ['For buyers', ['Browse vehicles for sale', 'View the listing details', 'Contact the seller', 'Arrange the purchase directly']],
+  ['For sellers', ['Register for an account', 'Add a vehicle for sale', 'Add accurate information and photos', 'Publish the listing', 'Respond to buyers']],
+];
+export default function HowItWorks() { return <main className="static-page"><SEO title="How Rentify Works" description="How to rent, list, buy, and sell vehicles on Rentify." canonical="/how-it-works" /><section className="static-hero"><div className="container"><h1>How Rentify Works</h1><p>A free vehicle marketplace for Sri Lanka.</p></div></section><section className="static-content container">{steps.map(([heading, list]) => <article key={heading}><h2>{heading}</h2><ol>{(list as string[]).map((item) => <li key={item}>{item}</li>)}</ol></article>)}</section></main>; }

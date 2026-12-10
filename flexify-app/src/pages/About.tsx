@@ -17,20 +17,20 @@ export default function About() {
     <div className="static-page">
       <SEO 
         title="About Rentify — Sri Lanka's Trusted Vehicle Rental Platform"
-        description="Rentify connects vehicle owners with renters across Sri Lanka. Verified owners, secure bookings, island-wide coverage in all 25 districts. Learn about our mission to redefine mobility."
+        description="Rentify is a Sri Lankan marketplace that helps people list, discover, rent, buy, and sell vehicles."
         keywords="about Rentify, vehicle rental Sri Lanka, peer to peer car rental, trusted vehicle platform, Rentify Sri Lanka mission"
         canonical="/about"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "AboutPage",
           "name": "About Rentify",
-          "description": "Learn about Rentify, Sri Lanka's leading peer-to-peer vehicle rental marketplace",
+          "description": "Learn about Rentify's vehicle rental and sales marketplace.",
           "url": "https://rentify.lk/about",
           "mainEntity": {
             "@type": "Organization",
             "name": "Rentify",
             "url": "https://rentify.lk",
-            "description": "Sri Lanka's premier peer-to-peer vehicle sharing marketplace with verified owners and island-wide coverage.",
+            "description": "A Sri Lankan marketplace for vehicle rentals and sales.",
             "foundingDate": "2025",
             "areaServed": "Sri Lanka"
           }
@@ -74,8 +74,8 @@ export default function About() {
             <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Active Vehicles</p>
           </div>
           <div className="card" style={{ padding: '2rem', background: 'var(--bg-primary)', border: '1px solid var(--border-color-light)', borderRadius: '16px' }}>
-            <h2 style={{ fontSize: '2.5rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '0.5rem' }}>{stats?.totalVerifiedUsers || 0}</h2>
-            <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Verified Users</p>
+            <h2 style={{ fontSize: '2.5rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '0.5rem' }}>{stats?.totalUsers || 0}</h2>
+            <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Users</p>
           </div>
           <div className="card" style={{ padding: '2rem', background: 'var(--bg-primary)', border: '1px solid var(--border-color-light)', borderRadius: '16px' }}>
             <h2 style={{ fontSize: '2.5rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '0.5rem' }}>{stats?.totalDistricts || 0}</h2>
@@ -154,12 +154,12 @@ export default function About() {
           </div>
         )}
 
-        {/* Global Standards */}
+        {/* Marketplace values */}
         <h2 style={{ fontSize: '2rem', color: '#0f172a', textAlign: 'center', marginBottom: '3rem', justifyContent: 'center' }}>Enterprise Standards</h2>
         <div className="about-values" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '2rem' }}>
           <div className="about-value-card">
             <Shield size={32} className="about-value-icon" style={{ color: '#6366f1' }} />
-            <h3 style={{ fontSize: '1.25rem', marginTop: '1rem' }}>Bank-Grade Security</h3>
+            <h3 style={{ fontSize: '1.25rem', marginTop: '1rem' }}>Security and Privacy</h3>
             <p>Every digital transaction and personal record is encrypted using AES-256 standards, ensuring total privacy.</p>
           </div>
           <div className="about-value-card">
@@ -175,7 +175,7 @@ export default function About() {
           <div className="about-value-card">
             <Clock size={32} className="about-value-icon" style={{ color: '#06b6d4' }} />
             <h3 style={{ fontSize: '1.25rem', marginTop: '1rem' }}>24/7 Support Operations</h3>
-            <p>Our dedicated command center monitors activity and assists users worldwide around the clock.</p>
+            <p>We provide tools for users to manage listings and contact one another directly.</p>
           </div>
         </div>
 

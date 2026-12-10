@@ -6,5 +6,11 @@ Disallow: /subadmin
 Disallow: /ceo-master-portal
 Disallow: /auth
 Disallow: /profile
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /notifications
+Disallow: /api/
+Disallow: /forgot-password
+Disallow: /reset-password
 
 Sitemap: https://rentify.lk/sitemap.xml

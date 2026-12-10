@@ -55,13 +55,11 @@ const seedTestAccounts = async () => {
     // 4. Verified Owner
     let owner = await User.findOne({ email: "owner@test.com" });
     if (!owner) {
-      owner = new User({ name: "Test Owner", email: "owner@test.com", password, role: "owner", ownerType: "VERIFIED", isKycVerified: true });
+      owner = new User({ name: "Test Owner", email: "owner@test.com", password, role: "owner" });
       await owner.save();
       console.log("Created Owner account: owner@test.com");
     } else {
       owner.role = "owner";
-      owner.ownerType = "VERIFIED";
-      owner.isKycVerified = true;
       owner.password = password;
       await owner.save();
       console.log("Updated Owner account: owner@test.com");
@@ -70,7 +68,7 @@ const seedTestAccounts = async () => {
     // 5. Standard User
     let user = await User.findOne({ email: "user@test.com" });
     if (!user) {
-      user = new User({ name: "Test Customer", email: "user@test.com", password, role: "user", isKycVerified: true });
+      user = new User({ name: "Test Customer", email: "user@test.com", password, role: "user" });
       await user.save();
       console.log("Created User account: user@test.com");
     } else {

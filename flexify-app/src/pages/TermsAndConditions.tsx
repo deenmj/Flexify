@@ -1,26 +1,3 @@
-import React from 'react';
-
-export default function TermsAndConditions() {
-  return (
-    <div className="bg-white py-12">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-extrabold text-gray-900 mb-8">Terms and Conditions</h1>
-        <div className="prose prose-blue max-w-none">
-          <p>Welcome to Rentify. By accessing or using our platform, you agree to be bound by these Terms and Conditions.</p>
-          
-          <h2 className="text-2xl font-bold mt-8 mb-4">1. The Service</h2>
-          <p>Rentify provides a free vehicle marketplace for users to list vehicles for rent, buy, or sell. We do not own any of the vehicles listed on our platform.</p>
-          
-          <h2 className="text-2xl font-bold mt-8 mb-4">2. User Accounts</h2>
-          <p>You must provide accurate information when creating an account. You are responsible for maintaining the security of your account credentials.</p>
-          
-          <h2 className="text-2xl font-bold mt-8 mb-4">3. Listing Rules</h2>
-          <p>All listings must be accurate and relate to actual vehicles. You may not list illegal, stolen, or unsafe vehicles.</p>
-          
-          <h2 className="text-2xl font-bold mt-8 mb-4">4. Liability</h2>
-          <p>Rentify is not a party to any rental or sales agreement between users. We are not responsible for vehicle conditions, payment disputes, or user behavior.</p>
-        </div>
-      </div>
-    </div>
-  );
-}
+import SEO from '../components/SEO';
+import './StaticPages.css';
+export default function TermsAndConditions() { return <main className="static-page"><SEO title="Terms and Conditions" description="Terms for using Rentify's vehicle rental and sales marketplace." canonical="/terms-and-conditions" /><section className="static-content container"><h1>Terms and Conditions</h1><p>Last updated: December 10, 2026</p><h2>The service</h2><p>Rentify is a free marketplace where users can list, discover, rent, buy, and sell vehicles. Rentify does not own listed vehicles and is not a party to agreements made between users.</p><h2>Accounts and listings</h2><p>Keep account information secure and accurate. Owners and sellers must provide truthful, current listing information, lawful images, and a working contact method. Do not list stolen, unsafe, misleading, or illegal vehicles.</p><h2>Rentals and sales</h2><p>Renters, owners, buyers, and sellers are responsible for checking vehicle condition, documents, insurance, pricing, and arrangements before proceeding. The parties arrange rentals and purchases directly; Rentify does not guarantee a transaction, vehicle condition, availability, or user conduct.</p><h2>Communication and content</h2><p>Use communications lawfully and respectfully. You retain responsibility for content you publish and grant Rentify permission to display it to operate the marketplace. Do not post content that infringes rights or exposes private information without permission.</p><h2>Prohibited activity and enforcement</h2><p>Fraud, impersonation, unsafe conduct, spam, abuse, and attempts to misuse the service are prohibited. Users can report listings through the Contact page. Rentify may remove content or suspend accounts where appropriate.</p><h2>Platform availability, intellectual property, and changes</h2><p>We may change, maintain, or discontinue parts of the service. Rentify branding and platform content are protected by applicable law. We may update these terms and will revise this date when material changes are made.</p><h2>Contact</h2><p>For questions about these terms or to report a listing, use the Contact page.</p></section></main>; }
