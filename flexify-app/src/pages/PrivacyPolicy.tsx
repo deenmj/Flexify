@@ -63,7 +63,7 @@ export default function PrivacyPolicy() {
             </p>
             <h3>2. Bookings & Payments</h3>
             <p>
-              All payments are processed securely. Owners are responsible for maintaining accurate blackout dates for their vehicles.
+              Rental and vehicle-sale arrangements are made directly between users. Rentify does not process payments. Owners are responsible for maintaining accurate availability information.
             </p>
           </section>
 

@@ -26,13 +26,5 @@ export const vehicleStorage = new CloudinaryStorage({
   },
 });
 
-export const receiptStorage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
-    folder: 'flexify/receipts',
-    allowed_formats: ['jpg', 'png', 'jpeg', 'webp', 'pdf'],
-  },
-});
-
 export default cloudinary;
 

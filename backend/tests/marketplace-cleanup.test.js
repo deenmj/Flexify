@@ -15,6 +15,7 @@ import subadminRoutes from '../routes/subadminRoutes.js';
 import salesRoutes from '../routes/salesRoutes.js';
 import superAdminRoutes from '../routes/superAdminRoutes.js';
 import { publicAccount } from '../utils/publicAccount.js';
+import * as imageStorage from '../utils/cloudinary.js';
 
 // Route tests use model doubles. Never import server.js or connect to a database.
 process.env.JWT_SECRET = 'isolated-marketplace-test-secret';
@@ -206,4 +207,10 @@ test('obsolete gateway initiation and notification paths are unavailable', async
     const response = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     assert.equal(response.status, 404);
   }
+});
+
+test('only marketplace image storage remains, without old payment receipt storage', () => {
+  assert.equal(Object.hasOwn(imageStorage, 'receiptStorage'), false);
+  assert.ok(imageStorage.vehicleStorage);
+  assert.ok(imageStorage.profileStorage);
 });
