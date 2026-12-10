@@ -5,11 +5,11 @@ import SEO from '../components/SEO';
 import './StaticPages.css';
 
 const faqs = [
-  { q: 'How do I rent a vehicle?', a: 'Simply browse our explore page, select a vehicle, choose your dates, and submit a booking request. The owner will approve your request, and you can proceed with payment.' },
+  { q: 'How do I rent a vehicle?', a: 'Browse rental listings, review the details, and contact the owner to agree availability, rental terms, and arrangements directly.' },
   { q: 'How do I become a vehicle owner?', a: 'Create an account and add your vehicle details and photos using List for Rent.' },
   { q: 'What should I check before renting?', a: 'Review the listing and discuss the vehicle condition, rental terms, and arrangements directly with the owner.' },
-  { q: 'What payment methods are supported?', a: 'We currently support online payment simulations. In the future, we plan to integrate Stripe and other payment gateways.' },
-  { q: 'Can I cancel a booking?', a: 'Yes, both renters and owners can cancel bookings. Please check the cancellation policy for details on refunds.' },
+  { q: 'Does Rentify process payments?', a: 'No. Rentify is a free marketplace. Rental and vehicle-sale payment arrangements are agreed directly between the parties.' },
+  { q: 'Can I cancel an arrangement?', a: 'Contact the owner or seller to discuss changes and the terms you agreed. Rentify does not process payments or issue refunds.' },
   { q: 'Does Rentify take a fee from my listing?', a: 'Rentify is a free marketplace. Owners, renters, buyers, and sellers agree their arrangements directly.' },
   { q: 'What if I have issues with a vehicle?', a: 'Contact our support team immediately through the Help Center. We\'ll assist you in resolving any issues.' },
 ];

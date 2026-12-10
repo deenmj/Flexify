@@ -198,7 +198,7 @@ export default function StaffDashboard() {
     setActionLoading(selectedSaleVehicle._id);
     try {
       await salesApi.updateSaleStatus(selectedSaleVehicle._id, 'Sold Out', values.finalNegotiatedPrice);
-      message.success('Vehicle marked as sold and profit calculated!');
+      message.success('Vehicle marked as sold and agreed price recorded.');
       setIsFinalizeSaleModalOpen(false);
       fetchData();
     } catch (err: any) {
