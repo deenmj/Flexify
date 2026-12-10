@@ -39,10 +39,67 @@ export const deleteCloudinaryImages = async (publicIds = []) => {
 
 /**
  * Extracts public_ids from an array of multer-cloudinary file objects.
- * multer-storage-cloudinary stores the Cloudinary public_id in `file.filename`.
+ * Our Cloudinary storage adapter stores the Cloudinary public_id in `file.filename`.
  *
  * @param {Express.Multer.File[]} files
  * @returns {string[]}
  */
 export const extractPublicIds = (files = []) =>
   (files || []).map((f) => f.filename).filter(Boolean);
+
+/**
+ * Extracts a Cloudinary public_id from a stored Cloudinary delivery URL.
+ * Returns null for non-Cloudinary URLs.
+ *
+ * @param {string} url
+ * @returns {string | null}
+ */
+export const extractPublicIdFromUrl = (url) => {
+  if (typeof url !== "string" || !url.includes("res.cloudinary.com")) return null;
+  const cleanUrl = url.split("?")[0].split("#")[0];
+  const uploadMarker = "/upload/";
+  const uploadIdx = cleanUrl.indexOf(uploadMarker);
+  if (uploadIdx === -1) return null;
+
+  const segments = cleanUrl.slice(uploadIdx + uploadMarker.length).split("/").filter(Boolean);
+  let i = 0;
+  while (i < segments.length - 1) {
+    const seg = segments[i];
+    if (/^v\d+$/.test(seg)) {
+      i++;
+      break;
+    }
+    if (seg.includes(",") || /^(c|w|h|q|f|g|ar|dpr|e|l|o|r|t|bo|co)_/.test(seg)) {
+      i++;
+      continue;
+    }
+    break;
+  }
+
+  const publicIdWithExt = segments.slice(i).join("/");
+  if (!publicIdWithExt) return null;
+  return decodeURIComponent(publicIdWithExt.replace(/\.[a-z0-9]{2,5}$/i, ""));
+};
+
+/**
+ * Extracts unique Cloudinary public_ids from an array of photo objects or URL strings.
+ *
+ * @param {Array<string | { public_id?: string, url?: string }>} images
+ * @returns {string[]}
+ */
+export const extractPublicIdsFromImages = (images = []) => {
+  const ids = [];
+  for (const img of images || []) {
+    if (!img) continue;
+    if (typeof img === "object" && img.public_id) {
+      ids.push(img.public_id);
+    } else if (typeof img === "object" && img.url) {
+      const id = extractPublicIdFromUrl(img.url);
+      if (id) ids.push(id);
+    } else if (typeof img === "string") {
+      const id = extractPublicIdFromUrl(img);
+      if (id) ids.push(id);
+    }
+  }
+  return [...new Set(ids)];
+};

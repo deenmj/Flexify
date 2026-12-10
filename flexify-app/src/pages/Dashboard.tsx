@@ -61,6 +61,9 @@ export default function Dashboard() {
     navigate(`/dashboard/vehicle/${v._id}`);
   };
 
+  const isStaff = user?.role === 'staff' || user?.role === 'subadmin';
+  const canListForSale = Boolean(user && (isStaff || user.role === 'admin' || user.role === 'superadmin' || user.hasSalesAccess === true));
+
   // Highlight logic from URL
   useEffect(() => {
     const targetTab = searchParams.get('tab');
@@ -71,11 +74,11 @@ export default function Dashboard() {
       setTab('vehicles');
     } else if (targetTab === 'sales') {
       setTab('sales');
-      if (searchParams.get('openAdd') === 'true') {
+      if (searchParams.get('openAdd') === 'true' && canListForSale) {
         setIsAddVehicleModalOpen(true);
       }
     }
-  }, [searchParams, user?.role]);
+  }, [searchParams, user?.role, canListForSale]);
 
   const handleRefreshData = async () => {
     try {
@@ -99,8 +102,6 @@ export default function Dashboard() {
 
   if (!user) return <div className="container" style={{ padding: '6rem 2rem', textAlign: 'center' }}><h2>Please sign in</h2></div>;
 
-  // Staff (subadmin) behaves like a verified owner in the dashboard
-  const isStaff = user.role === 'subadmin';
   const filteredVehicles = vehicles; // All vehicles (no category filter)
 
   const vehicleStatusBadge = (status: string, isActive: boolean) => {
@@ -478,7 +479,7 @@ export default function Dashboard() {
 
       <Modal
         title={editingVehicleSale ? "Edit Vehicle Listing" : "Add New Vehicle Listing"}
-        open={isAddVehicleModalOpen}
+        open={canListForSale && isAddVehicleModalOpen}
         onCancel={() => { setIsAddVehicleModalOpen(false); setEditingVehicleSale(null); }}
         footer={null}
         width={768}

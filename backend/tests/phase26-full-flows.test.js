@@ -16,6 +16,11 @@ import vehicleRoutes from '../routes/vehicleRoutes.js';
 import settingsRoutes from '../routes/settingsRoutes.js';
 import User from '../models/User.js';
 import Staff from '../models/Staff.js';
+import Vehicle from '../models/Vehicle.js';
+import VehicleSale from '../models/VehicleSale.js';
+import Booking from '../models/booking.js';
+import cloudinary from '../utils/cloudinary.js';
+import { extractPublicIdFromUrl } from '../utils/cloudinaryHelpers.js';
 import ogHandler from '../../flexify-app/api/og.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -333,4 +338,83 @@ test('frontend static internal links match App.tsx routes and robots.txt referen
   for (const blocked of ['/admin', '/staff', '/ceo-master-portal', '/auth', '/dashboard', '/api']) {
     assert.ok(robots.includes(`Disallow: ${blocked}`), `robots.txt missing Disallow: ${blocked}`);
   }
+});
+
+test('Explore default query (?radius=10&sort=newest without lat/lng) returns active rental vehicles instead of 400', async t => {
+  const ownerId = '650000000000000000000010';
+  t.mock.method(User, 'find', () => ({ distinct: async () => [ownerId] }));
+  t.mock.method(Staff, 'find', () => ({ distinct: async () => [] }));
+  t.mock.method(Vehicle, 'aggregate', async () => [{ _id: '650000000000000000000011', title: 'Suzuki Every', status: 'active', isActive: true }]);
+  t.mock.method(Vehicle, 'countDocuments', async () => 1);
+
+  const { request } = await startApp(t);
+  const res = await request('/api/vehicles?radius=10&sort=newest');
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.vehicles.length, 1);
+  assert.equal(data.vehicles[0].title, 'Suzuki Every');
+});
+
+test('deleting a sale or rental vehicle removes both the database record and its Cloudinary images', async t => {
+  assert.equal(
+    extractPublicIdFromUrl('https://res.cloudinary.com/demo/image/upload/v1740001234/flexify/vehicles/sale-car-1.webp'),
+    'flexify/vehicles/sale-car-1'
+  );
+  assert.equal(
+    extractPublicIdFromUrl('https://res.cloudinary.com/demo/image/upload/w_800,q_auto/v1740001234/flexify/vehicles/sale-car-2.jpg'),
+    'flexify/vehicles/sale-car-2'
+  );
+  assert.equal(extractPublicIdFromUrl('https://example.com/not-cloudinary.jpg'), null);
+
+  const sellerId = '650000000000000000000020';
+  const saleId = '650000000000000000000021';
+  const rentalId = '650000000000000000000022';
+  const seller = { _id: sellerId, id: sellerId, role: 'owner', status: 'active', verified: true, hasSalesAccess: true };
+
+  const makeQuery = val => ({
+    select() { return this; },
+    then(resolve, reject) { return Promise.resolve(val).then(resolve, reject); },
+  });
+  t.mock.method(Staff, 'findById', () => makeQuery(null));
+  t.mock.method(User, 'findById', () => makeQuery(seller));
+
+  const destroyed = [];
+  t.mock.method(cloudinary.uploader, 'destroy', async publicId => {
+    destroyed.push(publicId);
+    return { result: 'ok' };
+  });
+
+  let deletedSaleId = null;
+  t.mock.method(VehicleSale, 'findById', async () => ({
+    _id: saleId,
+    listedBy: sellerId,
+    images: [
+      'https://res.cloudinary.com/demo/image/upload/v1740001234/flexify/vehicles/sale-1.webp',
+      'https://res.cloudinary.com/demo/image/upload/v1740001234/flexify/vehicles/sale-2.jpg',
+    ],
+  }));
+  t.mock.method(VehicleSale, 'findByIdAndDelete', async id => { deletedSaleId = id; return { _id: id }; });
+
+  let rentalDeleted = false;
+  t.mock.method(Vehicle, 'findById', async () => ({
+    _id: rentalId,
+    owner: sellerId,
+    photos: [{ url: 'https://res.cloudinary.com/demo/image/upload/v1/flexify/vehicles/rent-1.webp', public_id: 'flexify/vehicles/rent-1' }],
+    async deleteOne() { rentalDeleted = true; },
+  }));
+  t.mock.method(Booking, 'updateMany', async () => ({ modifiedCount: 0 }));
+
+  const { request } = await startApp(t);
+  const token = jwt.sign({ id: sellerId }, process.env.JWT_SECRET);
+  const headers = { Authorization: `Bearer ${token}` };
+
+  const saleDel = await request(`/api/sales/vehicles/${saleId}`, { method: 'DELETE', headers });
+  assert.equal(saleDel.status, 200);
+  assert.equal(deletedSaleId, saleId);
+  assert.deepEqual(destroyed.slice(0, 2).sort(), ['flexify/vehicles/sale-1', 'flexify/vehicles/sale-2']);
+
+  const rentDel = await request(`/api/vehicles/${rentalId}`, { method: 'DELETE', headers });
+  assert.equal(rentDel.status, 200);
+  assert.equal(rentalDeleted, true);
+  assert.equal(destroyed.includes('flexify/vehicles/rent-1'), true);
 });

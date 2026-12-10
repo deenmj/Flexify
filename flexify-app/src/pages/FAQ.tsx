@@ -32,9 +32,9 @@ const faqs = [
   },
   {
     "q": "Can I sell a vehicle?",
-    "a": "Yes. Register or sign in, choose List for Sale or open the Sales tab in your dashboard, and add accurate information, photos, an asking price and contact details. Basic sale listings do not require access to the separate sale-management workspace.",
-    "link": "/dashboard?tab=sales&openAdd=true",
-    "label": "List for sale"
+    "a": "Yes. Register or sign in, submit a Sales Management Access request from the navigation menu or your dashboard Sales tab, and once our team reviews and approves your access, List for Sale unlocks so you can publish and manage vehicle sale listings.",
+    "link": "/dashboard?tab=sales",
+    "label": "Open Sales dashboard"
   },
   {
     "q": "How do I contact a rental owner?",

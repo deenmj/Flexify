@@ -358,7 +358,11 @@ export default function Home() {
             <p>Create an account, add accurate details and photos, and receive rental inquiries or buyer interest.</p>
             <div className="hero-cta-buttons">
               <Link to="/list-vehicle" className="btn btn-primary btn-lg">List for Rent <ArrowRight size={18} /></Link>
-              <Link to="/dashboard?tab=sales&openAdd=true" className="btn btn-primary btn-lg">List for Sale <ArrowRight size={18} /></Link>
+              {(!user || user.hasSalesAccess === true || ['staff', 'subadmin', 'admin', 'superadmin'].includes(user.role)) ? (
+                <Link to="/dashboard?tab=sales&openAdd=true" className="btn btn-primary btn-lg">List for Sale <ArrowRight size={18} /></Link>
+              ) : (
+                <Link to="/dashboard?tab=sales" className="btn btn-primary btn-lg">Request Sales Access <ArrowRight size={18} /></Link>
+              )}
             </div>
           </div>
         </div>

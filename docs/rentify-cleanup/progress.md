@@ -29,17 +29,20 @@ Updated: 2026-12-10.
 | 23 — AdSense preparation | Complete (application preparation) | phase-23.md; live owner checks remain |
 | 24 — AdSense configuration | Complete (no publisher ID supplied) | phase-24.md; future configuration documented; no ads enabled |
 | 25 — Security review/fixes | Complete (application review) | phase-25.md; auth, sockets, uploads, HTML, secrets and dependency audit |
-| 26 — Full test | Complete (isolated API + local browser fixture) | phase-26.md; 81 backend tests + local browser route/auth/dashboard checks |
+| 26 — Full test | Complete (isolated API + local browser fixture) | phase-26.md; 83 backend tests + local browser route/auth/dashboard checks |
 | 27 — Full code search | Complete | phase-27.md; dead CSS/scripts/lint dumps removed; remaining matches classified |
 | 28 — Environment | Complete | phase-28.md; env templates verified; Vercel pnpm@10 lockfile mismatch fixed |
 | 29 — Build | Complete | phase-29.md; 0 TypeScript errors (`tsc -b`), `vite build` pass, 0 audit advisories |
 
-Current verification: 81 isolated API/model/helper/static tests pass; 81 backend and
+Current verification: 83 isolated API/model/helper/static tests pass; 81 backend and
 serverless JS/MJS files pass syntax checks; frontend TypeScript check (`tsc -b`) passes
 with zero errors; frontend production build (`vite build`) passes; `pnpm@10` frozen
 lockfile verification passes; both full `npm audit` checks report zero vulnerabilities;
 local fixture browser checks verify public pages, Explore navigation fix, login, profile,
-rental/sales dashboard and Super Admin settings without runtime errors.
+rental/sales dashboard and Super Admin settings without runtime errors. Post-review fixes
+also enforce Sales Management Access approval before unlocking List for Sale (UI + API),
+delete Cloudinary images alongside MongoDB records when deleting/editing sale and rental
+listings, and fix standalone `radius=10` query handling on `/explore`.
 
 Remaining external/live limits: automated tests and local browser checks use model,
 collection, email and cloud doubles rather than live MongoDB, Cloudinary, Brevo or Google

@@ -85,8 +85,12 @@ test('current account output excludes historical documents and auth secrets', ()
   assert.equal(User.schema.path('saleWishlist') !== undefined, true);
 });
 
-test('ordinary signed-in seller can create a sale without identity verification', async t => {
-  authenticate(t);
+test('sales-approved seller can create a sale without identity verification, while unapproved users are rejected', async t => {
+  authenticate(t, 'user', { hasSalesAccess: false });
+  const denied = await fetch(base + '/api/sales/vehicles', { method: 'POST', headers: auth, body: JSON.stringify({ make: 'Toyota', model: 'Aqua', year: 2020, mileage: 10000, fuelType: 'Hybrid', transmission: 'Automatic', condition: 'Used', askingPrice: 4000000, title: 'Denied sale', contactNumber: '0770000000' }) });
+  assert.equal(denied.status, 403);
+
+  authenticate(t, 'user', { hasSalesAccess: true });
   t.mock.method(VehicleSale.prototype, 'save', async function () { await this.validate(); return this; });
   const response = await fetch(base + '/api/sales/vehicles', { method: 'POST', headers: auth, body: JSON.stringify({ make: 'Toyota', model: 'Aqua', year: 2020, mileage: 10000, fuelType: 'Hybrid', transmission: 'Automatic', condition: 'Used', askingPrice: 4000000, title: 'Test sale', contactNumber: '0770000000' }) });
   assert.equal(response.status, 201);
