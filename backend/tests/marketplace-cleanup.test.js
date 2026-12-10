@@ -16,6 +16,7 @@ import salesRoutes from '../routes/salesRoutes.js';
 import superAdminRoutes from '../routes/superAdminRoutes.js';
 import { publicAccount } from '../utils/publicAccount.js';
 import * as imageStorage from '../utils/cloudinary.js';
+import { getContactLinks } from '../../flexify-app/src/utils/contactLinks.mjs';
 
 // Route tests use model doubles. Never import server.js or connect to a database.
 process.env.JWT_SECRET = 'isolated-marketplace-test-secret';
@@ -213,4 +214,68 @@ test('only marketplace image storage remains, without old payment receipt storag
   assert.equal(Object.hasOwn(imageStorage, 'receiptStorage'), false);
   assert.ok(imageStorage.vehicleStorage);
   assert.ok(imageStorage.profileStorage);
+});
+
+test('editing a sale without image fields preserves existing photos and its user listing type', async t => {
+  authenticate(t);
+  const sale = { listedBy: userId, listingType: 'user', images: ['https://example.test/own-photo.jpg'], save: async function () { return this; } };
+  t.mock.method(VehicleSale, 'findById', async () => sale);
+  const response = await fetch(base + `/api/sales/vehicles/${saleId}`, { method: 'PUT', headers: auth, body: JSON.stringify({ title: 'Updated', listingType: 'staff' }) });
+  assert.equal(response.status, 200);
+  assert.deepEqual(sale.images, ['https://example.test/own-photo.jpg']);
+  assert.equal(sale.listingType, 'user');
+});
+
+test('sale edits reject malformed or foreign retained-image lists', async t => {
+  authenticate(t);
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(VehicleSale, 'findById', async () => ({ listedBy: userId, images: ['https://example.test/own.jpg'] }));
+  for (const existingImages of ['not JSON', '{}', '["https://example.test/not-owned.jpg"]']) {
+    const response = await fetch(base + `/api/sales/vehicles/${saleId}`, { method: 'PUT', headers: auth, body: JSON.stringify({ existingImages }) });
+    assert.equal(response.status, 400);
+  }
+});
+
+test('an unauthorized sale edit is rejected before uploading its image', async t => {
+  authenticate(t);
+  t.mock.method(VehicleSale, 'findById', async () => ({ listedBy: otherId }));
+  const upload = t.mock.method(imageStorage.vehicleStorage, '_handleFile', () => { throw new Error('Upload must not run'); });
+  const form = new FormData();
+  form.append('images', new Blob(['test'], { type: 'image/png' }), 'test.png');
+  const response = await fetch(base + `/api/sales/vehicles/${saleId}`, { method: 'PUT', headers: { Authorization: `Bearer ${token}` }, body: form });
+  assert.equal(response.status, 403);
+  assert.equal(upload.mock.callCount(), 0);
+});
+
+test('sale list filters support literal search and reject invalid price ranges', async t => {
+  let captured;
+  t.mock.method(VehicleSale, 'find', filters => {
+    captured = filters;
+    return { select(projection) { assert.equal(projection, '-originalOwnerDetails'); return this; }, sort: async () => [{ title: 'Toyota [Hybrid]', askingPrice: 4000000 }] };
+  });
+  const response = await fetch(base + '/api/sales/vehicles?search=%5BHybrid%5D&minPrice=3000000&maxPrice=5000000&category=Car');
+  assert.equal(response.status, 200);
+  assert.equal(captured.$or[0].title.test('Toyota [Hybrid]'), true);
+  assert.equal(captured.$or[0].title.test('Toyota H'), false);
+  assert.equal(captured.askingPrice.$gte, 3000000);
+  assert.deepEqual(captured.category.$in, ['Car']);
+  for (const filters of ['minPrice=abc', 'minPrice=-1', 'minPrice=20&maxPrice=10']) assert.equal((await fetch(base + '/api/sales/vehicles?' + filters)).status, 400);
+});
+
+test('sale detail handles invalid and missing IDs without disclosing private seller records', async t => {
+  t.mock.method(VehicleSale, 'findById', () => ({ select(projection) { assert.equal(projection, '-originalOwnerDetails'); return Promise.resolve(null); } }));
+  assert.equal((await fetch(base + '/api/sales/vehicles/invalid')).status, 400);
+  assert.equal((await fetch(base + `/api/sales/vehicles/${saleId}`)).status, 404);
+});
+
+test('ordinary sellers only receive their own managed sale listings', async t => {
+  authenticate(t);
+  t.mock.method(VehicleSale, 'find', filter => { assert.equal(filter.listedBy.toString(), userId.toString()); return { sort: async () => [] }; });
+  assert.equal((await fetch(base + '/api/sales/staff/vehicles', { headers: auth })).status, 200);
+});
+
+test('seller contact links use provided numbers and normalize Sri Lankan mobile numbers', () => {
+  assert.deepEqual(getContactLinks('077 123 4567'), { call: 'tel:+94771234567', whatsapp: 'https://wa.me/94771234567' });
+  assert.equal(getContactLinks(null), null);
+  assert.equal(getContactLinks('not a phone'), null);
 });

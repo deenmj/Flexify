@@ -70,7 +70,8 @@ export interface User {
   role: 'user' | 'owner' | 'staff' | 'admin' | 'subadmin' | 'superadmin';
   isStaff?: boolean;
   verified: boolean;
-  verified: boolean;
+  hasSalesAccess?: boolean;
+  salesRequestStatus?: "none" | "pending" | "approved" | "rejected";
   profilePic: string;
   notificationEmail?: string;
   isNotificationEmailActive?: boolean;

@@ -6,6 +6,7 @@ import { salesApi, userApi, getImageUrl } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useIsMobile } from '../hooks/useIsMobile';
 import SEO from '../components/SEO';
+import { getContactLinks } from "../utils/contactLinks.mjs";
 import './VehicleDetail.css';
 
 const { Title, Text, Paragraph } = Typography;
@@ -175,6 +176,7 @@ export default function VehicleSaleDetails() {
   }
 
   const displayImages = (vehicle.images && vehicle.images.length > 0) ? vehicle.images : [null];
+  const contactLinks = getContactLinks(vehicle.contactNumber);
 
   return (
     <div className="vehicle-detail-page">
@@ -404,7 +406,7 @@ export default function VehicleSaleDetails() {
                       transition: 'all 0.2s' 
                     }}
                   >
-                    <MessageCircle size={20} /> {vehicle.status === 'Sold Out' ? 'Vehicle Unavailable' : 'Contact Sales Team'}
+                    <MessageCircle size={20} /> {vehicle.status === 'Sold Out' ? 'Vehicle Unavailable' : 'Contact Seller'}
                   </button>
                 </div>
               </div>
@@ -491,21 +493,21 @@ export default function VehicleSaleDetails() {
         <div style={{ textAlign: 'center' }}>
           <Typography.Title level={4} style={{ marginBottom: '8px', fontWeight: 900 }}>Interested in this {vehicle.make}?</Typography.Title>
           <Typography.Text type="secondary" style={{ display: 'block', marginBottom: '32px' }}>
-            Get in touch with our sales representative to learn more or schedule a viewing.
+            Get in touch with the seller to learn more or schedule a viewing.
           </Typography.Text>
 
           <div style={{ background: 'var(--bg-secondary)', padding: '24px', borderRadius: '16px', marginBottom: '32px', border: '1px solid var(--border-color-light)' }}>
             <Typography.Text type="secondary" style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '8px' }}>Direct Sales Line</Typography.Text>
             <Typography.Text style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '0.5px' }}>
-              {vehicle.contactNumber || '+94 112 345 678'}
+              {vehicle.contactNumber || 'Contact information unavailable'}
             </Typography.Text>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {/* WhatsApp button — shown when preference is 'whatsapp' or 'both' (default) */}
-            {(!vehicle.contactPreference || vehicle.contactPreference === 'whatsapp' || vehicle.contactPreference === 'both') && (
+            {contactLinks && (!vehicle.contactPreference || vehicle.contactPreference === 'whatsapp' || vehicle.contactPreference === 'both') && (
               <a
-                href={`https://wa.me/${(vehicle.contactNumber || '+94112345678').replace(/[^0-9]/g, '')}`}
+                href={contactLinks.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ textDecoration: 'none' }}
@@ -531,8 +533,8 @@ export default function VehicleSaleDetails() {
               </a>
             )}
             {/* Call button — shown when preference is 'call' or 'both' */}
-            {(vehicle.contactPreference === 'call' || vehicle.contactPreference === 'both') && (
-              <a href={`tel:${vehicle.contactNumber || '+94112345678'}`} style={{ textDecoration: 'none' }}>
+            {contactLinks && (vehicle.contactPreference === 'call' || vehicle.contactPreference === 'both') && (
+              <a href={contactLinks.call} style={{ textDecoration: "none" }}>
                 <Button
                   size="large"
                   block

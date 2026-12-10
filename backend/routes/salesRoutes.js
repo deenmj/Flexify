@@ -1,14 +1,29 @@
 import express from "express";
+import mongoose from "mongoose";
+import { requireSaleAccess } from "../middleware/saleAccess.js";
 import { protect } from "../middleware/authMiddleware.js";
 import VehicleSale from "../models/VehicleSale.js";
 import { upload } from "../utils/upload.js";
 
 const router = express.Router();
 
+const parseStringList = (value, field) => {
+  if (value === undefined) return undefined;
+  try {
+    const list = typeof value === "string" ? JSON.parse(value) : value;
+    if (!Array.isArray(list) || list.some(item => typeof item !== "string")) throw new Error();
+    return list;
+  } catch {
+    const error = new Error(field + " must be an array of strings");
+    error.status = 400;
+    throw error;
+  }
+};
+
 /**
  * @route   POST /api/sales/vehicles
  * @desc    Create a new vehicle listing for sale
- * @access  Private (Staff/Admin/Superadmin only)
+ * @access  Private (listing owner or authorized staff)
  */
 router.post("/vehicles", protect, upload.array("images", 10), async (req, res) => {
   try {
@@ -40,7 +55,7 @@ router.post("/vehicles", protect, upload.array("images", 10), async (req, res) =
 
     let originalOwnerDetails;
     if (!isStaff) {
-      // Auto-fill for regular verified owners
+      // Use the current account contact details for regular sellers.
       originalOwnerDetails = {
         name: sellerDisplayName || req.user.name,
         phone: contactNumber || req.user.phone || '',
@@ -92,15 +107,15 @@ router.post("/vehicles", protect, upload.array("images", 10), async (req, res) =
       fuelType,
       transmission,
       condition,
-      category: category ? (Array.isArray(category) ? category : JSON.parse(category)) : [],
+      category: parseStringList(category, "Category") || [],
       askingPrice,
       isNegotiable: isNegotiable === 'true' || isNegotiable === true,
       title,
       description,
-      seoTags: seoTags ? (Array.isArray(seoTags) ? seoTags : JSON.parse(seoTags)) : [],
+      seoTags: parseStringList(seoTags, "SEO tags") || [],
       contactNumber,
       contactPreference: contactPreference || 'whatsapp',
-      listingType: listingType || (isStaff ? 'staff' : 'user'),
+      listingType: isStaff ? "staff" : "user",
       sellerDisplayName: sellerDisplayName || (!isStaff ? req.user.name : undefined),
       images: images || [],
       location: {
@@ -137,7 +152,7 @@ router.post("/vehicles", protect, upload.array("images", 10), async (req, res) =
       });
     }
 
-    res.status(500).json({ 
+    res.status(error.status || 500).json({
       message: "Internal Server Error during vehicle creation", 
       error: error.message 
     });
@@ -147,21 +162,12 @@ router.post("/vehicles", protect, upload.array("images", 10), async (req, res) =
 /**
  * @route   PUT /api/sales/vehicles/:id
  * @desc    Update an existing vehicle listing for sale
- * @access  Private (Staff/Admin/Superadmin only)
+ * @access  Private (listing owner or authorized staff)
  */
-router.put("/vehicles/:id", protect, upload.array("images", 10), async (req, res) => {
+router.put("/vehicles/:id", protect, requireSaleAccess, upload.array("images", 10), async (req, res) => {
   try {
-    const saleId = req.params.id;
-    const sale = await VehicleSale.findById(saleId);
-    if (!sale) return res.status(404).json({ message: "Vehicle sale not found" });
-
-    // Moderation Override Logic
-    const isOwner = sale.listedBy.toString() === req.user._id.toString();
-    const isMasterAdmin = ["admin", "superadmin", "staff", "subadmin"].includes(req.user.role);
-
-    if (!isOwner && !isMasterAdmin) {
-      return res.status(403).json({ message: "Forbidden: You do not have permission to edit this listing. Staff cannot edit other's listings." });
-    }
+    const sale = req.sale;
+    const isStaff = ["admin", "superadmin", "staff", "subadmin"].includes(req.user.role);
 
     const {
       make, model, year, registrationNumber, vin, mileage, fuelType, transmission,
@@ -179,14 +185,14 @@ router.put("/vehicles/:id", protect, upload.array("images", 10), async (req, res
       }
     }
 
-    let existingImages = [];
-    if (existingImagesStr) {
-      try {
-        existingImages = JSON.parse(existingImagesStr);
-      } catch (e) {}
+    const existingImages = existingImagesStr === undefined
+      ? (sale.images || [])
+      : parseStringList(existingImagesStr, "Existing images");
+    if (existingImages.some(image => !(sale.images || []).includes(image))) {
+      return res.status(400).json({ message: "Existing images must belong to this listing" });
     }
-
-    const newImages = req.files ? req.files.map((file) => file.path) : [];
+    const newImages = req.files ? req.files.map(file => file.path) : [];
+    if (existingImages.length + newImages.length > 10) return res.status(400).json({ message: "At most 10 images are allowed" });
     sale.images = [...existingImages, ...newImages];
 
     if (make) sale.make = make;
@@ -198,15 +204,15 @@ router.put("/vehicles/:id", protect, upload.array("images", 10), async (req, res
     if (fuelType) sale.fuelType = fuelType;
     if (transmission) sale.transmission = transmission;
     if (condition) sale.condition = condition;
-    if (category) sale.category = Array.isArray(category) ? category : JSON.parse(category);
+    if (category !== undefined) sale.category = parseStringList(category, "Category");
     if (askingPrice !== undefined) sale.askingPrice = askingPrice;
     if (isNegotiable !== undefined) sale.isNegotiable = isNegotiable === 'true' || isNegotiable === true;
     if (title) sale.title = title;
     if (description) sale.description = description;
-    if (seoTags) sale.seoTags = Array.isArray(seoTags) ? seoTags : JSON.parse(seoTags);
+    if (seoTags !== undefined) sale.seoTags = parseStringList(seoTags, "SEO tags");
     if (contactNumber) sale.contactNumber = contactNumber;
     if (contactPreference) sale.contactPreference = contactPreference;
-    if (listingType) sale.listingType = listingType;
+    if (isStaff && listingType) sale.listingType = listingType;
     if (sellerDisplayName !== undefined) sale.sellerDisplayName = sellerDisplayName;
     if (status) sale.status = status;
 
@@ -227,7 +233,7 @@ router.put("/vehicles/:id", protect, upload.array("images", 10), async (req, res
       });
     }
 
-    res.status(500).json({ 
+    res.status(error.status || 500).json({
       message: "Internal Server Error during vehicle update", 
       error: error.message 
     });
@@ -237,7 +243,7 @@ router.put("/vehicles/:id", protect, upload.array("images", 10), async (req, res
 /**
  * @route   GET /api/sales/staff/vehicles
  * @desc    Get all active vehicle sales with full details for staff
- * @access  Private (Staff/Admin/Superadmin only)
+ * @access  Private (listing owner or authorized staff)
  */
 router.get("/staff/vehicles", protect, async (req, res) => {
   try {
@@ -271,6 +277,12 @@ router.get("/vehicles", async (req, res) => {
     } = req.query;
     
     let query = { status: { $in: ["Available", "New", "Sold Out"] } };
+
+    const minimum = minPrice === undefined ? undefined : Number(minPrice);
+    const maximum = maxPrice === undefined ? undefined : Number(maxPrice);
+    if ([minimum, maximum].some(value => value !== undefined && (!Number.isFinite(value) || value < 0)) || (minimum !== undefined && maximum !== undefined && minimum > maximum)) {
+      return res.status(400).json({ message: "Invalid sale price range" });
+    }
     
     if (category && category !== 'All') {
       query.category = { $in: category.split(',') };
@@ -300,7 +312,7 @@ router.get("/vehicles", async (req, res) => {
     }
     
     if (search) {
-      const searchRegex = new RegExp(search, 'i');
+      const searchRegex = new RegExp(String(search).replace(/[|\\{}()[\]^$+*?.]/g, "\\$&"), "i");
       query.$or = [
         { title: searchRegex },
         { make: searchRegex },
@@ -310,7 +322,7 @@ router.get("/vehicles", async (req, res) => {
     }
     
     if (location) {
-      const locationRegex = new RegExp(location, 'i');
+      const locationRegex = new RegExp(String(location).replace(/[|\\{}()[\]^$+*?.]/g, "\\$&"), "i");
       if (query.$or) {
         query.$and = [
           { $or: query.$or },
@@ -338,6 +350,7 @@ router.get("/vehicles", async (req, res) => {
  */
 router.get("/vehicles/:id", async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: "Invalid sale listing ID" });
     const sale = await VehicleSale.findById(req.params.id)
       .select("-originalOwnerDetails");
       
@@ -354,9 +367,9 @@ router.get("/vehicles/:id", async (req, res) => {
 /**
  * @route   PUT /api/sales/vehicles/:id/status
  * @desc    Update vehicle sale status
- * @access  Private (Staff/Admin/Superadmin only)
+ * @access  Private (listing owner or authorized staff)
  */
-router.put("/vehicles/:id/status", protect, async (req, res) => {
+router.put("/vehicles/:id/status", protect, requireSaleAccess, async (req, res) => {
   try {
     const { status, finalNegotiatedPrice } = req.body;
     
@@ -364,22 +377,14 @@ router.put("/vehicles/:id/status", protect, async (req, res) => {
       return res.status(400).json({ message: "Invalid status" });
     }
 
-    const sale = await VehicleSale.findById(req.params.id);
-    if (!sale) {
-      return res.status(404).json({ message: "Sale listing not found" });
-    }
-
-    const isOwner = sale.listedBy.toString() === req.user._id.toString();
-    const isMasterAdmin = ["admin", "superadmin", "staff", "subadmin"].includes(req.user.role);
-
-    if (!isOwner && !isMasterAdmin) {
-      return res.status(403).json({ message: "Forbidden: You do not have permission to update this listing's status." });
-    }
+    const sale = req.sale;
 
     sale.status = status;
     
-    // Handle final sale negotiation
-    if (status === 'Sold Out' && finalNegotiatedPrice) {
+    if (finalNegotiatedPrice !== undefined && (!Number.isFinite(Number(finalNegotiatedPrice)) || Number(finalNegotiatedPrice) < 0)) return res.status(400).json({ message: "Invalid agreed sale price" });
+
+    // Record the agreed price without any platform fee.
+    if (status === 'Sold Out' && finalNegotiatedPrice !== undefined) {
       sale.finalNegotiatedPrice = finalNegotiatedPrice;
     }
 
@@ -394,21 +399,11 @@ router.put("/vehicles/:id/status", protect, async (req, res) => {
 /**
  * @route   DELETE /api/sales/vehicles/:id
  * @desc    Delete a vehicle sale listing
- * @access  Private (Staff/Admin/Superadmin only)
+ * @access  Private (listing owner or authorized staff)
  */
-router.delete("/vehicles/:id", protect, async (req, res) => {
+router.delete("/vehicles/:id", protect, requireSaleAccess, async (req, res) => {
   try {
-    const sale = await VehicleSale.findById(req.params.id);
-    if (!sale) {
-      return res.status(404).json({ message: "Sale listing not found" });
-    }
-
-    const isOwner = sale.listedBy.toString() === req.user._id.toString();
-    const isMasterAdmin = ["admin", "superadmin", "staff", "subadmin"].includes(req.user.role);
-
-    if (!isOwner && !isMasterAdmin) {
-      return res.status(403).json({ message: "Forbidden: You do not have permission to delete this listing." });
-    }
+    const sale = req.sale;
 
     await VehicleSale.findByIdAndDelete(req.params.id);
     res.json({ message: "Sale listing deleted successfully" });
