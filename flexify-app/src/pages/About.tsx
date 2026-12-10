@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Shield, Award, TrendingUp, Target, Zap, Clock } from 'lucide-react';
+import { Car, Tag } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { vehicleApi, settingsApi, getImageUrl, type PublicStats, type Founder } from '../api';
 import SEO from '../components/SEO';
 import './StaticPages.css';
@@ -14,24 +15,23 @@ export default function About() {
   }, []);
 
   return (
-    <div className="static-page">
+    <div className="static-page marketplace-page">
       <SEO 
-        title="About Rentify — Sri Lanka's Trusted Vehicle Rental Platform"
-        description="Rentify connects vehicle owners with renters across Sri Lanka. Rental and sales listings with direct contact. Learn about our mission to redefine mobility."
-        keywords="about Rentify, vehicle rental Sri Lanka, peer to peer car rental, trusted vehicle platform, Rentify Sri Lanka mission"
+        title="About Rentify — Free Sri Lankan Vehicle Marketplace"
+        description="Learn how Rentify connects rental owners, renters, vehicle buyers and sellers in Sri Lanka through free listings and direct contact."
+        keywords="about Rentify, vehicle rentals Sri Lanka, buy and sell vehicles Sri Lanka, free vehicle marketplace"
         canonical="/about"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "AboutPage",
           "name": "About Rentify",
-          "description": "Learn about Rentify, Sri Lanka's leading peer-to-peer vehicle rental marketplace",
+          "description": "About Rentify, a free Sri Lankan rental and vehicle-sale marketplace",
           "url": "https://rentify.lk/about",
           "mainEntity": {
             "@type": "Organization",
             "name": "Rentify",
             "url": "https://rentify.lk",
-            "description": "Sri Lanka's premier peer-to-peer vehicle sharing marketplace for vehicle owners, renters, buyers and sellers.",
-            "foundingDate": "2025",
+            "description": "A free Sri Lankan vehicle marketplace where people can rent vehicles and buy or sell vehicles.",
             "areaServed": "Sri Lanka"
           }
         }}
@@ -56,12 +56,10 @@ export default function About() {
         {/* Text Container */}
         <div className="about-hero-content container">
           <h1 className="about-hero-title">
-            Redefining Mobility
+            About Rentify
           </h1>
           <p className="about-hero-subtitle">
-            Rentify is the world's premier peer-to-peer vehicle sharing marketplace. 
-            We empower individuals to monetize their vehicles while providing renters 
-            with unprecedented access to a diverse fleet of cars, trucks, and specialty vehicles.
+            Rentify is a free Sri Lankan vehicle marketplace where people can rent vehicles and buy or sell vehicles. Find a listing, compare the details and contact the owner or seller directly.
           </p>
         </div>
       </section>
@@ -70,55 +68,52 @@ export default function About() {
         {/* Key Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '2rem', marginBottom: '5rem', textAlign: 'center' }}>
           <div className="card" style={{ padding: '2rem', background: 'var(--bg-primary)', border: '1px solid var(--border-color-light)', borderRadius: '16px' }}>
-            <h2 style={{ fontSize: '2.5rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '0.5rem' }}>{stats?.totalActiveVehicles || 0}</h2>
-            <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Active Vehicles</p>
+            <h2 style={{ fontSize: '2.5rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '0.5rem' }}>{stats ? stats.totalActiveVehicles : '—'}</h2>
+            <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Active Rental Listings</p>
           </div>
           <div className="card" style={{ padding: '2rem', background: 'var(--bg-primary)', border: '1px solid var(--border-color-light)', borderRadius: '16px' }}>
-            <h2 style={{ fontSize: '2.5rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '0.5rem' }}>{stats?.totalUsers || 0}</h2>
+            <h2 style={{ fontSize: '2.5rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '0.5rem' }}>{stats ? stats.totalUsers : '—'}</h2>
             <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Registered Users</p>
           </div>
           <div className="card" style={{ padding: '2rem', background: 'var(--bg-primary)', border: '1px solid var(--border-color-light)', borderRadius: '16px' }}>
-            <h2 style={{ fontSize: '2.5rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '0.5rem' }}>{stats?.totalDistricts || 0}</h2>
+            <h2 style={{ fontSize: '2.5rem', color: 'var(--color-primary)', fontWeight: 800, marginBottom: '0.5rem' }}>{stats ? stats.totalDistricts : '—'}</h2>
             <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Districts in Sri Lanka</p>
-          </div>
-          <div className="card" style={{ padding: '2rem', background: 'var(--bg-primary)', border: '1px solid var(--border-color-light)', borderRadius: '16px', position: 'relative' }}>
-            <h2 style={{ fontSize: '2rem', color: 'var(--text-tertiary)', fontWeight: 800, marginBottom: '0.5rem' }}>⭐</h2>
-            <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>User Reviews</p>
-            <span style={{ fontSize: '0.7rem', background: '#fef3c7', color: '#92400e', padding: '2px 8px', borderRadius: '20px', fontWeight: 700, marginTop: '0.5rem', display: 'inline-block' }}>Coming Soon</span>
           </div>
         </div>
 
-        <div className="about-grid" style={{ gap: '4rem', marginBottom: '5rem' }}>
+        <div className="about-grid" style={{ gap: '3rem', marginBottom: '4rem' }}>
           <div className="about-text">
-            <h2 style={{ fontSize: '2rem', color: '#0f172a' }}>Our Mission & Vision</h2>
-            <p style={{ fontSize: '1.1rem', color: '#475569', marginBottom: '1.5rem' }}>
-              At Rentify, our mission is to put the world's vehicles to better use. We envision a future where 
-              car ownership is shared, efficient, and sustainable. By connecting vehicle owners directly with 
-              renters, we're building a community that reduces waste, empowers local economies, and makes travel more accessible.
-            </p>
-            <p style={{ fontSize: '1.1rem', color: '#475569' }}>
-              Whether you need an SUV for a weekend family trip, an exotic car for a special event, or a commercial 
-              truck for heavy lifting, Rentify provides the platform, the trust, and the insurance infrastructure 
-              to make it happen seamlessly.
-            </p>
+            <h2>Why Rentify Exists</h2>
+            <p>Finding a rental vehicle and finding a vehicle to buy are different tasks. Rentify brings both kinds of listings into one place so people in Sri Lanka can compare options and contact the person offering the vehicle.</p>
+            <p>Owners and sellers provide listing details, photos, locations, prices and contact information. Renters and buyers can use those details to decide what to ask about before making an arrangement.</p>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'flex-start' }}>
-               <div style={{ background: '#eff6ff', padding: '1rem', borderRadius: '12px', color: '#1890ff' }}><Target size={28} /></div>
-               <div>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem' }}>Strategic Expansion</h3>
-                  <p style={{ color: '#64748b', lineHeight: 1.6 }}>Continuously expanding our footprint across emerging markets while maintaining rigorous quality controls.</p>
-               </div>
-            </div>
-            <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'flex-start' }}>
-               <div style={{ background: '#f0fdf4', padding: '1rem', borderRadius: '12px', color: '#16a34a' }}><TrendingUp size={28} /></div>
-               <div>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem' }}>Sustainable Growth</h3>
-                  <p style={{ color: '#64748b', lineHeight: 1.6 }}>By prioritizing shared usage, we actively contribute to reducing carbon footprints and parking congestions.</p>
-               </div>
-            </div>
+          <div className="about-text">
+            <h2>Our Role as a Marketplace</h2>
+            <p>Rentify connects people. We do not own the listed vehicles, provide vehicle insurance, collect rental or sale payments, or guarantee a listing's condition or availability.</p>
+            <p>Confirm the vehicle, the other party's authority to offer it, the price, relevant documents and the agreed terms directly. Owners and sellers remain responsible for accurate listings; renters and buyers make their own rental or purchase decisions.</p>
           </div>
         </div>
+        <section aria-labelledby="about-marketplaces" style={{ marginBottom: '4rem' }}>
+          <h2 id="about-marketplaces">Two Ways to Use Rentify</h2>
+          <div className="about-values">
+            <div className="about-value-card">
+              <Car size={30} className="about-value-icon" />
+              <h3>Rental Marketplace</h3>
+              <p>Renters can search rental listings, filter by location and vehicle details, compare owner-set rates and contact the owner. Availability, driver options, deposits and terms are confirmed directly with the owner.</p>
+              <p>Rental owners can register, choose List for Rent, add accurate details, rates, photos and a contact number, then publish and manage their listing from their dashboard.</p>
+              <Link to="/explore">Browse rental vehicles</Link><br />
+              <Link to="/list-vehicle">List a vehicle for rent</Link>
+            </div>
+            <div className="about-value-card">
+              <Tag size={30} className="about-value-icon" />
+              <h3>Buy &amp; Sell Marketplace</h3>
+              <p>Buyers can browse sale listings, compare asking prices, read seller-provided specifications and contact the seller to discuss a viewing, inspection and purchase.</p>
+              <p>Sellers can register, open their dashboard's Sales tab, choose Add Vehicle and publish accurate information, photos, an asking price and contact details. Sellers can edit or remove their listing and respond to buyers directly.</p>
+              <Link to="/buy">Browse vehicles for sale</Link><br />
+              <Link to="/dashboard?tab=sales&openAdd=true">List a vehicle for sale</Link>
+            </div>
+          </div>
+        </section>
 
         {/* ========== FOUNDERS SECTION ========== */}
         {founders.length > 0 && (
@@ -126,7 +121,7 @@ export default function About() {
             <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
               <h2 style={{ fontSize: '2rem', color: '#0f172a', marginBottom: '0.75rem', justifyContent: 'center' }}>Meet Our Founders</h2>
               <p style={{ color: '#64748b', fontSize: '1.1rem', maxWidth: '600px', margin: '0 auto' }}>
-                The visionary leaders behind Rentify, driving innovation in vehicle sharing across Sri Lanka.
+                The founders introduced by the Rentify team.
               </p>
             </div>
             <div className="founders-container">
@@ -154,30 +149,27 @@ export default function About() {
           </div>
         )}
 
-        {/* Global Standards */}
-        <h2 style={{ fontSize: '2rem', color: '#0f172a', textAlign: 'center', marginBottom: '3rem', justifyContent: 'center' }}>Enterprise Standards</h2>
-        <div className="about-values" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '2rem' }}>
-          <div className="about-value-card">
-            <Shield size={32} className="about-value-icon" style={{ color: '#6366f1' }} />
-            <h3 style={{ fontSize: '1.25rem', marginTop: '1rem' }}>Bank-Grade Security</h3>
-            <p>Every digital transaction and personal record is encrypted using AES-256 standards, ensuring total privacy.</p>
+        <section aria-labelledby="about-principles">
+          <h2 id="about-principles">Using the Marketplace</h2>
+          <div className="about-values">
+            <div className="about-value-card">
+              <h3>Free Listings</h3>
+              <p>Rentify does not charge a listing fee. Vehicle prices and rental charges are set by the owner or seller, and arrangements are agreed between the parties.</p>
+            </div>
+            <div className="about-value-card">
+              <h3>Direct Conversations</h3>
+              <p>Use listing contact options to ask questions. Keep a record of the details and terms you agree before proceeding.</p>
+            </div>
+            <div className="about-value-card">
+              <h3>Accurate Information</h3>
+              <p>Keep descriptions, photos, prices and availability up to date. A listing's presence on Rentify is not an endorsement or a vehicle inspection.</p>
+            </div>
+            <div className="about-value-card">
+              <h3>Reporting Concerns</h3>
+              <p>Use Report this Listing on a rental detail page, or visit <Link to="/contact">Contact</Link> for the published support channels. Include the listing URL and your concern.</p>
+            </div>
           </div>
-          <div className="about-value-card">
-            <Award size={32} className="about-value-icon" style={{ color: '#eab308' }} />
-            <h3 style={{ fontSize: '1.25rem', marginTop: '1rem' }}>Identity Verification</h3>
-            <p>Multi-layered identity verification algorithms prevent fraud and keep the community secure.</p>
-          </div>
-          <div className="about-value-card">
-            <Zap size={32} className="about-value-icon" style={{ color: '#f97316' }} />
-            <h3 style={{ fontSize: '1.25rem', marginTop: '1rem' }}>Instant Bookings</h3>
-            <p>Skip the rental counter. Approved renters can book and unlock vehicles instantly on-demand.</p>
-          </div>
-          <div className="about-value-card">
-            <Clock size={32} className="about-value-icon" style={{ color: '#06b6d4' }} />
-            <h3 style={{ fontSize: '1.25rem', marginTop: '1rem' }}>24/7 Support Operations</h3>
-            <p>Our dedicated command center monitors activity and assists users worldwide around the clock.</p>
-          </div>
-        </div>
+        </section>
 
       </section>
     </div>

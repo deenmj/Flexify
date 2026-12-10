@@ -6,6 +6,35 @@
   min-height: 100vh;
 }
 
+/* Readable shared layout for marketplace information and policy pages. */
+.marketplace-page .static-content { padding: 3rem 1.5rem; }
+.marketplace-page .static-content p,
+.marketplace-page .static-content li,
+.marketplace-page .static-content .about-value-card p {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.marketplace-page .static-content h2 { font-size: clamp(1.35rem, 3vw, 2rem); }
+.marketplace-page .static-content h3 { font-size: 1.15rem; }
+.marketplace-page .static-content a {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.marketplace-page .static-content a:focus-visible,
+.marketplace-page .static-content button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 4px;
+}
+.marketplace-page .static-content ol { list-style: decimal; padding-left: 1.5rem; }
+.marketplace-page .founders-container { flex-wrap: wrap; }
+.marketplace-page .founder-description-wrapper { grid-template-rows: 1fr; }
+.marketplace-page .founder-description { padding-top: 0.75rem; }
+@media (max-width: 768px) {
+  .marketplace-page .static-content { padding: 2rem 1rem; }
+  .marketplace-page .founder-card { max-width: 100%; }
+}
+
 @media (max-width: 768px) {
   .static-page {
     padding-bottom: 60px;
