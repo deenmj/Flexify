@@ -36,6 +36,8 @@ const SuperAdminDashboard = lazy(() => import('./pages/SuperAdminDashboard'));
 const About = lazy(() => import('./pages/About'));
 const FAQ = lazy(() => import('./pages/FAQ'));
 const HowItWorks = lazy(() => import('./pages/HowItWorks'));
+const Guides = lazy(() => import('./pages/Guides'));
+const GuideDetail = lazy(() => import('./pages/GuideDetail'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Help = lazy(() => import('./pages/Help'));
 
@@ -161,6 +163,8 @@ export default function App() {
               <Route path="/buy/:id" element={<AppLayout><VehicleSaleDetails /></AppLayout>} />
               <Route path="/vehicles/:id" element={<AppLayout><VehicleDetail /></AppLayout>} />
               <Route path="/about" element={<AppLayout><About /></AppLayout>} />
+              <Route path="/guides" element={<AppLayout><Guides /></AppLayout>} />
+              <Route path="/guides/:slug" element={<AppLayout><GuideDetail /></AppLayout>} />
               <Route path="/how-it-works" element={<AppLayout><HowItWorks /></AppLayout>} />
               <Route path="/faq" element={<AppLayout><FAQ /></AppLayout>} />
               <Route path="/contact" element={<AppLayout><Contact /></AppLayout>} />
