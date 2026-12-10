@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, ChevronLeft, ChevronRight, Shield, Clock, Users, Star, ArrowRight, Car, Truck, Bike, Bus, Compass, Key, ShoppingCart, Activity, MapPin, Tag } from 'lucide-react';
-import { Row, Col } from 'antd';
+import { Row, Col, Modal } from 'antd';
 import { vehicleApi, salesApi, getImageUrl, type Vehicle, type PublicStats } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -59,12 +59,24 @@ export default function Home() {
     }
   };
 
-  const categories = [
+  const TukTukIcon = (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 15V9.5A3.5 3.5 0 0 1 7.5 6h6.2a2.5 2.5 0 0 1 2.4 1.8L17.5 12H19a2 2 0 0 1 2 2v2h-2" />
+      <path d="M4 15h11" />
+      <path d="M11 6v6" />
+      <path d="M4 12h13.5" />
+      <circle cx="7" cy="17" r="2" />
+      <circle cx="17" cy="17" r="2" />
+    </svg>
+  );
+
+  const categories: Array<{ name: string; icon: ReactNode; link?: string; comingSoon?: boolean }> = [
     { name: 'Cars', icon: <Car size={28} strokeWidth={1.2} />, link: '/explore?type=Car' },
     { name: 'SUVs', icon: <Compass size={28} strokeWidth={1.2} />, link: '/explore?type=SUV' },
     { name: 'Vans', icon: <Bus size={28} strokeWidth={1.2} />, link: '/explore?type=Van' },
     { name: 'Trucks', icon: <Truck size={28} strokeWidth={1.2} />, link: '/explore?type=Truck' },
     { name: 'Bikes', icon: <Bike size={28} strokeWidth={1.2} />, link: '/explore?type=Bike' },
+    { name: 'TukTuks', icon: TukTukIcon, comingSoon: true },
   ];
 
   return (
@@ -197,12 +209,31 @@ export default function Home() {
           <p className="section-subtitle text-center">Find the perfect vehicle type for your needs</p>
           <div className="categories-grid">
             {categories.map((cat) => (
-              <Link to={cat.link} key={cat.name} className="category-card-luxury">
-                <div className="category-icon-wrap">
-                  {cat.icon}
-                </div>
-                <h3 className="category-name">{cat.name}</h3>
-              </Link>
+              cat.comingSoon ? (
+                <button
+                  type="button"
+                  key={cat.name}
+                  className="category-card-luxury"
+                  onClick={() => Modal.info({
+                    title: 'Coming Soon',
+                    content: `${cat.name} rentals will be available soon on Rentify.`,
+                    centered: true,
+                    okText: 'OK',
+                  })}
+                >
+                  <div className="category-icon-wrap">
+                    {cat.icon}
+                  </div>
+                  <h3 className="category-name">{cat.name}</h3>
+                </button>
+              ) : (
+                <Link to={cat.link!} key={cat.name} className="category-card-luxury">
+                  <div className="category-icon-wrap">
+                    {cat.icon}
+                  </div>
+                  <h3 className="category-name">{cat.name}</h3>
+                </Link>
+              )
             ))}
           </div>
         </div>
