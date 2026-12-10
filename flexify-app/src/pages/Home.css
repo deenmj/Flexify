@@ -292,13 +292,13 @@
   }
   .hero-search-inner {
     flex-direction: row;
-    padding: 0.3rem 0.35rem 0.3rem 0.95rem;
-    gap: 0.35rem;
+    padding: 0.35rem 0.4rem 0.35rem 1rem;
+    gap: 0.4rem;
     border-radius: 9999px;
     background: #ffffff;
     border: 1.5px solid #0f172a;
     box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
-    min-height: 44px;
+    min-height: 48px;
   }
   .hero-search-inner:focus-within {
     border-color: #000000;
@@ -306,8 +306,8 @@
   }
   .hero-search-icon {
     display: block;
-    width: 17px;
-    height: 17px;
+    width: 19px;
+    height: 19px;
     margin: 0 0.25rem 0 0;
     color: #0f172a;
   }
@@ -315,8 +315,8 @@
     width: auto;
     flex: 1;
     text-align: left;
-    padding: 0.35rem 0.25rem;
-    font-size: 0.82rem;
+    padding: 0.4rem 0.25rem;
+    font-size: 0.88rem;
     color: #334155;
     min-width: 0;
   }
@@ -332,9 +332,9 @@
     align-items: center;
     justify-content: center;
     width: auto;
-    min-height: 32px;
-    padding: 0.3rem 0.85rem !important;
-    font-size: 0.74rem;
+    min-height: 36px;
+    padding: 0.35rem 0.95rem !important;
+    font-size: 0.8rem;
     font-weight: 600;
     border-radius: 9999px !important;
   }
@@ -915,19 +915,19 @@
   }
   .category-card-luxury {
     width: 100%;
-    height: 74px;
-    gap: 0.25rem;
-    border-radius: 12px;
+    height: 84px;
+    gap: 0.35rem;
+    border-radius: 14px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
   }
   .category-icon-wrap svg {
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
   }
   .category-card-luxury .category-name {
-    font-size: 0.7rem;
+    font-size: 0.78rem;
     font-weight: 700;
     text-align: center;
     line-height: 1.15;
@@ -936,13 +936,13 @@
 
   /* Section footer */
   .section-footer {
-    margin-top: 0.625rem;
+    margin-top: 0.75rem;
   }
   .section-footer .btn {
     width: 100%;
-    min-height: 34px;
-    font-size: 0.78rem;
-    padding: 0.45rem 0.875rem;
+    min-height: 40px;
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
     justify-content: center;
   }
 }
@@ -1173,30 +1173,31 @@
     display: none;
   }
   .sale-card-body {
-    padding: 0.5rem;
-    gap: 0.2rem;
+    padding: 0.6rem 0.65rem 0.65rem;
+    gap: 0.25rem;
   }
   .sale-card-title {
-    font-size: 0.78rem;
+    font-size: 0.86rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .sale-card-sub {
-    font-size: 0.68rem;
+    font-size: 0.74rem;
   }
   .sale-card-footer {
-    padding-top: 0.35rem;
+    padding-top: 0.4rem;
   }
   .sale-price-amount {
-    font-size: 0.75rem;
+    font-size: 0.84rem;
     font-weight: 700;
     white-space: nowrap;
   }
   .btn-sale-view {
     width: 100%;
-    padding: 0.45rem 0.875rem;
-    font-size: 0.78rem;
+    min-height: 40px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
     justify-content: center;
   }
 }

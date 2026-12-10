@@ -97,8 +97,8 @@
 
 @media (max-width: 768px) {
   :root {
-    --navbar-height: 52px;
-    --bottom-nav-height: 50px;
+    --navbar-height: 58px;
+    --bottom-nav-height: 56px;
   }
 }
 
