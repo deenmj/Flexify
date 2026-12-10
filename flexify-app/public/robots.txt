@@ -17,6 +17,6 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /google-success
 Disallow: /verify
-Disallow: /api/
+Disallow: /api
 
 Sitemap: https://rentify.lk/sitemap.xml

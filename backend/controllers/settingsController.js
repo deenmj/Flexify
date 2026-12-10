@@ -1,6 +1,7 @@
 import Settings from '../models/Settings.js';
 import cloudinary from '../utils/cloudinary.js';
 import { z } from 'zod';
+import { validImageSignature } from '../utils/imageValidation.js';
 import { publicContact } from '../utils/contactDetails.js';
 
 // @desc    Get website contact details
@@ -83,6 +84,13 @@ export const updateFounders = async (req, res) => {
       return res.status(400).json({ message: 'Invalid founders data' });
     }
 
+    if (!Array.isArray(foundersData) || foundersData.length > 10) {
+      return res.status(400).json({ message: 'Provide at most 10 founders' });
+    }
+    if ((req.files || []).some(file => !validImageSignature(file.buffer, file.mimetype) || !/^image_[0-9]+$/.test(file.fieldname))) {
+      return res.status(400).json({ message: 'Upload valid JPEG, PNG or WebP images' });
+    }
+
     // Helper: upload a buffer to Cloudinary and return the secure URL
     const uploadToCloudinary = (buffer, mimeType) =>
       new Promise((resolve, reject) => {
@@ -90,6 +98,7 @@ export const updateFounders = async (req, res) => {
           {
             folder: 'flexify/founders',
             resource_type: 'image',
+            allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
             transformation: [{ width: 400, height: 400, crop: 'fill', gravity: 'face', quality: 'auto', fetch_format: 'auto' }],
           },
           (error, result) => {

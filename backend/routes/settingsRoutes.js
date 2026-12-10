@@ -1,6 +1,7 @@
 import express from 'express';
 import multer from 'multer';
-import { protect } from '../middleware/authMiddleware.js';
+import { imageFileFilter } from '../utils/imageValidation.js';
+import { protect, isMasterCEO } from '../middleware/authMiddleware.js';
 import {getSocialLinks,updateSocialLinks} from '../controllers/socialController.js';
 import { getContactDetails, updateContactDetails, getFounders, updateFounders, deleteFounder, getMaintenanceMode, toggleMaintenanceMode } from '../controllers/settingsController.js';
 
@@ -18,15 +19,12 @@ router.route('/contact')
 // This prevents route-module-load failures if Cloudinary env vars are missing
 const founderUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) return cb(null, true);
-    cb(new Error('Only image files are allowed'));
-  },
+  limits: { fileSize: 5 * 1024 * 1024, files: 10, fields: 1, fieldSize: 128 * 1024 }, // 5MB
+  fileFilter: imageFileFilter,
 });
 
 router.get('/founders', getFounders);
-router.put('/founders', protect, founderUpload.any(), updateFounders);
+router.put('/founders', protect, isMasterCEO, founderUpload.any(), updateFounders);
 router.delete('/founders/:index', protect, deleteFounder);
 
 // Maintenance Mode

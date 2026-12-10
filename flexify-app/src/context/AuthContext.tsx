@@ -8,7 +8,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   signup: (name: string, email: string, password?: string) => Promise<{ requireOtp?: boolean; email?: string }>;
   verifyOtp: (email: string, otp: string) => Promise<void>;
-  resendOtp: (oldEmail: string, newEmail?: string) => Promise<{ email: string; message: string }>;
+  resendOtp: (oldEmail: string, newEmail?: string, password?: string) => Promise<{ email: string; message: string }>;
   logout: () => void;
   setUserFromToken: (token: string) => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -87,8 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveAuth(data.user, data.token);
   };
 
-  const resendOtp = async (oldEmail: string, newEmail?: string) => {
-    return await authApi.resendOtp(oldEmail, newEmail);
+  const resendOtp = async (oldEmail: string, newEmail?: string, password?: string) => {
+    return await authApi.resendOtp(oldEmail, newEmail, password);
   };
 
   const setUserFromToken = async (tokenStr: string) => {

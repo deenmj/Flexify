@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import sendEmail from "./sendEmail.js";
+import { escapeHtml } from "./escapeHtml.js";
 
 /**
  * Sends an email alert to all users with the role 'subadmin'
@@ -26,22 +27,22 @@ export const sendSubadminAlert = async ({ subject, type, details, linkPath }) =>
                     <h1 style="color: white; margin: 0; font-size: 24px;">Rentify Admin Alert</h1>
                 </div>
                 <div style="padding: 32px; color: #1e293b;">
-                    <h2 style="font-size: 20px; color: #0d9488; margin-top: 0;">New Pending ${type}</h2>
-                    <p style="font-size: 16px; line-height: 1.6;">A new ${type.toLowerCase()} request has been submitted and requires your attention.</p>
+                    <h2 style="font-size: 20px; color: #0d9488; margin-top: 0;">New Pending ${escapeHtml(type)}</h2>
+                    <p style="font-size: 16px; line-height: 1.6;">A new ${escapeHtml(type.toLowerCase())} request has been submitted and requires your attention.</p>
                     
                     <div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; margin: 24px 0;">
                         <h3 style="font-size: 14px; text-transform: uppercase; color: #64748b; margin-top: 0; margin-bottom: 12px; letter-spacing: 0.05em;">Details</h3>
                         <ul style="list-style: none; padding: 0; margin: 0; font-size: 15px;">
                             ${Object.entries(details).map(([key, value]) => `
                                 <li style="margin-bottom: 8px;">
-                                    <strong style="color: #475569;">${key}:</strong> ${value}
+                                    <strong style="color: #475569;">${escapeHtml(key)}:</strong> ${escapeHtml(value)}
                                 </li>
                             `).join('')}
                         </ul>
                     </div>
 
                     <div style="text-align: center; margin-top: 32px;">
-                        <a href="${dashboardUrl}" style="background-color: #0d9488; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; display: inline-block;">Review in Dashboard</a>
+                        <a href="${escapeHtml(dashboardUrl)}" style="background-color: #0d9488; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; display: inline-block;">Review in Dashboard</a>
                     </div>
                 </div>
                 <div style="background-color: #f1f5f9; padding: 16px; text-align: center; font-size: 12px; color: #64748b;">
@@ -94,20 +95,20 @@ export const sendRejectionEmail = async (user, type, reason, comment) => {
                     <h1 style="color: white; margin: 0; font-size: 24px;">Action Required: Rentify</h1>
                 </div>
                 <div style="padding: 32px; color: #1e293b;">
-                    <h2 style="font-size: 20px; color: #ef4444; margin-top: 0;">Your ${type} submission was not approved</h2>
-                    <p style="font-size: 16px; line-height: 1.6;">Hello ${user.name},</p>
-                    <p style="font-size: 16px; line-height: 1.6;">Our moderation team has reviewed your ${type.toLowerCase()} submission and unfortunately, it could not be approved at this time.</p>
+                    <h2 style="font-size: 20px; color: #ef4444; margin-top: 0;">Your ${escapeHtml(type)} submission was not approved</h2>
+                    <p style="font-size: 16px; line-height: 1.6;">Hello ${escapeHtml(user.name)},</p>
+                    <p style="font-size: 16px; line-height: 1.6;">Our moderation team has reviewed your ${escapeHtml(type.toLowerCase())} submission and unfortunately, it could not be approved at this time.</p>
                     
                     <div style="background-color: #fef2f2; padding: 20px; border-radius: 8px; margin: 24px 0; border-left: 4px solid #ef4444;">
                         <h3 style="font-size: 14px; text-transform: uppercase; color: #991b1b; margin-top: 0; margin-bottom: 8px;">Reason for Rejection</h3>
-                        <p style="font-size: 15px; margin-bottom: 0; font-weight: 600; color: #1e293b;">${reason}</p>
-                        ${comment ? `<p style="font-size: 14px; margin-top: 8px; color: #475569; font-style: italic;">"${comment}"</p>` : ''}
+                        <p style="font-size: 15px; margin-bottom: 0; font-weight: 600; color: #1e293b;">${escapeHtml(reason)}</p>
+                        ${comment ? `<p style="font-size: 14px; margin-top: 8px; color: #475569; font-style: italic;">"${escapeHtml(comment)}"</p>` : ''}
                     </div>
 
                     <p style="font-size: 15px; line-height: 1.6;"><strong>Next Steps:</strong> Please address the issue above and resubmit your details for review.</p>
 
                     <div style="text-align: center; margin-top: 32px;">
-                        <a href="${dashboardUrl}" style="background-color: #1e293b; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; display: inline-block;">Go to Resubmit</a>
+                        <a href="${escapeHtml(dashboardUrl)}" style="background-color: #1e293b; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; display: inline-block;">Go to Resubmit</a>
                     </div>
                 </div>
                 <div style="background-color: #f1f5f9; padding: 16px; text-align: center; font-size: 12px; color: #64748b;">
@@ -144,14 +145,14 @@ export const sendApprovalEmail = async (user, type, itemName) => {
                     <h1 style="color: white; margin: 0; font-size: 24px;">Congratulations!</h1>
                 </div>
                 <div style="padding: 32px; color: #1e293b;">
-                    <h2 style="font-size: 20px; color: #10b981; margin-top: 0;">Your ${type} has been approved</h2>
-                    <p style="font-size: 16px; line-height: 1.6;">Hello ${user.name},</p>
-                    <p style="font-size: 16px; line-height: 1.6;">We're happy to inform you that your ${type.toLowerCase()} ${itemName ? `(${itemName}) ` : ''}has been successfully reviewed and approved by our team.</p>
+                    <h2 style="font-size: 20px; color: #10b981; margin-top: 0;">Your ${escapeHtml(type)} has been approved</h2>
+                    <p style="font-size: 16px; line-height: 1.6;">Hello ${escapeHtml(user.name)},</p>
+                    <p style="font-size: 16px; line-height: 1.6;">We're happy to inform you that your ${escapeHtml(type.toLowerCase())} ${itemName ? `(${escapeHtml(itemName)}) ` : ''}has been successfully reviewed and approved by our team.</p>
                     
                     ${type === 'Vehicle' ? '<p style="font-size: 15px; line-height: 1.6;">Your listing is now live and visible to potential renters. Good luck with your first booking!</p>' : ''}
 
                     <div style="text-align: center; margin-top: 32px;">
-                        <a href="${dashboardUrl}" style="background-color: #1e293b; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; display: inline-block;">Go to Dashboard</a>
+                        <a href="${escapeHtml(dashboardUrl)}" style="background-color: #1e293b; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; display: inline-block;">Go to Dashboard</a>
                     </div>
                 </div>
                 <div style="background-color: #f1f5f9; padding: 16px; text-align: center; font-size: 12px; color: #64748b;">
@@ -187,18 +188,18 @@ export const sendBookingUpdateEmail = async (bookingOwner, renter, vehicle, stat
                 </div>
                 <div style="padding: 32px; color: #1e293b;">
                     <p style="font-size: 16px; line-height: 1.6;">Hello,</p>
-                    <p style="font-size: 16px; line-height: 1.6;">This is to notify you that the booking for <strong>${vehicle.title}</strong> has been <strong>${status.toLowerCase()}</strong>.</p>
+                    <p style="font-size: 16px; line-height: 1.6;">This is to notify you that the booking for <strong>${escapeHtml(vehicle.title)}</strong> has been <strong>${escapeHtml(status.toLowerCase())}</strong>.</p>
                     
                     <div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; margin: 24px 0;">
                         <ul style="list-style: none; padding: 0; margin: 0; font-size: 15px;">
-                            <li style="margin-bottom: 8px;"><strong style="color: #475569;">Vehicle:</strong> ${vehicle.title}</li>
-                            <li style="margin-bottom: 8px;"><strong style="color: #475569;">Status:</strong> ${status}</li>
-                            ${reason ? `<li style="margin-bottom: 8px;"><strong style="color: #475569;">Reason:</strong> ${reason}</li>` : ''}
+                            <li style="margin-bottom: 8px;"><strong style="color: #475569;">Vehicle:</strong> ${escapeHtml(vehicle.title)}</li>
+                            <li style="margin-bottom: 8px;"><strong style="color: #475569;">Status:</strong> ${escapeHtml(status)}</li>
+                            ${reason ? `<li style="margin-bottom: 8px;"><strong style="color: #475569;">Reason:</strong> ${escapeHtml(reason)}</li>` : ''}
                         </ul>
                     </div>
 
                     <div style="text-align: center; margin-top: 32px;">
-                        <a href="${dashboardUrl}" style="background-color: #1e293b; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; display: inline-block;">View Dashboard</a>
+                        <a href="${escapeHtml(dashboardUrl)}" style="background-color: #1e293b; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; display: inline-block;">View Dashboard</a>
                     </div>
                 </div>
             </div>
@@ -238,13 +239,13 @@ export const sendNewBookingEmail = async (owner, renterName, vehicleTitle, start
                     <h1 style="color: white; margin: 0; font-size: 24px;">New Booking Request</h1>
                 </div>
                 <div style="padding: 32px; color: #1e293b;">
-                    <p style="font-size: 16px; line-height: 1.6;">Hello <strong>${owner.name}</strong>,</p>
-                    <p style="font-size: 16px; line-height: 1.6;">You have received a new booking request for your vehicle, <strong>${vehicleTitle}</strong>.</p>
+                    <p style="font-size: 16px; line-height: 1.6;">Hello <strong>${escapeHtml(owner.name)}</strong>,</p>
+                    <p style="font-size: 16px; line-height: 1.6;">You have received a new booking request for your vehicle, <strong>${escapeHtml(vehicleTitle)}</strong>.</p>
                     
                     <div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; margin: 24px 0; border: 1px solid #e2e8f0;">
                         <h3 style="font-size: 14px; text-transform: uppercase; color: #64748b; margin-top: 0; margin-bottom: 12px; letter-spacing: 0.05em;">Reservation Details</h3>
                         <ul style="list-style: none; padding: 0; margin: 0; font-size: 15px;">
-                            <li style="margin-bottom: 8px;"><strong style="color: #475569;">Renter:</strong> ${renterName}</li>
+                            <li style="margin-bottom: 8px;"><strong style="color: #475569;">Renter:</strong> ${escapeHtml(renterName)}</li>
                             <li style="margin-bottom: 8px;"><strong style="color: #475569;">Dates:</strong> ${new Date(startDate).toDateString()} - ${new Date(endDate).toDateString()}</li>
                             <li style="margin-bottom: 8px;"><strong style="color: #475569;">Total Amount:</strong> LKR ${totalAmount.toLocaleString()}</li>
                         </ul>
@@ -253,7 +254,7 @@ export const sendNewBookingEmail = async (owner, renterName, vehicleTitle, start
                     <p style="font-size: 15px; line-height: 1.6;">Please review this request in your dashboard to accept or reject it.</p>
 
                     <div style="text-align: center; margin-top: 32px;">
-                        <a href="${dashboardUrl}" style="background-color: #2563eb; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; display: inline-block;">Manage Booking</a>
+                        <a href="${escapeHtml(dashboardUrl)}" style="background-color: #2563eb; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; display: inline-block;">Manage Booking</a>
                     </div>
                 </div>
                 <div style="background-color: #f1f5f9; padding: 16px; text-align: center; font-size: 12px; color: #64748b;">

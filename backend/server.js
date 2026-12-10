@@ -34,9 +34,7 @@ import "./config/passport.js";
 
 import { createServer } from "http";
 import { Server } from "socket.io";
-import jwt from "jsonwebtoken";
-import User from "./models/User.js";
-import Staff from "./models/Staff.js";
+import { authenticateSocket } from "./middleware/socketAuth.js";
 
 // Routes
 import authRoutes from "./routes/auth.js";
@@ -76,34 +74,7 @@ const io = new Server(httpServer, {
 });
 
 // Socket.io Auth & Connection Logic
-io.use(async (socket, next) => {
-  try {
-    const token = socket.handshake.auth.token || socket.handshake.headers.authorization?.split(" ")[1];
-    if (!token) return next(new Error("No token provided"));
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    
-    let user;
-    if (decoded.isStaff) {
-      user = await Staff.findById(decoded.id).select("-password");
-      if (!user) user = await User.findById(decoded.id).select("-password");
-    } else {
-      user = await User.findById(decoded.id).select("-password");
-      if (user && ['staff', 'admin', 'superadmin'].includes(user.role)) {
-        const staffUser = await Staff.findOne({ email: user.email }).select("-password");
-        if (staffUser) user = staffUser;
-      }
-      if (!user) user = await Staff.findById(decoded.id).select("-password");
-    }
-
-    if (!user) return next(new Error("User not found"));
-
-    socket.user = user;
-    next();
-  } catch (err) {
-    next(new Error("Authentication error"));
-  }
-});
+io.use(authenticateSocket);
 
 io.on("connection", (socket) => {
   console.log(`📡 Socket Connected: ${socket.user.name} (${socket.id})`);

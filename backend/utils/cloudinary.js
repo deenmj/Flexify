@@ -1,5 +1,5 @@
 import { v2 as cloudinary } from 'cloudinary';
-import { CloudinaryStorage } from 'multer-storage-cloudinary';
+import { cloudinaryStorage } from './cloudinaryStorage.js';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -9,21 +9,15 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-export const profileStorage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
+export const profileStorage = cloudinaryStorage(cloudinary, {
     folder: 'flexify/profiles',
     allowed_formats: ['jpg', 'png', 'jpeg', 'webp'],
     transformation: [{ width: 400, height: 400, crop: 'fill', quality: 'auto', fetch_format: 'auto' }],
-  },
 });
 
-export const vehicleStorage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
+export const vehicleStorage = cloudinaryStorage(cloudinary, {
     folder: 'flexify/vehicles',
     allowed_formats: ['jpg', 'png', 'jpeg', 'webp'],
-  },
 });
 
 export default cloudinary;

@@ -3,9 +3,6 @@ import express from "express";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import passport from "passport";
-import multer from "multer";
-import path from "path";
-import fs from "fs";
 import crypto from "crypto";
 import rateLimit from "express-rate-limit";
 
@@ -16,6 +13,10 @@ import generateToken from "../utils/generateToken.js";
 import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
+const validEmail = value => typeof value === 'string' && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const otpLimiter = rateLimit({windowMs:15*60*1000,limit:5,standardHeaders:true,legacyHeaders:false,message:{message:'Too many verification attempts. Try again in 15 minutes.'}});
+const resendLimiter = rateLimit({windowMs:15*60*1000,limit:3,standardHeaders:true,legacyHeaders:false,message:{message:'Too many resend requests. Try again in 15 minutes.'}});
+const signupLimiter = rateLimit({windowMs:60*60*1000,limit:10,standardHeaders:true,legacyHeaders:false,message:{message:'Too many signup attempts. Try again later.'}});
 
 /* =========================================================
    RATE LIMITERS
@@ -40,8 +41,8 @@ const forgotPasswordLimiter = rateLimit({
    PASSWORD VALIDATION HELPER
 ========================================================= */
 function validatePassword(password) {
-  if (!password || password.length < 8) {
-    return "Password must be at least 8 characters long.";
+  if (typeof password !== "string" || password.length < 8 || password.length > 128) {
+    return "Password must be between 8 and 128 characters long.";
   }
   if (!/[A-Z]/.test(password)) {
     return "Password must contain at least one uppercase letter.";
@@ -56,26 +57,11 @@ function validatePassword(password) {
 }
 
 /* =========================================================
-   MULTER SETUP (avatars)
-========================================================= */
-const avatarsDir = path.join(process.cwd(), "uploads", "avatars");
-if (!fs.existsSync(avatarsDir)) fs.mkdirSync(avatarsDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination(req, file, cb) { cb(null, avatarsDir); },
-  filename(req, file, cb) {
-    const ext = path.extname(file.originalname);
-    const base = path.basename(file.originalname, ext).replace(/\s+/g, "_");
-    cb(null, `${base}-${Date.now()}${ext}`);
-  },
-});
-const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
-
-/* =========================================================
    SIGNUP
 ========================================================= */
-router.post("/signup", async (req, res) => {
+router.post("/signup", signupLimiter, async (req, res) => {
   const { name, email, password } = req.body;
+  if (typeof name !== "string" || !name.trim() || name.length > 100 || !validEmail(email)) return res.status(400).json({message:"Enter a valid name and email"});
 
   // Server-side password validation
   const passwordError = validatePassword(password);
@@ -89,7 +75,7 @@ router.post("/signup", async (req, res) => {
       return res.status(400).json({ message: "Email already registered" });
     }
 
-    const otpCode = Math.floor(1000 + Math.random() * 9000).toString();
+    const otpCode = crypto.randomInt(1000, 10000).toString();
     const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 mins
 
     const user = await User.create({
@@ -132,15 +118,17 @@ router.post("/signup", async (req, res) => {
 /* =========================================================
    VERIFY OTP
 ========================================================= */
-router.post("/verify-otp", async (req, res) => {
+router.post("/verify-otp", otpLimiter, async (req, res) => {
   const { email, otp } = req.body;
+  if (!validEmail(email) || typeof otp !== "string" || !/^\d{4}$/.test(otp)) return res.status(400).json({message:"Enter a valid email and four-digit code"});
   try {
     const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) return res.status(404).json({ message: "User not found" });
 
+    if (["blocked", "deleted"].includes(user.status)) return res.status(403).json({message:"Account suspended"});
     if (user.verified) return res.status(400).json({ message: "User already verified" });
     if (user.otpCode !== otp) return res.status(400).json({ message: "Invalid OTP code" });
-    if (new Date() > user.otpExpires) return res.status(400).json({ message: "OTP has expired" });
+    if (!user.otpExpires || !Number.isFinite(new Date(user.otpExpires).getTime()) || new Date() > user.otpExpires) return res.status(400).json({ message: "OTP has expired" });
 
     user.verified = true;
     user.otpCode = undefined;
@@ -165,22 +153,25 @@ router.post("/verify-otp", async (req, res) => {
 /* =========================================================
    RESEND OTP / UPDATE EMAIL
 ========================================================= */
-router.post("/resend-otp", async (req, res) => {
-  const { oldEmail, newEmail } = req.body;
+router.post("/resend-otp", resendLimiter, async (req, res) => {
+  const { oldEmail, newEmail, password } = req.body;
+  if (!validEmail(oldEmail) || (newEmail !== undefined && !validEmail(newEmail))) return res.status(400).json({message:"Enter a valid email"});
   try {
     const targetEmail = oldEmail.toLowerCase();
     const user = await User.findOne({ email: targetEmail });
     if (!user) return res.status(404).json({ message: "User not found" });
 
+    if (["blocked", "deleted"].includes(user.status)) return res.status(403).json({message:"Account suspended"});
     if (user.verified) return res.status(400).json({ message: "User is already verified" });
 
     if (newEmail && newEmail.toLowerCase() !== targetEmail) {
+      if (typeof password !== "string" || password.length > 128 || !user.password || !await bcrypt.compare(password, user.password)) return res.status(403).json({message:"Password required to change signup email"});
       const exists = await User.findOne({ email: newEmail.toLowerCase() });
       if (exists) return res.status(400).json({ message: "New email is already in use" });
       user.email = newEmail.toLowerCase();
     }
 
-    const otpCode = Math.floor(1000 + Math.random() * 9000).toString();
+    const otpCode = crypto.randomInt(1000, 10000).toString();
     user.otpCode = otpCode;
     user.otpExpires = new Date(Date.now() + 10 * 60 * 1000);
     await user.save();
@@ -211,6 +202,7 @@ router.post("/resend-otp", async (req, res) => {
 ========================================================= */
 router.post("/login", loginLimiter, async (req, res, next) => {
   const { email, password } = req.body;
+  if (!validEmail(email) || typeof password !== "string" || password.length > 128) return res.status(400).json({message:"Invalid email or password"});
 
   try {
     // IMPORTANT: Check Staff collection FIRST.
@@ -241,7 +233,7 @@ router.post("/login", loginLimiter, async (req, res, next) => {
     }
 
     // Block suspended/banned users from logging in
-    if (user.status === "blocked") {
+    if (["blocked", "deleted"].includes(user.status)) {
       return res.status(403).json({
         message: "Your account has been suspended. Please contact support for assistance.",
       });
@@ -349,7 +341,7 @@ router.get(
     if (!frontendUrl.startsWith("http")) frontendUrl = "https://" + frontendUrl;
 
     // Block suspended/banned users from logging in via Google
-    if (req.user.status === "blocked") {
+    if (["blocked", "deleted"].includes(req.user.status)) {
       return res.redirect(`${frontendUrl}/auth?error=account_suspended`);
     }
 
@@ -365,6 +357,7 @@ router.get(
 ========================================================= */
 router.post("/forgot-password", forgotPasswordLimiter, async (req, res) => {
   const { email } = req.body;
+  if (!validEmail(email)) return res.status(400).json({message:"Enter a valid email"});
   try {
     let user = await Staff.findOne({ email: email.toLowerCase() });
     if (!user) user = await User.findOne({ email: email.toLowerCase() });

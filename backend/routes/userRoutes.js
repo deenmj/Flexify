@@ -1,5 +1,6 @@
 import express from "express";
 import multer from "multer";
+import { imageFileFilter } from "../utils/imageValidation.js";
 import User from "../models/User.js";
 import Staff from "../models/Staff.js";
 import Vehicle from "../models/Vehicle.js";
@@ -14,6 +15,7 @@ const router = express.Router();
 
 const profileUpload = multer({
   storage: profileStorage,
+  fileFilter: imageFileFilter,
   limits: { fileSize: 5 * 1024 * 1024 },
 });
 

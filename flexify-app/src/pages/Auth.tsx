@@ -104,7 +104,7 @@ export default function Auth() {
     try {
       if (isEditingEmail) {
         if (!newEmail) return setError('Please enter a new email');
-        const resp = await resendOtp(signupEmail, newEmail);
+        const resp = await resendOtp(signupEmail, newEmail, password);
         setSignupEmail(resp.email);
         setIsEditingEmail(false);
       } else {

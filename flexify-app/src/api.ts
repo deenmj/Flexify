@@ -411,10 +411,10 @@ export const authApi = {
       body: JSON.stringify({ email, otp }),
     }),
 
-  resendOtp: (oldEmail: string, newEmail?: string) =>
+  resendOtp: (oldEmail: string, newEmail?: string, password?: string) =>
     apiFetch<{ message: string; email: string }>('/auth/resend-otp', {
       method: 'POST',
-      body: JSON.stringify({ oldEmail, newEmail }),
+      body: JSON.stringify({ oldEmail, newEmail, password }),
     }),
 
   me: () => apiFetch<User>('/auth/me'),

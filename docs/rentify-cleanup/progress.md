@@ -24,9 +24,14 @@ Updated: 2026-12-10.
 | 18 — Social settings | Complete | phase-18.md; PR #92; role/persistence/footer checks |
 | 19 — Guides | Complete | phase-19.md; PR #93; nine article routes |
 | 20 — SEO | Complete | phase-20.md; public/private metadata and API header checks |
-| 21–29 | Pending | Original phase ordering in phase-01-audit.md |
+| 21 — Sitemap | Complete | phase-21.md; public routes, guides, eligible listings and XML tests |
+| 22 — Robots | Complete | phase-22.md; private route exclusions and sitemap URL |
+| 23 — AdSense preparation | Complete (application preparation) | phase-23.md; live owner checks remain |
+| 24 — AdSense configuration | Complete (no publisher ID supplied) | phase-24.md; future configuration documented; no ads enabled |
+| 25 — Security review/fixes | Complete (application review) | phase-25.md; auth, sockets, uploads, HTML, secrets and dependency audit |
+| 26–29 | Pending | Testing, final cleanup, hosting configuration and final verification |
 
-Current verification: 56 isolated API/model/helper tests pass; 73 backend JavaScript
+Current verification: 77 isolated API/model/helper tests pass; 80 backend JavaScript
 files pass syntax checks; frontend production build passes; changed diff has no
 whitespace errors. The large vendor-chunk warning remains. Existing baseline
 TypeScript failures are not claimed fixed.
@@ -65,5 +70,9 @@ listing metadata, missing listings and mobile information pages. Tests never sen
 real email or change production settings. Live email needs a real configured
 support inbox and Brevo sender/key. SEO remains JavaScript-rendered, with generic
 HTML fallback metadata; HTTP status/prerendering and production crawler behavior
-are not certified. Sitemap/robots are Phases 21–22; broader security/live tests,
-environment review and final deployment verification remain later phases.
+are not certified. Sitemap/robots were subsequently completed in Phases 21–22. AdSense preparation
+and future configuration are documented in Phases 23–24; no ads or submission are
+enabled. Phase 25 fixes auth/socket/upload/email security findings, removes tracked
+private environment configuration and updates dependencies. Both full npm audits
+report zero advisories. Live tests, hosting configuration, review/rotation of any
+real historical credentials and final deployment verification remain later work.

@@ -1,4 +1,5 @@
 import multer from "multer";
+import { imageFileFilter } from "./imageValidation.js";
 import { vehicleStorage } from "./cloudinary.js";
 
 // Cloudinary storage for vehicles
@@ -7,11 +8,5 @@ export const upload = multer({
   limits: {
     fileSize: 1024 * 1024 * 10, // 10MB limit
   },
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith("image/")) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only images are allowed!"), false);
-    }
-  },
+  fileFilter: imageFileFilter,
 });
