@@ -3,15 +3,6 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { accountTransform } from "../utils/publicAccount.js";
 
-const subscriptionSchema = new mongoose.Schema({
-  tier: { type: String, enum: ['FREE', 'STANDARD', 'PRO'], default: 'FREE' },
-  status: { type: String, enum: ['free', 'active', 'expired'], default: 'free' },
-  startDate: { type: Date, default: Date.now },
-  endDate: { type: Date, default: null },
-  gracePeriodEnd: { type: Date, default: null },
-  notifiedGraceEnd: { type: Boolean, default: false },
-}, { _id: false });
-
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },

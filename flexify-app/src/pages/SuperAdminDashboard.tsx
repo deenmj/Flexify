@@ -32,7 +32,6 @@ export default function SuperAdminDashboard() {
   const [allUsers, setAllUsers] = useState<User[]>([]);
   const [allVehicles, setAllVehicles] = useState<Vehicle[]>([]);
   const [allBookings, setAllBookings] = useState<Booking[]>([]);
-  const [pendingPayments, setPendingPayments] = useState<any[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as any) || 'overview';
   const [tab, setTab] = useState<'overview' | 'users' | 'vehicles' | 'bookings' | 'bank-settings' | 'site-settings' | 'feedback' | 'financials' | 'staff-management' | 'platform-settings'>(initialTab);
@@ -107,15 +106,13 @@ export default function SuperAdminDashboard() {
       adminApi.getAllUsers().catch(() => []),
       adminApi.getAllVehicles().catch(() => []),
       adminApi.getAuditLogs(1, 15).catch(() => ({ logs: [] })),
-      adminApi.getPendingPayments().catch(() => []),
       superAdminApi.getFinancials().catch(() => null),
       superAdminApi.getStaff().catch(() => [])
-    ]).then(([s, u, v, logs, p, f, st]) => {
+    ]).then(([s, u, v, logs, f, st]) => {
       if (s) setStats(s);
       setAllUsers(u);
       setAllVehicles(v);
       if (logs?.logs) setAuditLogs(logs.logs);
-      setPendingPayments(p);
       setFinancials(f);
       setStaffData(st);
     }).finally(() => setLoading(false));
@@ -421,24 +418,6 @@ export default function SuperAdminDashboard() {
         <Tag color={colors[u.role] || 'blue'}>{u.role.toUpperCase()}</Tag>
       </Space>
     );
-  };
-
-  const handleVerifyPayment = async (paymentId: string, status: 'approved' | 'rejected') => {
-    let reason = '';
-    if (status === 'rejected') {
-      reason = window.prompt('Enter rejection reason:') || 'Payment details incorrect';
-    }
-
-    try {
-      const res = await adminApi.verifyPayment(paymentId, status, reason);
-      setPendingPayments(prev => prev.filter(p => p._id !== paymentId));
-      alert(res.message);
-      // Refresh users since subscription might have updated
-      const u = await adminApi.getAllUsers();
-      setAllUsers(u);
-    } catch (err: any) {
-      alert(err.message);
-    }
   };
 
   const handleLogout = () => {

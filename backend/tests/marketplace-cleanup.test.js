@@ -6,6 +6,10 @@ import mongoose from 'mongoose';
 import User from '../models/User.js';
 import Staff from '../models/Staff.js';
 import VehicleSale from '../models/VehicleSale.js';
+import Vehicle from '../models/Vehicle.js';
+import VehicleMake from '../models/VehicleMake.js';
+import VehicleModel from '../models/VehicleModel.js';
+import vehicleRoutes from '../routes/vehicleRoutes.js';
 import adminRoutes from '../routes/adminRoutes.js';
 import subadminRoutes from '../routes/subadminRoutes.js';
 import salesRoutes from '../routes/salesRoutes.js';
@@ -29,14 +33,15 @@ before(async () => {
   app.use('/api/admin', adminRoutes);
   app.use('/api/subadmin', subadminRoutes);
   app.use('/api/sales', salesRoutes);
+  app.use('/api/vehicles', vehicleRoutes);
   app.use((_req, res) => res.sendStatus(404));
   server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
 });
 after(async () => { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });
-function authenticate(t, role = 'user') {
-  t.mock.method(User, 'findById', () => query({ ...user, role }));
+function authenticate(t, role = 'user', extra = {}) {
+  t.mock.method(User, 'findById', () => query({ ...user, role, ...extra }));
   t.mock.method(Staff, 'findById', () => query(null));
   t.mock.method(Staff, 'findOne', () => query(null));
 }
@@ -98,4 +103,42 @@ test('seller can update, mark sold and delete their own listing', async t => {
   assert.equal(status.status, 200);
   const deletion = await fetch(base + `/api/sales/vehicles/${saleId}`, { method: 'DELETE', headers: auth });
   assert.equal(deletion.status, 200);
+});
+
+test('removed plan update endpoint returns 404 to an administrator', async t => {
+  authenticate(t, 'superadmin');
+  const response = await fetch(base + `/api/admin/users/${otherId}/subscription`, { method: 'PATCH', headers: auth, body: JSON.stringify({ tier: 'PRO' }) });
+  assert.equal(response.status, 404);
+});
+
+test('expired legacy plan cannot block rental publication or change owner rental prices', async t => {
+  authenticate(t, 'owner', { subscription: { tier: 'PRO', status: 'expired', endDate: '2000-01-01', gracePeriodEnd: '2000-01-02' } });
+  t.mock.method(VehicleMake, 'findOne', async () => ({ _id: new mongoose.Types.ObjectId(), name: 'Toyota' }));
+  t.mock.method(VehicleModel, 'findOne', async () => ({ name: 'Aqua' }));
+  t.mock.method(Vehicle, 'create', async data => { const rental = new Vehicle(data); await rental.validate(); return rental; });
+  const response = await fetch(base + '/api/vehicles', { method: 'POST', headers: auth, body: JSON.stringify({ title: 'Free rental listing', make: 'Toyota', model: 'Aqua', year: 2020, pricePerDay: 8000, pricePerWeek: 50000, pricePerMonth: 190000, driverOption: 'both', driverPricePerDay: 2000, extraKmPrice: 75, kmLimitPerDay: 100, transmission: 'Automatic', fuelType: 'Hybrid', seats: 5, mobileNumber: '0770000000' }) });
+  assert.equal(response.status, 201);
+  const rental = await response.json();
+  assert.equal(rental.status, 'active');
+  for (const [field, expected] of Object.entries({ pricePerDay: 8000, pricePerWeek: 50000, pricePerMonth: 190000, driverPricePerDay: 2000, extraKmPrice: 75 })) assert.equal(rental[field], expected);
+});
+
+test('public rental search uses account status rather than historical plan fields', async t => {
+  const accountFilters = [];
+  t.mock.method(User, 'find', filter => { accountFilters.push(filter); return { distinct: async () => [userId] }; });
+  t.mock.method(Staff, 'find', filter => { accountFilters.push(filter); return { distinct: async () => [] }; });
+  const rental = { _id: saleId, title: 'Rental', pricePerDay: 8000 };
+  t.mock.method(Vehicle, 'aggregate', async pipeline => {
+    assert.equal(JSON.stringify(pipeline).includes('subscription'), false);
+    assert.equal(pipeline[0].$match.status, 'active');
+    assert.equal(pipeline[0].$match.district, 'Colombo');
+    assert.equal(pipeline[0].$match.pricePerDay.$gte, 7000);
+    return [rental];
+  });
+  t.mock.method(Vehicle, 'countDocuments', async () => 1);
+  const response = await fetch(base + '/api/vehicles?district=Colombo&minPrice=7000');
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).vehicles.length, 1);
+  assert.equal(accountFilters.length, 2);
+  for (const filter of accountFilters) assert.deepEqual(filter.status, { $nin: ['blocked', 'deleted'] });
 });

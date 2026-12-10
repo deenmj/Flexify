@@ -534,18 +534,6 @@ export const updateUserRole = async (req, res) => {
     const oldRole = user.role;
     user.role = role;
 
-    // Staff and admins currently receive an unlimited plan (removed in Phase 3).
-    if (role === "staff" || role === "admin") {
-      // Grant free PRO subscription (unlimited vehicle listings, no expiry)
-      user.subscription = {
-        tier: "PRO",
-        status: "active",
-        startDate: new Date(),
-        endDate: null, // Never expires for staff
-        gracePeriodEnd: null,
-      };
-    }
-
     await user.save();
 
     // AUDIT LOG
@@ -763,46 +751,6 @@ export const getAuditLogs = async (req, res) => {
 };
 
 /**
- * Update user subscription (superadmin manual update)
- */
-export const updateUserSubscription = async (req, res) => {
-  try {
-    const { tier, status, endDate } = req.body;
-    let user = await Staff.findById(req.params.id);
-    if (!user) user = await User.findById(req.params.id);
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    const oldSub = { ...user.subscription };
-    
-    if (tier) user.subscription.tier = tier;
-    if (status) user.subscription.status = status;
-    if (endDate !== undefined) user.subscription.endDate = endDate;
-    
-    // Auto-update status to active if an end date in the future is set manually
-    if (endDate && new Date(endDate) > new Date() && user.subscription.status === 'expired') {
-      user.subscription.status = 'active';
-    }
-    
-    await user.save();
-
-    // AUDIT LOG
-    logAdminAction(req, "subscription_update", user._id, {
-      oldSubscription: oldSub,
-      newSubscription: {
-        tier: user.subscription.tier,
-        status: user.subscription.status,
-        endDate: user.subscription.endDate
-      }
-    });
-
-    res.json({ message: "User subscription updated", user });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-
-/**
  * Get all vehicles belonging to a specific user (admin)
  */
 export const getUserVehicles = async (req, res) => {
@@ -818,7 +766,7 @@ export const getUserVehicles = async (req, res) => {
 
 /**
  * Admin: Create a vehicle on behalf of a specific user account
- * Bypasses all subscription limits, vehicle is immediately active.
+ * Publishes a free rental listing on behalf of an account.
  */
 export const createVehicleForUser = async (req, res) => {
   try {
@@ -844,8 +792,7 @@ export const createVehicleForUser = async (req, res) => {
     // If the target is a plain user, promote to owner role automatically
     if (targetUser.role === "user") {
       await User.findByIdAndUpdate(targetUserId, {
-        role: "owner",
-        subscription: { tier: 'FREE', status: 'free', startDate: new Date(), endDate: null }
+        role: "owner"
       });
     }
 

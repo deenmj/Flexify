@@ -10,7 +10,6 @@ import {
   getAllVehicles,
   getAllBookings,
   getAuditLogs,
-  updateUserSubscription,
   deleteVehicle,
   cancelBooking,
   getUserVehicles,
@@ -30,7 +29,6 @@ router.get("/users", protect, requireAdmin, getAllUsers);
 router.put("/users/:id", protect, requireAdmin, updateUserInfo);
 router.patch("/users/:id/role", protect, requireAdmin, updateUserRole);
 router.patch("/users/:id/status", protect, requireAdmin, updateUserStatus);
-router.patch("/users/:id/subscription", protect, requireAdmin, updateUserSubscription);
 
 // User vehicle management (admin)
 router.get("/users/:id/vehicles", protect, requireAdmin, getUserVehicles);

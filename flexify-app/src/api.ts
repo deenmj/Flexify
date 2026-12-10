@@ -77,12 +77,6 @@ export interface User {
   provider?: string;
   status?: string;
   createdAt?: string;
-  subscription?: {
-    tier: 'FREE' | 'STANDARD' | 'PRO';
-    status: 'free' | 'active' | 'expired';
-    startDate: string;
-    endDate: string | null;
-  };
   wishlistSales?: string[]; // Deprecated, will be replaced
   rentWishlist?: string[];
   saleWishlist?: string[];
@@ -221,7 +215,7 @@ export interface NotificationItem {
   user: string;
   title: string;
   message: string;
-  type: 'booking_request' | 'booking_update' | 'subscription' | 'system';
+  type: 'booking_request' | 'booking_update' | 'system';
   relatedId?: string;
   isRead: boolean;
   createdAt: string;
@@ -563,13 +557,6 @@ export const adminApi = {
   getAuditLogs: (page: number = 1, limit: number = 20) =>
     apiFetch<AuditLogResponse>(`/admin/audit-logs?page=${page}&limit=${limit}`),
 
-  getPendingPayments: () => apiFetch<any[]>('/admin/payments/pending'),
-
-  verifyPayment: (paymentId: string, status: 'approved' | 'rejected', rejectionReason?: string) =>
-    apiFetch<{ message: string }>(`/admin/payments/verify`, {
-      method: 'POST',
-      body: JSON.stringify({ paymentId, status, rejectionReason }),
-    }),
 
   // User vehicle management
   getUserVehicles: (userId: string) =>
@@ -747,31 +734,6 @@ export const userApi = {
       method: 'PUT',
       body: JSON.stringify({ approve }),
     }),
-};
-
-// =================== OWNER / SUBSCRIPTIONS ===================
-export const ownerApi = {
-  getSubscription: () =>
-    apiFetch<{ subscription: User['subscription'] }>('/auth/me').then(res => res.subscription),
-
-  initiateSubscription: (formData: FormData) =>
-    fetch(`${API_BASE_URL}/owner/subscribe`, {
-      method: 'POST',
-      headers: authHeadersOnly(),
-      body: formData,
-    }).then(async (res) => {
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Subscription failed');
-      return data;
-    }),
-
-  getPayHereParams: (tier: string, duration: string, amount: number) =>
-    apiFetch<any>('/owner/payhere-params', {
-      method: 'POST',
-      body: JSON.stringify({ tier, duration, amount })
-    }),
-
-  getStats: () => apiFetch<any>('/owner/stats')
 };
 
 // =================== BANK DETAILS ===================
