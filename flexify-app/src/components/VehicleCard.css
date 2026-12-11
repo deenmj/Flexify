@@ -401,15 +401,6 @@
     gap: 0.22rem;
   }
 
-  /* ── BUY / SALE CARDS on mobile: minimal Marketplace card (Title, Year, Price, Share, Heart) ── */
-  .sale-vehicle-card .shared-vehicle-tags-row,
-  .sale-vehicle-card .shared-vehicle-specs,
-  .sale-vehicle-card .shared-vehicle-location,
-  .sale-vehicle-card .driver-price-note,
-  .sale-vehicle-card .shared-vehicle-model-name {
-    display: none;
-  }
-
   /* ── RENTAL CARDS on mobile: show Transmission, Driver Option, Title, Seats, km/day, Location, Price ── */
   .rental-vehicle-card .shared-vehicle-clicks,
   .rental-vehicle-card .driver-price-note,
