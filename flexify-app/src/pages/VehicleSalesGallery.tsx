@@ -344,7 +344,7 @@ export default function VehicleSalesGallery() {
                 return (
                   <Col xs={12} sm={12} md={8} lg={6} key={vehicle._id}>
                     <div className="shared-vehicle-card-link" onClick={() => navigate(`/buy/${vehicle._id}`)} style={{ cursor: 'pointer' }}>
-                      <div className="shared-vehicle-card card rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 relative">
+                      <div className="shared-vehicle-card sale-vehicle-card card rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 relative">
                         <div className="shared-vehicle-img-wrap">
                           <img 
                             src={primaryImage} 

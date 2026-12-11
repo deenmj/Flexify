@@ -82,7 +82,7 @@ export default function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
 
   return (
     <Link to={`/vehicles/${getVehicleSlug(vehicle)}`} className="shared-vehicle-card-link">
-      <div className="shared-vehicle-card card rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 relative">
+      <div className="shared-vehicle-card rental-vehicle-card card rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 relative">
         <div className="shared-vehicle-img-wrap">
           <img
             src={getOptimizedImageUrl(vehicle.photos?.[0], 400, 300)}
@@ -132,11 +132,6 @@ export default function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
               </div>
             ) : null}
           </div>
-
-          <p className="shared-vehicle-model">
-            <span className="shared-vehicle-model-name">{vehicle.make} {vehicle.model}{vehicle.year ? ' · ' : ''}</span>
-            {vehicle.year || ''}
-          </p>
 
           <div className="shared-vehicle-specs">
             {!isBike && (
