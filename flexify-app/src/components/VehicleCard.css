@@ -401,16 +401,56 @@
     gap: 0.22rem;
   }
 
-  /* Marketplace-style mobile view: keep ONLY Title, Year, Price, Share & Heart */
-  .shared-vehicle-tags-row,
-  .v-card-tag.v-wedding,
-  .shared-vehicle-rating,
-  .shared-vehicle-specs,
-  .shared-vehicle-location,
-  .shared-vehicle-clicks,
-  .driver-price-note,
-  .shared-vehicle-model-name {
+  /* ── RENTAL CARDS on mobile: show Transmission, Driver Option, Title, Seats, km/day, Location, Price ── */
+  .rental-vehicle-card .shared-vehicle-clicks,
+  .rental-vehicle-card .driver-price-note,
+  .rental-vehicle-card .shared-vehicle-rating,
+  .rental-vehicle-card .v-card-tag.v-wedding {
     display: none;
+  }
+
+  .rental-vehicle-card .shared-vehicle-tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    min-height: 0;
+    margin-bottom: 2px;
+  }
+
+  .rental-vehicle-card .v-card-tag {
+    font-size: 9px;
+    padding: 2px 5px;
+    border-radius: 5px;
+    line-height: 1.2;
+  }
+
+  .rental-vehicle-card .shared-vehicle-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.68rem;
+    min-height: 0;
+    margin-top: 2px;
+    color: var(--text-secondary, #475569);
+  }
+
+  .rental-vehicle-card .shared-vehicle-specs svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .rental-vehicle-card .shared-vehicle-location {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.68rem;
+    margin-top: 2px;
+    color: var(--text-secondary, #475569);
+  }
+
+  .rental-vehicle-card .shared-vehicle-location svg {
+    width: 11px;
+    height: 11px;
   }
 
   .shared-vehicle-title-row {

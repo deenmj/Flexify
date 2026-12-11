@@ -3,8 +3,8 @@ import { Row, Col, Typography, Spin, Result, Button, message, Input, Select, Dra
 import { useNavigate } from 'react-router-dom';
 import { salesApi, userApi, getImageUrl } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { Heart, Share2, Activity, Fuel, SlidersHorizontal, Search, MapPin } from 'lucide-react';
-import '../components/VehicleCard.css';
+import { SlidersHorizontal, Search } from 'lucide-react';
+import SaleVehicleCard from '../components/SaleVehicleCard';
 import SEO from '../components/SEO';
 import {Link} from 'react-router-dom';
 import './Explore.css';
@@ -327,99 +327,17 @@ export default function VehicleSalesGallery() {
             <>
               <p className="results-count">{sales.length} vehicles found for sale</p>
               <Row gutter={[10, 10]} className="sales-results-row">
-              {sales.map((vehicle) => {
-                const primaryImage = vehicle.images && vehicle.images.length > 0 ? getImageUrl(vehicle.images[0]) : getImageUrl();
-                
-                let badgeText = null;
-                let badgeColor = '';
-                const isSoldOut = vehicle.status === 'Sold Out';
-                if (isSoldOut) {
-                  badgeText = 'SOLD OUT';
-                  badgeColor = '#ef4444';
-                } else if (vehicle.status === 'New') {
-                  badgeText = 'NEW ARRIVAL';
-                  badgeColor = '#10b981';
-                }
-
-                return (
-                  <Col xs={12} sm={12} md={8} lg={6} key={vehicle._id}>
-                    <div className="shared-vehicle-card-link" onClick={() => navigate(`/buy/${vehicle._id}`)} style={{ cursor: 'pointer' }}>
-                      <div className="shared-vehicle-card card rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 relative">
-                        <div className="shared-vehicle-img-wrap">
-                          <img 
-                            src={primaryImage} 
-                            alt={`${vehicle.make} ${vehicle.model}`} 
-                            loading="lazy"
-                            className="shared-vehicle-img"
-                          />
-                          
-                          <button 
-                            onClick={(e) => handleToggleWishlist(e, vehicle._id)}
-                            className="v-card-heart-btn"
-                            aria-label={isVehicleSaved(vehicle._id) ? 'Remove from saved' : 'Save vehicle'}
-                          >
-                            {isVehicleSaved(vehicle._id) ? (
-                              <Heart size={16} color="#ef4444" fill="#ef4444" />
-                            ) : (
-                              <Heart size={16} color="#475569" />
-                            )}
-                          </button>
-
-                          {badgeText && (
-                            <div
-                              className={`v-card-status-badge ${isSoldOut ? 'v-card-status-badge--sold' : 'v-card-status-badge--new'}`}
-                              style={{ backgroundColor: badgeColor }}
-                            >
-                              {badgeText}
-                            </div>
-                          )}
-                        </div>
-                        
-                        <div className="shared-vehicle-body">
-                          <div className="shared-vehicle-tags-row">
-                            {vehicle.condition && <span className="v-card-tag">{vehicle.condition}</span>}
-                            {vehicle.transmission && <span className="v-card-tag">{vehicle.transmission}</span>}
-                          </div>
-
-                          <div className="shared-vehicle-title-row">
-                            <h3 className="shared-vehicle-title" title={`${vehicle.make} ${vehicle.model}`}>
-                              {vehicle.make} {vehicle.model}
-                            </h3>
-                          </div>
-
-                          <p className="shared-vehicle-model">{vehicle.year}{vehicle.serviceType?.[0] ? <span className="shared-vehicle-model-name"> · {vehicle.serviceType[0]}</span> : ''}</p>
-
-                          <div className="shared-vehicle-specs">
-                            <span><Activity size={12} /> {vehicle.mileage?.toLocaleString()} km</span>
-                            <span><Fuel size={12} /> {vehicle.fuelType}</span>
-                          </div>
-
-                          {(vehicle.city || vehicle.district) && (
-                            <div className="shared-vehicle-location" title={vehicle.city ? `${vehicle.city}, ${vehicle.district}` : vehicle.district}>
-                              <MapPin size={12} />
-                              <span>{vehicle.city ? `${vehicle.city}, ${vehicle.district}` : vehicle.district}</span>
-                            </div>
-                          )}
-
-                          <div className="shared-vehicle-footer">
-                            <div className="shared-vehicle-price-block">
-                              <div className="shared-vehicle-price">
-                                <span className="price-amount"><span className="price-currency-prefix">LKR </span>{vehicle.askingPrice?.toLocaleString()}</span>
-                              </div>
-                              <div className="driver-price-note">
-                                {vehicle.isNegotiable ? 'Negotiable' : 'Fixed Price'}
-                              </div>
-                            </div>
-                            <button className="share-btn" onClick={(e) => handleShare(e, vehicle._id)} aria-label="Share">
-                              <Share2 size={16} />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </Col>
-                );
-              })}
+              {sales.map((vehicle) => (
+                <Col xs={12} sm={12} md={8} lg={6} key={vehicle._id}>
+                  <SaleVehicleCard
+                    vehicle={vehicle}
+                    isSaved={isVehicleSaved(vehicle._id)}
+                    onNavigate={(id) => navigate(`/buy/${id}`)}
+                    onToggleWishlist={handleToggleWishlist}
+                    onShare={handleShare}
+                  />
+                </Col>
+              ))}
               </Row>
             </>
           )}
